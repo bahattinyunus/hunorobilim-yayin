@@ -1,0 +1,17 @@
+# Bağımlılıklar
+node_modules/
+
+# Derleme çıktıları
+dist/
+.astro/
+
+# Ortam değişkenleri
+.env
+.env.*
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+
+# Günlük (log) dosyaları
+*.log

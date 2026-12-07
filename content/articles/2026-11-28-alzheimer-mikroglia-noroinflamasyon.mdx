@@ -1,0 +1,88 @@
+---
+title: "Alzheimer Hastalığında Mikroglia Aktivasyonu ve Nöroinflamasyon Eksenleri"
+subtitle: "TREM2 reseptörü, NLRP3 inflamazomu ve hastalıkla ilişkili mikroglia (DAM) fenotipinin patogenezdeki rolü"
+authors: ["zeynep-kaya"]
+date: "2026-11-28"
+updatedDate: "2026-11-28"
+campus: "Sıhhiye"
+category: "Klinik Nöroloji ve Psikiyatri"
+articleType: "Makale Analizi"
+tags: ["alzheimer", "mikroglia", "noroinflamasyon", "trem2", "norodejenerasyon"]
+summary: "Alzheimer hastalığı patogenezinde homeostatik mikrogliadan TREM2 bağımlı hastalıkla ilişkili mikroglia (DAM) fenotipine geçişi, NLRP3 inflamazomu ve ASC lekeciklerinin amiloid-beta ve tau yayılımındaki rolünü moleküler ve klinik boyutlarıyla inceleyen makale analizi."
+coverImage: "/images/articles/alzheimer-mikroglia-kapak.png"
+coverAlt: "Amiloid-beta plaklarını çevreleyen aktive mikroglia hücreleri ve NLRP3-TREM2 sinyal yolaklarını gösteren moleküler nörobiyoloji görseli"
+references:
+  - "Keren-Shaul, H., Spinrad, A., Weiner, A., et al. (2017). A unique microglia type associated with restricting development of Alzheimer's disease. Cell, 169(7), 1276–1290.e17. https://doi.org/10.1016/j.cell.2017.05.018"
+  - "Heneka, M. T., Kummer, M. P., Stutz, A., et al. (2013). NLRP3 is activated in Alzheimer's disease and contributes to pathology in APP/PS1 mice. Nature, 493(7434), 674–678. https://doi.org/10.1038/nature11729"
+  - "Heneka, M. T., Carson, M. J., El Khoury, J., et al. (2015). Neuroinflammation in Alzheimer's disease. The Lancet Neurology, 14(4), 388–405. https://doi.org/10.1016/S1474-4422(15)70016-5"
+  - "Ulland, T. K., & Colonna, M. (2018). TREM2 — a key player in microglial biology and Alzheimer disease. Nature Reviews Neurology, 14(11), 667–675. https://doi.org/10.1038/s41582-018-0072-1"
+  - "Venegas, C., Kumar, S., Franklin, B. S., et al. (2017). Microglia-derived ASC specks cross-seed amyloid-β in Alzheimer's disease. Nature, 552(7685), 355–361. https://doi.org/10.1038/nature25158"
+featured: false
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Alzheimer hastalığı (AH) uzun yıllar boyunca yalnızca ekstraselüler **amiloid-$\beta$ ($\text{A}\beta$)** plaklarının birikimi ve intraselüler hiperfosforile **tau** nörofibriler yumaklarının (NFT) oluşumuyla tanımlanan nöron merkezli bir proteinopati olarak ele alınmıştır. Ancak son on yılda gerçekleştirilen genom boyu ilişkilendirme çalışmaları (GWAS) ve tek hücreli RNA dizileme (scRNA-seq) analizleri, geç başlangıçlı AH risk genlerinin (*TREM2*, *CD33*, *APOE*, *CR1*, *MS4A6A*) büyük ölçüde merkezi sinir sisteminin yerleşik immün hücreleri olan **mikroglialarda** eksprese edildiğini ortaya koymuştur (Heneka ve ark., 2015). Bu bulgu, nöroinflamasyonu hastalığın ikincil bir sonucu olmaktan çıkarıp patogenezin doğrudan sürücü mekanizmalarından biri hâline getirmiştir.
+
+## Homeostatik Durumdan Hastalıkla İlişkili Mikroglia (DAM) Fenotipine Geçiş
+
+Sağlıklı beyin parankiminde mikroglialar; `P2RY12`, `TMEM119` ve `CX3CR1` gibi homeostatik kontrol noktası genlerini yüksek düzeyde ifade ederek sinaptik budamayı ve mikroçevre gözetimini sürdürür. Amiloid birikiminin başlamasıyla birlikte, plak çevresinde konumlanan mikroglialarda çarpıcı bir transkripsiyonel yeniden programlanma gerçekleşir. Keren-Shaul ve arkadaşları (2017), 5XFAD transgenik fare modelinde tanımladıkları **Hastalıkla İlişkili Mikroglia (*Disease-Associated Microglia*, DAM)** alt popülasyonunun iki ardışık aşamada aktive olduğunu göstermiştir:
+
+1. **Aşama 1 DAM (TREM2-Bağımsız Geçiş):** Homeostatik belirteçlerin (`Cx3cr1`, `P2ry12`, `Tmem119`) baskılanması ve *Apoe*, *Tyrobp* (DAP12) ile *B2m* genlerinin yukarı regülasyonu ile karakterizedir.
+2. **Aşama 2 DAM (TREM2-Bağımlı Olgunlaşma):** Tam fagositoz, lipid metabolizması ve plak bariyerleme kapasitesinin kazanılması için **TREM2** sinyalizasyonu zorunludur. Bu evrede *Trem2*, *Lpl*, *Cst7*, *Clec7a* ve *Itgax* (CD11c) ekspresyonu belirgin şekilde artar.
+
+### TREM2–DAP12 Sinyal Ekseni ve Metabolik Zindelik
+
+Miyeloid hücrelerde eksprese edilen immünreseptör **TREM2** (*Triggering Receptor Expressed on Myeloid Cells 2*), hücre içi sinyal domaini taşımadığı için transmembran adaptör proteini **DAP12 (*TYROBP*)** ile eşleşir. $\text{A}\beta$ oligomerleri, anyonik fosfolipidler veya APOE kompleksi TREM2'ye bağlandığında, DAP12'nin ITAM motifi Src ailesi kinazlarca fosforile edilir ve **SYK** kinazı devreye sokar. SYK aktivasyonu ise **PI3K–AKT–mTOR** eksenini uyararak mikrogliaların yüksek enerjili fagositoz sürecini sürdürebilmesi için gereken glikolitik ve oksidatif fosforilasyon kapasitesini sağlar (Ulland & Colonna, 2018).
+
+TREM2'nin nadir görülen `R47H` yanlış anlamlı (*missense*) varyantı, ligand bağlanma cebindeki elektrostatik etkileşimi bozarak AH riskini yaklaşık $2\text{–}4$ kat artırır; çünkü işlevsiz TREM2 varlığında mikroglialar $\text{A}\beta$ plaklarının etrafında koruyucu bir fiziksel bariyer oluşturamaz ve çevre nöritlerdeki distrofik hasar hızlanır.
+
+## NLRP3 İnflamazomu, ASC Lekecikleri ve Kısır Döngü
+
+Mikroglial aktivasyon koruyucu plak temizliğinin ötesine geçip kronikleştiğinde, **NLRP3 inflamazomu** üzerinden yıkıcı bir proinflamatuvar kaskad tetiklenir. Fibriler $\text{A}\beta$ fagositozu lizozomal membran geçirgenliğini bozarak katepsin B salımına, potasyum ($K^+$) çıkışına ve mitokondriyal reaktif oksijen türlerinin (ROS) artışına neden olur. Bu "tehlike sinyalleri" (DAMPs), NLRP3 sensör proteininin adaptör **ASC** (*apoptosis-associated speck-like protein containing a CARD*) ile oligomerleşmesine ve **pro-Kaspaz-1**'in kesilerek aktif Kaspaz-1'e dönüşmesine yol açar (Heneka ve ark., 2013).
+
+Aktif Kaspaz-1 iki paralel patolojik sonucu doğurur:
+- Pro-IL-1$\beta$ ve pro-IL-18 sitokinlerinin olgun, biyolojik olarak aktif formlarına dönüştürülerek salınması.
+- **Gasdermin-D** proteininin kesilmesiyle hücre zarında gözenekler açılması ve **piroptoz** adı verilen inflamatuvar hücre ölümünün gerçekleşmesi.
+
+Venegas ve arkadaşları (2017) tarafından gösterildiği üzere, piroptoz sırasında ekstraselüler boşluğa saçılan fibriler **ASC lekecikleri (*ASC specks*)**, $\text{A}\beta$ monomerleri için doğrudan bir çekirdeklenme (*cross-seeding*) iskelesi görevi görerek amiloid plak oluşumunu hızlandırır ve inflamasyonu komşu mikroglialara yayar.
+
+## Alzheimer Nöroinflamasyonunda Sitokin ve Mediyatör Kaskadı
+
+Kronik mikroglial aktivasyon sırasında salınan mediyatörler, nöronal eksitotoksisite ve kan-beyin bariyeri bütünlüğü üzerinde zıt veya sinerjik etkiler gösterir:
+
+| Mediyatör / Yolak | Birincil Hücresel Kaynak | Hedef Reseptör ve Sinyal | Patogenezdeki Net Etki |
+| :--- | :--- | :--- | :--- |
+| **IL-1$\beta$** | NLRP3/Kaspaz-1 aktive mikroglia | Nöronal ve astrositik IL-1R1 / NF-$\kappa$B | Sinaptik LTP'nin baskılanması, p38 MAPK aracılı tau hiperfosforilasyonu |
+| **TNF-$\alpha$** | M1-benzeri aktive mikroglia | TNFR1 (ölüm domaini) / TNFR2 | Glutamat geri alımının azalması, eksitotoksisite ve nekroptoz uyarımı |
+| **IL-6** | Mikroglia ve reaktif astrositler | gp130 / JAK–STAT3 | Akut faz yanıtı, CDK5 aktivasyonu üzerinden tau fosforilasyon artışı |
+| **TGF-$\beta$ ve IL-10** | Homeostatik / düzenleyici glia | TGF$\beta$R1–SMAD2/3; IL-10R | Proinflamatuvar NF-$\kappa$B sinyalinin frenlenmesi; ancak aşırı IL-10 fagositozu baskılayabilir |
+| **CX3CL1–CX3CR1** | Nöronal ligand – mikroglial reseptör | $\text{G}_{i/o}$ kenetli kemokin sinyali | Mikroglial aşırı aktivasyonu sınırlayan fizyolojik "fren" mekanizması |
+
+### Amiloid-Mikroglia Dinamiğinin Kinetik Modellemesi
+
+Mikroglia aracılı plak klirensi ile inflamatuvar nörotoksisite arasındaki hassas denge, Michaelis-Menten benzeri doygunluk kinetiği ile ifade edilebilir. Ekstraselüler $\text{A}\beta$ yükü $A(t)$ ve aktive DAM popülasyonu $M_{\text{DAM}}(t)$ olmak üzere, TREM2 reseptör işlevsellik katsayısı $\eta_{\text{TREM2}} \in [0, 1]$ ile ölçeklenen fagositoz ve ASC kaynaklı çekirdeklenme dengesi şu biçimde özetlenebilir:
+
+$$
+\frac{dA}{dt} = S_{\text{APP}} + k_{\text{ASC}} \, M_{\text{NLRP3}}(t) \, A(t) - \eta_{\text{TREM2}} \, V_{\max} \frac{M_{\text{DAM}}(t) \, A(t)}{K_m + A(t)}
+$$
+
+Burada $S_{\text{APP}}$ amiloid öncü proteininden ($\text{APP}$) bazal üretim hızını, $k_{\text{ASC}}$ ise NLRP3 kaynaklı ASC lekeciklerinin ikincil çekirdeklenme hızını temsil eder. $\eta_{\text{TREM2}}$ azaldığında veya $M_{\text{NLRP3}}$ baskınlaştığında $\frac{dA}{dt} \gt 0$ rejimi kalıcı hâle gelir.
+
+<Callout type="clinical" title="Klinik Çıkarım: İmmün Modülasyon ve Yeni Nesil Tedavi Hedefleri">
+Klinik nöroloji açısından nöroinflamasyonun çift yönlü doğası tedavi tasarımında kritik bir ikilem doğurur. Erken evrede TREM2'yi hedefleyen agonistik monoklonal antikorlar (örneğin *AL002*) DAM yanıtını ve plak bariyerlemeyi güçlendirmeyi amaçlarken, geç evrelerde seçici **NLRP3 inhibitörleri** (örneğin *MCC950* türevleri) IL-1$\beta$ salınımını ve tau patolojisinin kortikal yayılımını durdurmaya odaklanır. Ayrıca anti-amiloid monoklonal antikor tedavilerinde (*lecanemab*, *donanemab*) gözlenen **ARIA** (*Amyloid-Related Imaging Abnormalities*) yan etkilerinin şiddetinin de damar çevresi makrofaj ve mikroglia aktivasyon düzeyiyle doğrudan ilişkili olduğu bilinmektedir.
+</Callout>
+
+## Sonuç
+
+Alzheimer hastalığı artık yalnızca amiloid plaklarının pasif birikimi olarak değil, **TREM2 aracılı koruyucu bariyerleme** ile **NLRP3 aracılı yıkıcı kronik inflamasyon** arasındaki mikroglial dengenin bozulduğu dinamik bir nöroimmünolojik süreç olarak kavramsallaştırılmaktadır. Gelecekteki klinik müdahalelerin başarısı, hastalığın evresine özgü biyobelirteçlerle (BOS sTREM2 ve plazma GFAP/p-tau217 gibi) mikroglial fenotipi doğru zamanda modüle edebilme becerisine bağlı olacaktır.
+
+## Kaynakça
+
+- Heneka, M. T., Carson, M. J., El Khoury, J., et al. (2015). Neuroinflammation in Alzheimer's disease. *The Lancet Neurology*, 14(4), 388–405. https://doi.org/10.1016/S1474-4422(15)70016-5
+- Heneka, M. T., Kummer, M. P., Stutz, A., et al. (2013). NLRP3 is activated in Alzheimer's disease and contributes to pathology in APP/PS1 mice. *Nature*, 493(7434), 674–678. https://doi.org/10.1038/nature11729
+- Keren-Shaul, H., Spinrad, A., Weiner, A., et al. (2017). A unique microglia type associated with restricting development of Alzheimer's disease. *Cell*, 169(7), 1276–1290.e17. https://doi.org/10.1016/j.cell.2017.05.018
+- Ulland, T. K., &amp; Colonna, M. (2018). TREM2 — a key player in microglial biology and Alzheimer disease. *Nature Reviews Neurology*, 14(11), 667–675. https://doi.org/10.1038/s41582-018-0072-1
+- Venegas, C., Kumar, S., Franklin, B. S., et al. (2017). Microglia-derived ASC specks cross-seed amyloid-β in Alzheimer's disease. *Nature*, 552(7685), 355–361. https://doi.org/10.1038/nature25158

@@ -1,0 +1,15 @@
+{
+  "name": "Emre Arslan",
+  "role": "Nörogörüntüleme Araştırmacısı",
+  "department": "Psikoloji",
+  "grade": "Yüksek Lisans",
+  "campus": "Beytepe",
+  "bio": "Hacettepe Üniversitesi Psikoloji Bölümü bilişsel psikoloji yüksek lisans öğrencisi ve HÜNÖR Nörogörüntüleme Araştırmacısıdır. Dinlenim durumu fonksiyonel manyetik rezonans görüntüleme (fMRI) verileriyle varsayılan mod ağı bağlantısallığı ve yürütücü bilişsel kontrol dinamiklerini incelemektedir.",
+  "interests": [
+    "Dinlenim Durumu fMRI",
+    "Varsayılan Mod Ağı",
+    "Bilişsel Kontrol"
+  ],
+  "editorialBoard": false,
+  "orcid": "0000-0002-7741-3084"
+}

@@ -1,0 +1,109 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import Navbar from '../components/common/Navbar.astro';
+import Footer from '../components/common/Footer.astro';
+import SearchModal from '../components/common/SearchModal.astro';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  canonicalPath?: string;
+  publishedTime?: string;
+  authors?: string[];
+}
+
+const {
+  title,
+  description = 'Hacettepe Üniversitesi Nörobilim Topluluğu (HÜNÖR) Açık Erişimli Bilimsel Yayın, Literatür Analizi ve Araştırma Platformu.',
+  image = '/assets/hunor-logo.png',
+  type = 'website',
+  canonicalPath,
+  publishedTime,
+  authors = [],
+} = Astro.props;
+
+const siteBase = Astro.site || Astro.url.origin;
+const resolvedPath = canonicalPath ? withBase(canonicalPath) : Astro.url.pathname;
+const canonicalUrl = new URL(resolvedPath, siteBase).toString();
+const resolvedImageUrl = image.startsWith('http://') || image.startsWith('https://')
+  ? image
+  : new URL(withBase(image), siteBase).toString();
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Anti-FOUC Theme Initialization -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('hunor-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored ? stored === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href={withBase('/favicon.png')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="HÜNÖR Yayın RSS Akışı"
+      href={withBase('/rss.xml')}
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="HÜNÖR Yayın" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={resolvedImageUrl} />
+
+    {
+      type === 'article' && publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )
+    }
+    {
+      type === 'article' &&
+        authors.map((authorName) => <meta property="article:author" content={authorName} />)
+    }
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedImageUrl} />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#FAF9F6] text-zinc-900 dark:bg-[#0D0F12] dark:text-zinc-100">
+    <Navbar />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+  </body>
+</html>

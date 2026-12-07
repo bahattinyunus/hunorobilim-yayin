@@ -1,0 +1,193 @@
+---
+interface Props {
+  references: string[];
+}
+
+const { references = [] } = Astro.props;
+
+interface ReferencePart {
+  type: 'text' | 'link';
+  value: string;
+  href?: string;
+}
+
+function parseReferenceParts(refText: string): ReferencePart[] {
+  const pattern = /(https?:\/\/[^\s<>()]+|doi:\s*10\.\d{4,9}\/[^\s<>()]+)/gi;
+  const parts: ReferencePart[] = [];
+  let lastIndex = 0;
+
+  for (const match of refText.matchAll(pattern)) {
+    const matchStart = match.index ?? 0;
+    const rawMatch = match[0];
+
+    if (matchStart > lastIndex) {
+      parts.push({ type: 'text', value: refText.slice(lastIndex, matchStart) });
+    }
+
+    // Strip trailing sentence punctuation from clickable URLs/DOIs
+    const trailingMatch = rawMatch.match(/[.,;:!?)\]]+$/);
+    const trailingPunct = trailingMatch ? trailingMatch[0] : '';
+    const cleanTarget = trailingPunct
+      ? rawMatch.slice(0, rawMatch.length - trailingPunct.length)
+      : rawMatch;
+
+    const href = /^doi:/i.test(cleanTarget)
+      ? `https://doi.org/${cleanTarget.replace(/^doi:\s*/i, '')}`
+      : cleanTarget;
+
+    parts.push({
+      type: 'link',
+      value: cleanTarget,
+      href,
+    });
+
+    if (trailingPunct) {
+      parts.push({ type: 'text', value: trailingPunct });
+    }
+
+    lastIndex = matchStart + rawMatch.length;
+  }
+
+  if (lastIndex < refText.length) {
+    parts.push({ type: 'text', value: refText.slice(lastIndex) });
+  }
+
+  return parts.length > 0 ? parts : [{ type: 'text', value: refText }];
+}
+
+const parsedReferences = references.map((ref) => ({
+  raw: ref,
+  parts: parseReferenceParts(ref),
+}));
+---
+
+{
+  parsedReferences.length > 0 && (
+    <section
+      id="kaynakca"
+      aria-labelledby="kaynakca-baslik"
+      class="mt-12 rounded-2xl border border-zinc-200/90 bg-white/95 p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/75 sm:p-8"
+      data-reference-section
+    >
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 pb-4 dark:border-zinc-800">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-crimson/10 text-crimson dark:bg-red-500/15 dark:text-red-400">
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+          </span>
+          <div>
+            <h2
+              id="kaynakca-baslik"
+              class="font-serif text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
+            >
+              Kaynakça
+            </h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+              {parsedReferences.length} akademik kaynak
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-copy-references
+          class="no-print inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-crimson/40 hover:bg-crimson/5 hover:text-crimson focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson/40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+        >
+          <svg
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span data-copy-label>Tümünü Kopyala</span>
+        </button>
+      </div>
+
+      <ol
+        data-reference-list
+        class="space-y-3 pl-5 text-sm leading-relaxed text-zinc-700 marker:font-mono marker:text-xs marker:font-semibold marker:text-crimson dark:text-zinc-300 dark:marker:text-red-400 list-decimal"
+      >
+        {parsedReferences.map((item) => (
+          <li data-reference-item={item.raw} class="pl-1.5 break-words">
+            {item.parts.map((part) =>
+              part.type === 'link' && part.href ? (
+                <a
+                  href={part.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-medium text-crimson underline decoration-crimson/35 underline-offset-2 transition-colors hover:text-crimson-bright hover:decoration-crimson dark:text-red-400 dark:decoration-red-400/35 dark:hover:text-red-300"
+                >
+                  {part.value}
+                </a>
+              ) : (
+                <span>{part.value}</span>
+              )
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<script>
+  function initReferenceCopy() {
+    const sections = document.querySelectorAll<HTMLElement>('[data-reference-section]');
+    for (const section of sections) {
+      const btn = section.querySelector<HTMLButtonElement>('[data-copy-references]');
+      const label = section.querySelector<HTMLElement>('[data-copy-label]');
+      const items = Array.from(section.querySelectorAll<HTMLElement>('[data-reference-item]'));
+
+      if (!btn || !label || items.length === 0 || btn.dataset.bound === 'true') continue;
+      btn.dataset.bound = 'true';
+
+      const defaultLabel = label.textContent || 'Tümünü Kopyala';
+
+      btn.addEventListener('click', async () => {
+        const text = items
+          .map((item, idx) => `${idx + 1}. ${item.dataset.referenceItem || item.textContent || ''}`)
+          .join('\n');
+
+        try {
+          await navigator.clipboard.writeText(text);
+          label.textContent = 'Kopyalandı ✓';
+        } catch {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          label.textContent = 'Kopyalandı ✓';
+        }
+
+        window.setTimeout(() => {
+          label.textContent = defaultLabel;
+        }, 2000);
+      });
+    }
+  }
+
+  initReferenceCopy();
+  document.addEventListener('astro:page-load', initReferenceCopy);
+</script>

@@ -1,0 +1,135 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/article/ArticleCard.astro';
+import FilterBar from '../../components/filters/FilterBar.astro';
+import TagCloud from '../../components/filters/TagCloud.astro';
+import { getReadingTime } from '../../utils/readingTime';
+import { withBase } from '../../utils/url';
+
+const publishedArticles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const authors = await getCollection('authors');
+
+const authorMap = new Map<string, CollectionEntry<'authors'>>(
+  authors.map((author) => [author.id, author])
+);
+
+const readingTimeMap = new Map<string, string>(
+  publishedArticles.map((entry) => [entry.id, getReadingTime(entry.body ?? '').text])
+);
+
+function resolveAuthors(entry: CollectionEntry<'articles'>): CollectionEntry<'authors'>[] {
+  return entry.data.authors
+    .map((id) => authorMap.get(id))
+    .filter((author): author is CollectionEntry<'authors'> => Boolean(author));
+}
+
+const filterItems = publishedArticles.map((article) => ({
+  id: article.id,
+  title: article.data.title,
+  summary: article.data.summary,
+  category: article.data.category,
+  articleType: article.data.articleType,
+  campus: article.data.campus,
+  tags: article.data.tags,
+  authors: article.data.authors.map((id) => authorMap.get(id)?.data.name ?? id),
+}));
+
+const tagMap = new Map<string, number>();
+for (const article of publishedArticles) {
+  for (const tag of article.data.tags) {
+    tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1);
+  }
+}
+
+const tagCounts = Array.from(tagMap.entries())
+  .map(([name, count]) => ({ name, count }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+---
+
+<BaseLayout
+  title="Makale Arşivi | HÜNÖR Yayın"
+  description="Hacettepe Üniversitesi Nörobilim Topluluğu tarafından yayımlanan tüm literatür derlemeleri, makale analizleri, popüler bilim yazıları ve okuma grubu özetleri."
+  canonicalPath="/makaleler"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Sayfa konumu"
+      class="mb-6 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+    >
+      <a href={withBase('/')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+        Ana Sayfa
+      </a>
+      <span aria-hidden="true">›</span>
+      <span class="font-medium text-zinc-800 dark:text-zinc-200">Makaleler</span>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="mb-8 flex flex-col gap-4 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#8B0000] dark:text-red-400">
+          Açık Erişimli Bilimsel Arşiv
+        </p>
+        <h1 class="font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-4xl">
+          Makale ve Yayın Arşivi
+        </h1>
+        <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+          Beytepe ve Sıhhiye yerleşkelerinden araştırmacıların hazırladığı tüm yayınları araştırma
+          alanı, yerleşke, yayın türü, anahtar kavram veya yazar adına göre filtreleyebilirsiniz.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 self-start lg:self-end">
+        <div class="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-center shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+          <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+            {publishedArticles.length}
+          </p>
+          <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Toplam Yayın</p>
+        </div>
+        <div class="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-center shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+          <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+            {tagCounts.length}
+          </p>
+          <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Anahtar Kavram</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Filter Bar -->
+    <FilterBar items={filterItems} gridId="articles-grid" />
+
+    <!-- Tag Cloud -->
+    {
+      tagCounts.length > 0 && (
+        <section
+          aria-labelledby="tag-cloud-heading"
+          class="mb-8 rounded-2xl border border-zinc-200/80 bg-white/70 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/50"
+        >
+          <h2
+            id="tag-cloud-heading"
+            class="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+          >
+            Anahtar Kavramlara Göre Göz At
+          </h2>
+          <TagCloud tags={tagCounts} />
+        </section>
+      )
+    }
+
+    <!-- Articles Grid (ArticleCard renders <article data-article-card ...> directly) -->
+    <div id="articles-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        publishedArticles.map((article) => (
+          <ArticleCard
+            article={article}
+            authors={resolveAuthors(article)}
+            readingTime={readingTimeMap.get(article.id)}
+          />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

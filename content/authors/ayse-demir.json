@@ -1,0 +1,16 @@
+{
+  "name": "Ayşe Demir",
+  "role": "Yayın Kurulu Başkanı",
+  "department": "Tıp Fakültesi",
+  "grade": "Dönem 5",
+  "campus": "Sıhhiye",
+  "bio": "Hacettepe Üniversitesi Tıp Fakültesi Dönem 5 öğrencisi ve HÜNÖR Yayın Kurulu Başkanıdır. Klinik nöroloji stajlarının yanı sıra uyku sırasında hipokampal bellek pekiştirme süreçleri ve bilişsel nörobilim alanında yürütülen öğrenci araştırma projelerinde aktif olarak yer almaktadır.",
+  "interests": [
+    "Bilişsel Nörobilim",
+    "Uyku Nörobiyolojisi",
+    "Hipokampal Bellek"
+  ],
+  "editorialBoard": true,
+  "orcid": "0000-0002-1825-0097",
+  "email": "ayse.demir@hunor.hacettepe.edu.tr"
+}

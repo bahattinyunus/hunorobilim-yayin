@@ -1,0 +1,513 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '../components/article/TableOfContents.astro';
+import ReferenceList from '../components/article/ReferenceList.astro';
+import AuthorBox from '../components/article/AuthorBox.astro';
+import ArticleCard from '../components/article/ArticleCard.astro';
+import { getCategoryMeta, getCampusStyle } from '../utils/categories';
+import { formatDateTR, toISODate } from '../utils/formatDate';
+import { withBase } from '../utils/url';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  headings: { depth: number; slug: string; text: string }[];
+  authors: CollectionEntry<'authors'>[];
+  readingTime: { minutes: number; words: number; text: string };
+  relatedArticles?: {
+    entry: CollectionEntry<'articles'>;
+    authors: CollectionEntry<'authors'>[];
+    readingTime: string;
+  }[];
+}
+
+const { article, headings, authors, readingTime, relatedArticles = [] } = Astro.props;
+const { data } = article;
+
+const categoryMeta = getCategoryMeta(data.category);
+const campusStyle = getCampusStyle(data.campus);
+const authorNames = authors.map((a) => a.data.name);
+
+const siteBase = Astro.site || Astro.url.origin;
+const articleUrl = new URL(withBase(`/makaleler/${article.id}`), siteBase).toString();
+
+function formatApaAuthor(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length <= 1) return fullName;
+  const lastName = parts[parts.length - 1];
+  const initials = parts
+    .slice(0, -1)
+    .map((p) => `${p.charAt(0).toUpperCase()}.`)
+    .join(' ');
+  return `${lastName}, ${initials}`;
+}
+
+const pubYear = data.date.getFullYear();
+const apaAuthors =
+  authorNames.length > 0
+    ? authorNames.map(formatApaAuthor).join(', ')
+    : 'Hacettepe Üniversitesi Nörobilim Topluluğu';
+
+const apaCitation = `${apaAuthors} (${pubYear}). ${data.title}${data.subtitle ? `: ${data.subtitle}` : ''}. HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu. ${articleUrl}`;
+
+const firstSurname =
+  authorNames.length > 0
+    ? authorNames[0].trim().split(/\s+/).slice(-1)[0].toLowerCase().replace(/[^a-z0-9]/g, '')
+    : 'hunor';
+const bibtexKey = `${firstSurname}${pubYear}${article.id.replace(/[^a-z0-9]/gi, '').slice(0, 10)}`;
+const bibtexCitation = `@article{${bibtexKey},
+  author  = {${authorNames.join(' and ') || 'HÜNÖR'}},
+  title   = {${data.title}},
+  journal = {HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu},
+  year    = {${pubYear}},
+  url     = {${articleUrl}}
+}`;
+---
+
+<BaseLayout
+  title={`${data.title} | HÜNÖR Yayın`}
+  description={data.summary}
+  image={data.coverImage}
+  type="article"
+  canonicalPath={`/makaleler/${article.id}`}
+  publishedTime={data.date.toISOString()}
+  authors={authorNames}
+>
+  <!-- Top Reading Progress Bar -->
+  <div
+    id="reading-progress"
+    aria-hidden="true"
+    class="fixed top-0 left-0 z-50 h-0.5 w-0 bg-gradient-to-r from-[#8B0000] via-red-500 to-[#1E3A8A] transition-[width] duration-75 no-print"
+  ></div>
+
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <!-- Academic Breadcrumb -->
+    <nav aria-label="Sayfa konumu" class="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 no-print">
+      <a href={withBase('/')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+        Ana Sayfa
+      </a>
+      <span aria-hidden="true">›</span>
+      <a href={withBase('/makaleler')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+        Makaleler
+      </a>
+      <span aria-hidden="true">›</span>
+      <a
+        href={withBase(`/kategoriler/${categoryMeta.slug}`)}
+        class="font-medium text-zinc-700 transition-colors hover:text-[#8B0000] dark:text-zinc-300 dark:hover:text-red-400"
+      >
+        {data.category}
+      </a>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="max-w-4xl space-y-5">
+      <!-- Badges -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href={withBase(`/kategoriler/${categoryMeta.slug}`)}
+          class:list={[
+            'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-85',
+            categoryMeta.badgeClass,
+          ]}
+        >
+          {data.category}
+        </a>
+        <span
+          class:list={[
+            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
+            campusStyle.badgeClass,
+          ]}
+        >
+          <span class:list={['h-1.5 w-1.5 rounded-full', campusStyle.dotClass]}></span>
+          {campusStyle.label}
+        </span>
+        <span
+          class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
+        >
+          {data.articleType}
+        </span>
+      </div>
+
+      <!-- Title & Subtitle -->
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-zinc-950 leading-[1.15] dark:text-zinc-50 sm:text-4xl lg:text-[2.75rem]">
+        {data.title}
+      </h1>
+
+      {
+        data.subtitle && (
+          <p class="text-lg leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-xl">
+            {data.subtitle}
+          </p>
+        )
+      }
+
+      <!-- Authors & Publication Metadata -->
+      <div class="flex flex-col gap-4 border-y border-zinc-200/80 py-4 dark:border-zinc-800/80">
+        <!-- Author Chips -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          {
+            authors.map((author) => {
+              const initials = author.data.name
+                .split(' ')
+                .map((n) => n.charAt(0))
+                .slice(0, 2)
+                .join('')
+                .toUpperCase();
+              return (
+                <a
+                  href={withBase(`/yazarlar/${author.id}`)}
+                  class="group inline-flex items-center gap-2.5 rounded-full border border-zinc-200 bg-white/80 py-1 pl-1.5 pr-3.5 transition-colors hover:border-[#8B0000]/40 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-red-500/40 dark:hover:bg-zinc-800"
+                >
+                  {author.data.avatar ? (
+                    <img
+                      src={withBase(author.data.avatar)}
+                      alt={author.data.name}
+                      width="28"
+                      height="28"
+                      class="h-7 w-7 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#8B0000]/10 text-[11px] font-bold text-[#8B0000] dark:bg-red-500/20 dark:text-red-300">
+                      {initials}
+                    </span>
+                  )}
+                  <span class="flex flex-col leading-tight">
+                    <span class="text-xs font-semibold text-zinc-900 group-hover:text-[#8B0000] dark:text-zinc-100 dark:group-hover:text-red-300">
+                      {author.data.name}
+                    </span>
+                    <span class="text-[10px] text-zinc-500 dark:text-zinc-400">
+                      {author.data.department}
+                    </span>
+                  </span>
+                </a>
+              );
+            })
+          }
+        </div>
+
+        <!-- Date / Reading Time / Word Count -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="h-3.5 w-3.5 text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+              <line x1="16" x2="16" y1="2" y2="6"></line>
+              <line x1="8" x2="8" y1="2" y2="6"></line>
+              <line x1="3" x2="21" y1="10" y2="10"></line>
+            </svg>
+            Yayın: <time datetime={toISODate(data.date)} class="font-medium text-zinc-800 dark:text-zinc-200">{formatDateTR(data.date)}</time>
+          </span>
+
+          {
+            data.updatedDate && (
+              <span class="inline-flex items-center gap-1.5">
+                Güncelleme: <time datetime={toISODate(data.updatedDate)} class="font-medium text-zinc-800 dark:text-zinc-200">{formatDateTR(data.updatedDate)}</time>
+              </span>
+            )
+          }
+
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="h-3.5 w-3.5 text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            {readingTime.text}
+          </span>
+
+          <span class="inline-flex items-center gap-1.5 font-mono">
+            {readingTime.words.toLocaleString('tr-TR')} kelime
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cover Image -->
+    <figure class="mt-8 max-w-5xl overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900">
+      <img
+        src={withBase(data.coverImage)}
+        alt={data.coverAlt}
+        class="aspect-[16/9] w-full object-cover"
+      />
+      <figcaption class="border-t border-zinc-200/80 bg-white/70 px-4 py-2.5 text-xs text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/70 dark:text-zinc-400">
+        {data.coverAlt}
+      </figcaption>
+    </figure>
+
+    <!-- 2-Column Article Body + Sticky Sidebar -->
+    <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Main Content Column -->
+      <div class="lg:col-span-8 min-w-0 space-y-10">
+        <article id="article-content" class="prose prose-zinc dark:prose-invert prose-hunor max-w-none">
+          <slot />
+        </article>
+
+        <!-- Tags -->
+        {
+          data.tags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-6 dark:border-zinc-800/80">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mr-1">
+                Anahtar Kavramlar:
+              </span>
+              {data.tags.map((tag) => (
+                <a
+                  href={withBase(`/makaleler?etiket=${encodeURIComponent(tag)}`)}
+                  class="rounded-full border border-zinc-200 bg-zinc-100/80 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-[#8B0000]/40 hover:text-[#8B0000] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-red-500/40 dark:hover:text-red-300"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )
+        }
+
+        <!-- Interactive Citation Widget (APA & BibTeX) -->
+        <section
+          aria-labelledby="citation-widget-heading"
+          class="rounded-2xl border border-zinc-200 bg-white/80 p-5 dark:border-zinc-800 dark:bg-zinc-900/60 no-print"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="citation-widget-heading" class="text-sm font-bold text-zinc-950 dark:text-zinc-50">
+              Bu Yazıya Atıf Yap (APA &amp; BibTeX)
+            </h2>
+            <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 dark:border-zinc-700 dark:bg-zinc-800" role="tablist" aria-label="Atıf biçimi">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-cite-tab="apa"
+                class="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 shadow-xs transition-colors dark:bg-zinc-900 dark:text-zinc-100 cursor-pointer"
+              >
+                APA 7
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-cite-tab="bibtex"
+                class="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+              >
+                BibTeX
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <pre
+              id="citation-apa-text"
+              class="whitespace-pre-wrap break-words rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-200"
+            >{apaCitation}</pre>
+            <pre
+              id="citation-bibtex-text"
+              hidden
+              class="overflow-x-auto rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-200"
+            >{bibtexCitation}</pre>
+          </div>
+
+          <div class="mt-3 flex items-center justify-end">
+            <button
+              type="button"
+              id="copy-citation-btn"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-[#8B0000]/50 hover:text-[#8B0000] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-red-500/50 dark:hover:text-red-300 cursor-pointer"
+            >
+              <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+              <span id="copy-citation-label">Atıfı Kopyala</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Reference List -->
+        <ReferenceList references={data.references} />
+
+        <!-- Author Boxes -->
+        <section aria-label="Yazarlar hakkında" class="space-y-4">
+          {authors.map((author) => <AuthorBox author={author} />)}
+        </section>
+
+        <!-- CC BY-NC 4.0 License Box -->
+        <aside
+          aria-label="Açık erişim lisansı"
+          class="rounded-2xl border border-zinc-200/90 bg-zinc-100/70 p-5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400"
+        >
+          <p class="font-semibold text-zinc-900 dark:text-zinc-100">
+            Açık Erişim ve Lisanslama (CC BY-NC 4.0)
+          </p>
+          <p class="mt-1">
+            Bu çalışma{' '}
+            <a
+              href="https://creativecommons.org/licenses/by-nc/4.0/deed.tr"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[#8B0000] underline underline-offset-2 dark:text-red-400"
+            >
+              Creative Commons Atıf-GayriTicari 4.0 Uluslararası Lisansı
+            </a>{' '}
+            kapsamında yayımlanmıştır. Yazarlara ve HÜNÖR Yayın platformuna uygun biçimde atıf vermek
+            koşuluyla ticari olmayan akademik ve eğitsel amaçlarla paylaşılabilir ve uyarlanabilir.
+          </p>
+        </aside>
+      </div>
+
+      <!-- Sticky Right Sidebar -->
+      <aside class="lg:col-span-4 no-print">
+        <div class="sticky top-24 space-y-6">
+          <TableOfContents headings={headings} />
+
+          <!-- Share & Print Actions -->
+          <div class="rounded-2xl border border-zinc-200/90 bg-white/80 p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Paylaş ve Yazdır
+            </h2>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="copy-article-link-btn"
+                data-article-url={articleUrl}
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+              >
+                <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span id="copy-link-label">Bağlantıyı Kopyala</span>
+              </button>
+              <button
+                type="button"
+                id="print-article-btn"
+                class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+              >
+                <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect width="12" height="8" x="6" y="14"></rect>
+                </svg>
+                Yazdır / PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Related Articles -->
+    {
+      relatedArticles.length > 0 && (
+        <section aria-labelledby="related-articles-heading" class="mt-16 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/80 no-print">
+          <div class="mb-6 flex items-center justify-between">
+            <h2 id="related-articles-heading" class="font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+              İlgili Yayınlar
+            </h2>
+            <a
+              href={withBase('/makaleler')}
+              class="text-xs font-semibold text-[#8B0000] hover:underline dark:text-red-400"
+            >
+              Tüm makaleler ›
+            </a>
+          </div>
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {relatedArticles.map((rel) => (
+              <ArticleCard
+                article={rel.entry}
+                authors={rel.authors}
+                readingTime={rel.readingTime}
+              />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    // 1. Reading progress bar
+    var progressBar = document.getElementById('reading-progress');
+    var articleEl = document.getElementById('article-content');
+
+    function updateProgress() {
+      if (!progressBar) return;
+      var scrollTop = window.scrollY || document.documentElement.scrollTop;
+      var targetHeight = articleEl
+        ? articleEl.offsetTop + articleEl.offsetHeight - window.innerHeight * 0.4
+        : document.documentElement.scrollHeight - window.innerHeight;
+      var total = Math.max(1, targetHeight);
+      var pct = Math.min(100, Math.max(0, (scrollTop / total) * 100));
+      progressBar.style.width = pct.toFixed(2) + '%';
+    }
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    updateProgress();
+
+    // 2. Citation tabs & copy
+    var tabButtons = document.querySelectorAll('[data-cite-tab]');
+    var apaEl = document.getElementById('citation-apa-text');
+    var bibEl = document.getElementById('citation-bibtex-text');
+    var copyCitBtn = document.getElementById('copy-citation-btn');
+    var copyCitLabel = document.getElementById('copy-citation-label');
+    var activeFormat = 'apa';
+
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeFormat = btn.getAttribute('data-cite-tab') || 'apa';
+        tabButtons.forEach(function (b) {
+          var selected = b === btn;
+          b.setAttribute('aria-selected', selected ? 'true' : 'false');
+          b.classList.toggle('bg-white', selected);
+          b.classList.toggle('dark:bg-zinc-900', selected);
+          b.classList.toggle('text-zinc-900', selected);
+          b.classList.toggle('dark:text-zinc-100', selected);
+          b.classList.toggle('font-semibold', selected);
+          b.classList.toggle('shadow-xs', selected);
+          b.classList.toggle('text-zinc-600', !selected);
+          b.classList.toggle('dark:text-zinc-400', !selected);
+        });
+        if (apaEl && bibEl) {
+          apaEl.hidden = activeFormat !== 'apa';
+          bibEl.hidden = activeFormat !== 'bibtex';
+        }
+      });
+    });
+
+    if (copyCitBtn && copyCitLabel) {
+      copyCitBtn.addEventListener('click', function () {
+        var text =
+          activeFormat === 'bibtex'
+            ? (bibEl && bibEl.textContent) || ''
+            : (apaEl && apaEl.textContent) || '';
+        if (!text || !navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(function () {
+          copyCitLabel.textContent = 'Kopyalandı ✓';
+          setTimeout(function () {
+            copyCitLabel.textContent = 'Atıfı Kopyala';
+          }, 2000);
+        });
+      });
+    }
+
+    // 3. Share link & Print
+    var copyLinkBtn = document.getElementById('copy-article-link-btn');
+    var copyLinkLabel = document.getElementById('copy-link-label');
+    if (copyLinkBtn && copyLinkLabel) {
+      copyLinkBtn.addEventListener('click', function () {
+        var url = copyLinkBtn.getAttribute('data-article-url') || window.location.href;
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(url).then(function () {
+          copyLinkLabel.textContent = 'Kopyalandı ✓';
+          setTimeout(function () {
+            copyLinkLabel.textContent = 'Bağlantıyı Kopyala';
+          }, 2000);
+        });
+      });
+    }
+
+    var printBtn = document.getElementById('print-article-btn');
+    if (printBtn) {
+      printBtn.addEventListener('click', function () {
+        window.print();
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,180 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings = [] } = Astro.props;
+const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  filteredHeadings.length > 0 && (
+    <nav
+      aria-label="İçindekiler"
+      data-toc-nav
+      class="no-print rounded-2xl border border-zinc-200/90 bg-white/90 p-5 shadow-xs backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-900/75"
+    >
+      <div class="mb-3 flex items-center justify-between border-b border-zinc-200/80 pb-2.5 dark:border-zinc-800">
+        <div class="flex items-center gap-2">
+          <svg
+            class="h-4 w-4 text-crimson dark:text-red-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+            İçindekiler
+          </h2>
+        </div>
+        <span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+          {filteredHeadings.length} bölüm
+        </span>
+      </div>
+
+      <ul class="space-y-1 text-sm">
+        {filteredHeadings.map((heading) => {
+          const isSubheading = heading.depth === 3;
+          return (
+            <li>
+              <a
+                href={`#${heading.slug}`}
+                data-toc-link={heading.slug}
+                class:list={[
+                  'block border-l-2 border-transparent py-1 pr-2 leading-snug transition-colors duration-150',
+                  isSubheading
+                    ? 'pl-5 text-xs text-zinc-500 hover:border-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
+                    : 'pl-3 font-medium text-zinc-700 hover:border-zinc-300 hover:text-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50',
+                ]}
+              >
+                {heading.text}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  function initTableOfContents() {
+    const tocNav = document.querySelector<HTMLElement>('[data-toc-nav]');
+    if (!tocNav) return;
+
+    const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const slugToLink = new Map<string, HTMLAnchorElement>();
+    const headingElements: HTMLElement[] = [];
+
+    for (const link of links) {
+      const slug = link.dataset.tocLink;
+      if (!slug) continue;
+      slugToLink.set(slug, link);
+      const target = document.getElementById(slug);
+      if (target) headingElements.push(target);
+    }
+
+    if (headingElements.length === 0) return;
+
+    const activeClasses = [
+      '!border-crimson',
+      'dark:!border-red-400',
+      '!text-crimson',
+      'dark:!text-red-300',
+      'font-semibold',
+      'bg-crimson/5',
+      'dark:bg-red-500/10',
+      'rounded-r-md',
+    ];
+
+    let currentActiveSlug = '';
+
+    function setActive(slug: string) {
+      if (!slug || slug === currentActiveSlug) return;
+      currentActiveSlug = slug;
+
+      for (const link of links) {
+        link.classList.remove(...activeClasses);
+        link.removeAttribute('aria-current');
+      }
+
+      const activeLink = slugToLink.get(slug);
+      if (activeLink) {
+        activeLink.classList.add(...activeClasses);
+        activeLink.setAttribute('aria-current', 'location');
+      }
+    }
+
+    const visibleHeadings = new Set<string>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (!id) continue;
+          if (entry.isIntersecting) {
+            visibleHeadings.add(id);
+          } else {
+            visibleHeadings.delete(id);
+          }
+        }
+
+        if (visibleHeadings.size > 0) {
+          const firstVisible = headingElements.find((el) => visibleHeadings.has(el.id));
+          if (firstVisible) {
+            setActive(firstVisible.id);
+            return;
+          }
+        }
+
+        // Fallback: pick the last heading above the top viewport threshold
+        let lastAbove: HTMLElement | undefined;
+        for (const el of headingElements) {
+          if (el.getBoundingClientRect().top <= 140) {
+            lastAbove = el;
+          }
+        }
+        if (lastAbove) {
+          setActive(lastAbove.id);
+        }
+      },
+      {
+        rootMargin: '-96px 0px -65% 0px',
+        threshold: [0, 1],
+      }
+    );
+
+    for (const el of headingElements) {
+      observer.observe(el);
+    }
+
+    // Set initial active item
+    const initialSlug = window.location.hash ? window.location.hash.slice(1) : headingElements[0].id;
+    if (slugToLink.has(initialSlug)) {
+      setActive(initialSlug);
+    } else {
+      setActive(headingElements[0].id);
+    }
+  }
+
+  initTableOfContents();
+  document.addEventListener('astro:page-load', initTableOfContents);
+</script>

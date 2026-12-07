@@ -1,0 +1,150 @@
+---
+title: "Hodgkin-Huxley’den Spiking Nöral Ağlara: Biyofiziksel Gerçekçilik ve Nöromorfik Hesaplama"
+subtitle: "İyon kanalı diferansiyel denklemlerinden Leaky Integrate-and-Fire ve STDP öğrenme kurallarına geçiş"
+authors: ["kerem-yilmaz"]
+date: "2026-12-03"
+campus: "Beytepe"
+category: "Hesaplamalı Nörobilim ve Yapay Zeka"
+articleType: "Literatür Derlemesi"
+tags: ["spiking-neural-networks", "hodgkin-huxley", "hesaplamali-norobilim", "stdp", "noromorfik"]
+summary: "Biyolojik nöronların iyon kanalı dinamiklerini tanımlayan Hodgkin-Huxley modelinden başlayarak indirgenmiş Leaky Integrate-and-Fire formülasyonuna, zamana bağlı sinaptik öğrenme (STDP) kurallarına ve nöromorfik donanım paradigmasına uzanan kapsamlı bir hesaplamalı nörobilim derlemesi."
+coverImage: "/images/articles/spiking-neural-networks-kapak.png"
+coverAlt: "Biyolojik aksiyon potansiyeli eğrisi ile spiking nöral ağların zaman kodlamasını birleştiren bilimsel illüstrasyon"
+references:
+  - "Hodgkin, A. L., & Huxley, A. F. (1952). A quantitative description of membrane current and its application to conduction and excitation in nerve. The Journal of Physiology, 117(4), 500–544. https://doi.org/10.1113/jphysiol.1952.sp004764"
+  - "Izhikevich, E. M. (2003). Simple model of spiking neurons. IEEE Transactions on Neural Networks, 14(6), 1569–1572. https://doi.org/10.1109/TNN.2003.820440"
+  - "Bi, G. Q., & Poo, M. M. (1998). Synaptic modifications in cultured hippocampal neurons: dependence on spike timing, synaptic strength, and postsynaptic cell type. Journal of Neuroscience, 18(24), 10464–10472. https://doi.org/10.1523/JNEUROSCI.18-24-10464.1998"
+  - "Maass, W. (1997). Networks of spiking neurons: the third generation of neural network models. Neural Networks, 10(9), 1659–1671. https://doi.org/10.1016/S0893-6080(97)00011-7"
+  - "Neftci, E. O., Mostafa, H., & Zenke, F. (2019). Surrogate gradient learning in spiking neural networks. IEEE Signal Processing Magazine, 36(6), 51–63. https://doi.org/10.1109/MSP.2019.2931595"
+  - "Roy, K., Jaiswal, A., & Panda, P. (2019). Towards spike-based machine intelligence with neuromorphic computing. Nature, 575(7784), 607–617. https://doi.org/10.1038/s41586-019-1677-2"
+featured: true
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Yapay zekâ sistemlerinin sürekli artan enerji tüketimi, araştırmacıları yeniden biyolojik sinir sistemlerinin hesaplama ilkelerine yöneltmektedir. İnsan beyni, yaklaşık $8{,}6 \times 10^{10}$ nöron ve $10^{14}$ sinaps ile paralel bilgi işleme yaparken yalnızca yaklaşık $20\text{ W}$ güç tüketir. Buna karşın klasik yapay sinir ağları (ANN), sürekli değerli aktivasyon fonksiyonları ve yoğun matris çarpımları üzerinden çalışarak biyolojik nöronların temel iletişim birimi olan seyrek ve zamana duyarlı aksiyon potansiyellerini (*spike*) soyutlar. Wolfgang Maass tarafından "üçüncü nesil sinir ağları" olarak tanımlanan **Spiking Nöral Ağlar (SNN)**, bilgiyi yalnızca ateşleme hızında (*rate coding*) değil, aynı zamanda tekil aksiyon potansiyellerinin kesin zamanlamasında (*temporal coding*) kodlayarak biyofiziksel gerçekçilik ile enerji verimliliği arasında bir köprü kurar.
+
+Bu derlemede, biyolojik membran dinamiğinin altın standardı olan Hodgkin-Huxley (HH) modelinden yola çıkarak boyut indirgeme yoluyla Izhikevich ve *Leaky Integrate-and-Fire* (LIF) modellerine nasıl ulaşıldığını, SNN’lerde zamana bağlı sinaptik öğrenme mekanizması olan STDP’yi ve nöromorfik hesaplama mimarilerinin geleceğini inceleyeceğiz.
+
+## Biyofiziksel Temel: Hodgkin-Huxley Membran Modeli
+
+Alan Hodgkin ve Andrew Huxley’nin 1952 yılında dev mürekkep balığı (*Loligo*) aksonu üzerinde gerçekleştirdiği voltaj-kenetleme (*voltage-clamp*) deneyleri, aksiyon potansiyelinin voltaj kapılı sodyum ($\text{Na}^+$) ve potasyum ($\text{K}^+$) iyon kanallarının doğrusal olmayan iletkenlik dinamiklerinden doğduğunu kanıtlamıştır. Nöron zarı, elektriksel olarak $C_m$ kapasitansına sahip bir kondansatör ve buna paralel bağlı iyonik iletkenlik dalları olarak modellenir. Toplam membran akımı korunumu uyarınca temel diferansiyel denklem şu şekilde yazılır:
+
+$$
+C_m \frac{dV_m}{dt} = I_{\text{ext}}(t) - \bar{g}_{\text{Na}} m^3 h (V_m - E_{\text{Na}}) - \bar{g}_{\text{K}} n^4 (V_m - E_{\text{K}}) - \bar{g}_L (V_m - E_L)
+$$
+
+Bu denklemde $V_m$ membran potansiyelini, $I_{\text{ext}}(t)$ dışarıdan uygulanan uyarıcı akımı, $\bar{g}_{\text{Na}}, \bar{g}_{\text{K}}, \bar{g}_L$ sırasıyla maksimum sodyum, potasyum ve sızıntı (*leak*) iletkenliklerini, $E_{\text{Na}}, E_{\text{K}}, E_L$ ise ilgili Nernst denge potansiyellerini ifade eder. Biyofiziksel zenginliğin asıl kaynağı olan $m$, $h$ ve $n$ boyutsuz geçit (*gating*) değişkenleri, kanal alt birimlerinin açık kalma olasılıklarını belirler ve her biri birinci mertebeden kinetik denklemlere uyar:
+
+$$
+\frac{dx}{dt} = \alpha_x(V_m)(1 - x) - \beta_x(V_m)x, \qquad x \in \{m, h, n\}
+$$
+
+Burada $m$ hızlı sodyum aktivasyonunu, $h$ yavaş sodyum inaktivasyonunu, $n$ ise gecikmeli potasyum aktivasyonunu temsil eder. Dört boyutlu bu doğrusal olmayan dinamik sistem; refrakter periyodu, eşik altı salınımları ve ateşleme adaptasyonunu olağanüstü bir doğrulukla yeniden üretir. Ancak her bir nöron için dört adet birbirine bağlı adi diferansiyel denklemin (ODE) çözülmesi, milyonlarca nörondan oluşan büyük ölçekli ağ simülasyonlarında hesaplama maliyetini aşırı derecede artırır.
+
+<Callout type="math" title="Boyut İndirgeme ve Faz Uzayı Yaklaşımı">
+
+Hodgkin-Huxley sisteminde $m$ değişkeninin zaman sabiti $\tau_m(V_m)$, diğer değişkenlere kıyasla çok küçüktür (&lt; 1 ms). Bu zaman ölçeği ayrışmasından yararlanılarak $m \approx m_{\infty}(V_m)$ yarı-kararlı durum yaklaşımı yapıldığında ve $h$ ile $n$ değişkenleri tek bir yavaş toparlanma değişkeninde ($u$ veya $w$) birleştirildiğinde sistem FitzHugh-Nagumo veya Izhikevich gibi iki boyutlu faz düzlemi modellerine indirgenir. Böylece çatallanma (*bifurcation*) topolojisi korunurken işlem yükü dramatik biçimde azalır.
+
+</Callout>
+
+## Hesaplama Verimliliği İçin İndirgeme: LIF ve Izhikevich Modelleri
+
+Büyük ölçekli SNN uygulamalarında biyofiziksel ayrıntı ile sayısal ölçeklenebilirlik arasında denge kurmak amacıyla farklı soyutlama düzeyleri tercih edilir. En yaygın kullanılan model olan **Leaky Integrate-and-Fire (LIF)** nöronu, aksiyon potansiyelinin yükselen ve düşen ayrıntılı iyonik biçimini modellemek yerine zarın pasif RC devresi davranışına odaklanır:
+
+$$
+\tau_m \frac{dV}{dt} = -(V - V_{\text{rest}}) + R_m I_{\text{syn}}(t)
+$$
+
+Burada $\tau_m = R_m C_m$ membran zaman sabitini, $V_{\text{rest}}$ dinlenim potansiyelini ve $I_{\text{syn}}(t)$ sinaptik giriş akımını gösterir. Membran potansiyeli $V(t)$ belirli bir $V_{\text{th}}$ ateşleme eşiğine ulaştığı anda ($t = t^{(f)}$) bir *spike* üretilir ve potansiyel anında $V_{\text{reset}}$ değerine sıfırlanarak mutlak refrakter süre $\tau_{\text{ref}}$ boyunca sabit tutulur.
+
+Eugene Izhikevich (2003) ise HH modelinin biyolojik ateşleme çeşitliliğini (örneğin *bursting*, *chattering*, *spike-frequency adaptation*) yalnızca iki denklem ve dört parametre ile yakalayan melez bir model önermiştir:
+
+$$
+\frac{dv}{dt} = 0{,}04v^2 + 5v + 140 - u + I, \qquad \frac{du}{dt} = a(bv - u)
+$$
+
+Eğer $v \ge 30\text{ mV}$ olursa $v \leftarrow c$ ve $u \leftarrow u + d$ sıfırlama koşulu uygulanır. Aşağıdaki tabloda bu üç temel nöron modelinin hesaplama ve biyofiziksel özellikleri karşılaştırılmıştır:
+
+| Özellik | Hodgkin-Huxley (HH) | Izhikevich Modeli | Leaky Integrate-and-Fire (LIF) |
+| :--- | :--- | :--- | :--- |
+| **Durum Değişkeni Sayısı** | 4 ($V_m, m, h, n$) | 2 ($v, u$) | 1 ($V$) |
+| **Kayan Nokta İşlemi (FLOP / 1 ms)** | ~1200 FLOP | ~13 FLOP | ~5 FLOP |
+| **Biyolojik Ateşleme Repertuarı** | Tam biyofiziksel spektrum | 20+ kortikal ateşleme deseni | Yalnızca düzenli tonik ateşleme |
+| **İyon Kanalı Yorumlanabilirliği** | Doğrudan ($\text{Na}^+, \text{K}^+$) | Fenomenolojik parametreler | Yalnızca pasif membran ($R_m, C_m$) |
+| **Tipik Kullanım Alanı** | Tek hücre ve farmakoloji simülasyonları | Orta-büyük kortikal ağ modelleri | Derin SNN ve nöromorfik çipler |
+
+<Figure src="/images/articles/spiking-neural-networks-kapak.png" alt="Hodgkin-Huxley aksiyon potansiyeli ve spiking nöral ağların görsel karşılaştırması" caption="Şekil 1: İyon kanalı dinamiğinden seyrek olay güdümlü (event-driven) ağ mimarisine geçişin kavramsal gösterimi." credit="HÜNÖR Yayın Kurulu" />
+
+### Python/NumPy ile LIF Nöron Simülasyonu
+
+LIF dinamiğinin ayrık zamanlı Euler integrasyonu ile sayısal olarak nasıl simüle edildiğini görmek, sinir ağlarında zaman adımı ($\Delta t$) ve membran zaman sabiti ($\tau_m$) ilişkisini somutlaştırır:
+
+```python
+import numpy as np
+
+# Biyofiziksel parametreler (birimler: ms, mV, nA, MOhm)
+dt = 0.1           # Zaman adımı (ms)
+T = 200.0          # Toplam simülasyon süresi (ms)
+time = np.arange(0, T, dt)
+
+tau_m = 20.0       # Membran zaman sabiti (ms)
+R_m = 10.0         # Membran direnci (MOhm)
+V_rest = -65.0     # Dinlenim potansiyeli (mV)
+V_reset = -70.0    # Sıfırlama potansiyeli (mV)
+V_th = -50.0       # Ateşleme eşiği (mV)
+t_ref = 2.0        # Mutlak refrakter süre (ms)
+
+# Sabit ve gürültülü sinaptik giriş akımı (nA)
+rng = np.random.default_rng(42)
+I_syn = 1.8 + 0.4 * rng.standard_normal(len(time))
+
+V = np.full(len(time), V_rest)
+spikes = np.zeros(len(time), dtype=bool)
+ref_steps = 0
+
+for i in range(1, len(time)):
+    if ref_steps > 0:
+        V[i] = V_reset
+        ref_steps -= 1
+        continue
+
+    dV = (-(V[i - 1] - V_rest) + R_m * I_syn[i]) / tau_m
+    V[i] = V[i - 1] + dt * dV
+
+    if V[i] >= V_th:
+        spikes[i] = True
+        V[i] = V_reset
+        ref_steps = int(t_ref / dt)
+
+firing_rate_hz = spikes.sum() / (T / 1000.0)
+print(f"Toplam spike: {spikes.sum()}, Ortalama ateşleme hızı: {firing_rate_hz:.2f} Hz")
+```
+
+Bu basit döngüde dikkat çeken kritik nokta, nöronun yalnızca giriş akımı eşiği aştığında seyrek olaylar (*spikes*) üretmesidir. Sürekli aktivasyon matrisleri yerine ikili $\{0, 1\}$ olay akışlarının iletilmesi, nöromorfik çiplerde çarpma işlemlerini toplama işlemlerine dönüştürür.
+
+## STDP ve Vekil Gradyanlarla Öğrenme
+
+Geleneksel derin öğrenmede geri yayılım (*backpropagation*) algoritması, türevlenebilir aktivasyon fonksiyonlarına dayanır. Ancak LIF nöronunun ateşleme eşiği bir Heaviside basamak fonksiyonu $\Theta(V - V_{\text{th}})$ içerdiğinden, türevi eşik noktasında tanımsız (Dirac delta) ve diğer her yerde sıfırdır. Bu sorun iki ana yaklaşımla aşılır: biyolojik olarak esinlenen yerel öğrenme kuralları ve denetimli vekil gradyan (*surrogate gradient*) yöntemleri.
+
+### Spike-Timing-Dependent Plasticity (STDP)
+
+Bi ve Poo’nun (1998) hipokampal kültürler üzerindeki klasik çalışması, sinaptik ağırlık değişiminin ($\Delta w$) presinaptik ve postsinaptik aksiyon potansiyelleri arasındaki göreli zaman farkına ($\Delta t = t_{\text{post}} - t_{\text{pre}}$) bağlı olduğunu göstermiştir. Presinaptik nöron, postsinaptik nörondan hemen önce ateşlenirse ($\Delta t \gt 0$) nedensel bir ilişki varsayılır ve sinaps güçlenir (**LTP**); tersi durumda ($\Delta t \lt 0$) sinaps zayıflar (**LTD**). Asimetrik üstel STDP çekirdeği şu şekilde formüle edilir:
+
+$$
+\Delta w(\Delta t) = \begin{cases} A_+ \exp\!\left(-\frac{\Delta t}{\tau_+}\right), & \Delta t \gt 0 \\ -A_- \exp\!\left(\frac{\Delta t}{\tau_-}\right), & \Delta t \lt 0 \end{cases}
+$$
+
+Burada $A_+$ ve $A_-$ maksimum ağırlık değişim genliklerini, $\tau_+$ ve $\tau_-$ ise yaklaşık $15\text{–}25\text{ ms}$ mertebesindeki plastisite zaman pencerelerini belirler. STDP tamamen yerel bilgiye dayandığından, merkezi bir hata sinyali olmadan da duyusal kortekste görülen özellik çıkarımı ve zamansal örüntü tanımayı gerçekleştirebilir.
+
+### Vekil Gradyanlar (*Surrogate Gradients*)
+
+Derin SNN mimarilerinde yüksek sınıflandırma başarımı elde etmek için ileri yayılımda keskin Heaviside eşiği korunurken, geri yayılımda bunun yerine pürüzsüz bir türev vekili (örneğin hızlı sigmoid veya $\text{atan}$ türevi) kullanılır. Neftci ve arkadaşlarının (2019) gösterdiği bu yaklaşım, SNN’leri zamanda geri yayılım (*Backpropagation Through Time*, BPTT) ile eğitilebilir kılar ve tekrarlayan sinir ağlarıyla (RNN) kuramsal bir eşdeğerlik kurar.
+
+## Nöromorfik Donanım ve Gelecek Perspektifi
+
+Standart Von Neumann mimarilerinde işlemci ile bellek arasındaki veri taşıma darboğazı, büyük sinir ağlarının enerji maliyetinin başlıca nedenidir. Buna karşılık Intel Loihi 2, IBM TrueNorth ve SpiNNaker gibi nöromorfik işlemciler, belleği ve hesaplamayı sinaptik çekirdekler içinde bir araya getirir ve iletişim için Adres-Olay Temsili (*Address-Event Representation*, AER) protokolünü kullanır. İşlemciler yalnızca bir *spike* meydana geldiğinde enerji harcadığı için, özellikle olay tabanlı (*event-based*) kameralardan gelen dinamik görsel akışlarda veya giyilebilir biyosinyal (EEG/EMG) işleme görevlerinde geleneksel GPU’lara kıyasla 100 kata varan enerji tasarrufu sağlanabilmektedir.
+
+Sonuç olarak Hodgkin-Huxley’nin diferansiyel denklemleriyle başlayan biyofiziksel anlama çabası, bugün hem beynin zamansal kodlama mekanizmalarını çözen hesaplamalı modellerin hem de ultra düşük güçlü yapay zekâ donanımlarının temelini oluşturmaktadır.

@@ -1,0 +1,111 @@
+---
+title: "Hipokampal Bellek Konsolidasyonu ve Uyku İğciklerinin Rolü"
+subtitle: "Yavaş dalga uykusu sırasında sinaptik yeniden ölçeklendirme mekanizmalarına güncel bir bakış"
+authors: ["ayse-demir", "emre-arslan"]
+date: "2026-12-07"
+updatedDate: "2026-12-07"
+campus: "Sıhhiye"
+category: "Bilişsel Nörobilim"
+articleType: "Literatür Derlemesi"
+tags: ["bellek", "hipokampus", "uyku-norobiyolojisi", "sinaptik-plastisite"]
+summary: "NREM yavaş dalga uykusu sırasında hipokampal keskin dalga-dalgalanmalar (150–250 Hz), talamokortikal uyku iğcikleri (11–16 Hz) ve kortikal yavaş salınımların (< 1 Hz) üçlü faz kenetlenmesi üzerinden gerçekleşen sistem düzeyinde bellek konsolidasyonu ile Tononi ve Cirelli'nin sinaptik homeostaz hipotezini inceleyen kapsamlı literatür derlemesi."
+coverImage: "/images/articles/hipokampal-bellek-kapak.png"
+coverAlt: "Hipokampal CA1-CA3 nöral devreleri ve yavaş dalga uykusundaki elektrofizyolojik salınımları betimleyen bilimsel kapak illüstrasyonu"
+references:
+  - "Buzsáki, G. (2015). Hippocampal sharp wave-ripple: A cognitive biomarker for episodic memory and planning. Hippocampus, 25(10), 1073–1188. https://doi.org/10.1002/hipo.22488"
+  - "Rasch, B., & Born, J. (2013). About sleep's role in memory. Physiological Reviews, 93(2), 681–766. https://doi.org/10.1152/physrev.00032.2012"
+  - "Tononi, G., & Cirelli, C. (2014). Sleep and the price of plasticity: From synaptic and cellular homeostasis to memory consolidation and integration. Neuron, 81(1), 12–34. https://doi.org/10.1016/j.neuron.2013.12.025"
+  - "Staresina, B. P., Bergmann, T. O., Bonnefond, M., et al. (2015). Hierarchical nesting of slow oscillations, spindles and ripples in the human hippocampus during sleep. Nature Neuroscience, 18(11), 1679–1686. https://doi.org/10.1038/nn.4119"
+  - "Klinzing, J. G., Niethard, N., & Born, J. (2019). Mechanisms of systems memory consolidation during sleep. Nature Neuroscience, 22(10), 1598–1610. https://doi.org/10.1038/s41593-019-0467-3"
+featured: true
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Günlük yaşamda edinilen epizodik ve deklaratif bellek izlerinin kırılgan, zamana duyarlı nöral temsillerden kalıcı kortikal ağlara dönüştürülmesi, bilişsel nörobilimin temel araştırma eksenlerinden birini oluşturur. İki aşamalı bellek modeli çerçevesinde uyanıklık sırasında hızlı öğrenmeden sorumlu **hipokampus**, geçici bir tampon bellek görevi görürken; **neokorteks** yavaş ama yüksek kapasiteli, yapılandırılmış bir uzun süreli depolama alanı sunar. Çevresel uyaran akışının büyük ölçüde sustuğu **yavaş dalga uykusu (NREM Evre N3)**, bu iki yapı arasındaki zamansal ve mekânsal bilgi aktarımının (sistem düzeyinde konsolidasyonun) birincil nörobiyolojik penceresidir.
+
+## Hipokampal Mikrodevre Mimarisi: CA3–CA1 Aksı ve Keskin Dalga-Dalgalanmalar
+
+Hipokampus içerisindeki bilgi akışı, klasik üçlü sinaptik devre (*trisynaptic circuit*) üzerinden şekillenir. Entorinal korteksten perforan yolak aracılığıyla dentat girusa (DG) ulaşan duyusal-bilişsel girdiler, yosunsu lifler (*mossy fibers*) ile **CA3** piramidal nöronlarına aktarılır. CA3 bölgesi, sahip olduğu yoğun yinelemeli (*recurrent*) kollateral ağ sayesinde oto-asosiyatif bir çekici (*attractor*) bellek görevi görerek eksik ipuçlarından örüntü tamamlama (*pattern completion*) gerçekleştirebilir.
+
+Uyanıklık sırasında teta salınımları ($4\text{–}8\text{ Hz}$) altında kodlanan bu nöral ateşleme dizileri, NREM uykusu ve hareketsiz dinlenim dönemlerinde **keskin dalga-dalgalanma (*sharp-wave ripple*, SWR)** kompleksleri şeklinde zaman-sıkıştırmalı (*time-compressed*, yaklaşık $10\text{–}20$ kat hızlı) biçimde yeniden oynatılır (*neural replay*):
+
+1. **Keskin Dalga (SPW):** CA3 piramidal hücre popülasyonunun senkronize ateşleme patlaması, Schaffer kollateralleri aracılığıyla **CA1** *stratum radiatum* katmanında $40\text{–}100\text{ ms}$ süreli büyük genlikli negatif bir yerel alan potansiyeli (LFP) sapması yaratır.
+2. **Yüksek Frekanslı Dalgalanma (Ripple):** CA1 *stratum pyramidale* katmanındaki parvalbumin-pozitif ($\text{PV}^+$) hızlı ateşleyen sepet ara nöronları ile piramidal nöronlar arasındaki hızlı karşılıklı inhibisyon-eksitasyon döngüsü, $150\text{–}250\text{ Hz}$ bandında kısa süreli senkron salınımları tetikler (Buzsáki, 2015).
+
+SWR olayları, hipokampal çıktıyı subikulum ve derin entorinal korteks katmanları üzerinden neokortikal asosiyasyon alanlarına taşır. Bu süreçte talamokortikal ve kortiko-hipokampal devrelerin eşgüdümü kritik önem taşır.
+
+<Figure
+  src="/images/articles/kortikal-katmanlar-diyagram.png"
+  alt="Neokorteksin altı katmanlı mikrodevre organizasyonu"
+  caption="Şekil 1: Hipokampal keskin dalga-dalgalanma çıktılarının hedef aldığı neokortikal katman mimarisi."
+  credit="HÜNÖR Bilimsel Görselleştirme Arşivi"
+/>
+
+## NREM Uykusunun Üçlü Salınım Orkestrasyonu
+
+Aktif sistem konsolidasyonu (*active systems consolidation*) hipotezine göre, hipokampal yeniden oynatmanın kalıcı neokortikal sinaptik plastisiteye dönüşebilmesi için üç farklı frekans bandındaki endojen beyin salınımının hiyerarşik biçimde iç içe geçmesi (*hierarchical nesting*) gerekir (Rasch & Born, 2013; Staresina ve ark., 2015).
+
+| Salınım Türü | Frekans Bandı | Nöroanatomik Kaynak | Bellek Konsolidasyonundaki İşlevi |
+| :--- | :--- | :--- | :--- |
+| **Kortikal Yavaş Salınım (SO)** | &lt; 1 Hz (tipik ~0,75 Hz) | Neokortikal V. katman piramidal nöronları | Nöronal *UP* (depolarize) ve *DOWN* (hiperpolarize) durumlarını senkronize eden küresel zamanlayıcı |
+| **Talamokortikal Uyku İğciği** | 11–16 Hz (yavaş: 9–12 Hz; hızlı: 12–16 Hz) | Talamik retiküler çekirdek (TRN) ve talamokortikal röle nöronları | Kortikal apikal dendritlerde $\text{Ca}^{2+}$ akışını tetikleyerek LTP temelli sinaptik plastisiteyi kapılamak |
+| **Keskin Dalga-Dalgalanma (SWR)** | 150–250 Hz | Hipokampal CA3–CA1 ağı | Zamansal olarak sıkıştırılmış epizodik bellek izlerini neokortekse yeniden oynatmak |
+
+### Talamokortikal Uyku İğciklerinin Hücresel Plastisitedeki Yeri
+
+**Uyku iğcikleri (*sleep spindles*)**, talamik retiküler çekirdekteki (TRN) GABAerjik nöronların talamokortikal projeksiyon hücrelerini ritmik olarak hiperpolarize etmesi ve ardından T-tipi voltaj kapılı kalsiyum kanallarının ($Ca_V 3.x$) reaktivasyonuyla ortaya çıkan *rebound* patlamalar sonucunda üretilir. EEG'de $0,5\text{–}2\text{ sn}$ süren karakteristik kreşendo-dekreşendo zarfı sergileyen iğcikler, kortikal I. ve II/III. katmanlardaki piramidal nöronların apikal dendritlerine güçlü eksitatör girdi sağlar.
+
+Hızlı sentroparietal uyku iğcikleri ($12\text{–}16\text{ Hz}$), dendritik şaftlarda lokalize kalsiyum yükselmelerine yol açarak $\text{Ca}^{2+}$/kalmodülin bağımlı protein kinaz II (CaMKII) sinyal yolağını aktive eder. Bu biyokimyasal kaskat, tam da SWR ile taşınan hipokampal bellek bilgisinin kortekse ulaştığı milisaniyelik zaman penceresinde, uzun süreli güçlenme (**LTP**) ve dendritik diken (*spine*) yeniden yapılanması için gerekli moleküler zemini hazırlar (Klinzing ve ark., 2019).
+
+<Callout type="info" title="Yavaş ve Hızlı Uyku İğciklerinin Topografik Ayrışması">
+İnsan polisomnografi ve intrakraniyal EEG (iEEG) kayıtları, **yavaş iğciklerin** ($9\text{–}12\text{ Hz}$) ağırlıklı olarak frontal kortekste ve yavaş salınımın *UP*-*DOWN* geçişinde yoğunlaştığını; **hızlı iğciklerin** ($12\text{–}16\text{ Hz}$) ise sentroparietal bölgelerde baskın olup yavaş salınımın depolarize *UP* durumunun tepe noktasına kilitlendiğini göstermektedir. Hipokampal SWR olayları öncelikli olarak hızlı iğciklerin çukur (*trough*) fazlarına kenetlenir.
+</Callout>
+
+## Faz Kenetlenmesinin Matematiksel Modellenmesi
+
+Üçlü salınım eşleşmesini nicelleştirmek için nörofizyolojik sinyal analizinde iki temel ölçüt kullanılır: **Faz Kenetlenme Değeri (*Phase-Locking Value*, PLV)** ve **Faz-Genlik Eşleşmesi (*Phase-Amplitude Coupling*, PAC)**.
+
+Yavaş salınım fazı $\phi_{\text{SO}}(t)$ ile uyku iğciği zarf fazı $\phi_{\text{spindle}}(t)$ arasındaki senkronizasyon, $N$ adet zaman örneği veya olay penceresi üzerinden karmaşık birim vektörlerin ortalaması olarak tanımlanır:
+
+$$
+\text{PLV} = \left| \frac{1}{N} \sum_{n=1}^{N} \exp\left( i \left[ \phi_{\text{SO}}(t_n) - \phi_{\text{spindle}}(t_n) \right] \right) \right|
+$$
+
+Burada $\text{PLV} \in [0, 1]$ aralığında değer alır; $\text{PLV} = 1$ mükemmel faz tutarlılığını, $\text{PLV} = 0$ ise fazların bağımsız dağılımını ifade eder. Benzer biçimde, hızlı iğcik fazının $\phi_{\text{spindle}}(t)$ yüksek frekanslı SWR genliği $A_{\text{SWR}}(t)$ üzerindeki modülasyonu, bileşik analitik sinyal $z(t) = A_{\text{SWR}}(t) e^{i\phi_{\text{spindle}}(t)}$ üzerinden hesaplanır. Tort ve arkadaşlarının tanımladığı Kullback-Leibler tabanlı Modülasyon İndeksi ($\text{MI}$), $K$ adet faz bölmesi ($j = 1, \dots, K$) için normalize ortalama genlik dağılımı $P(j)$ ile düzgün dağılım $U(j) = 1/K$ arasındaki sapmayı ölçer:
+
+$$
+\text{MI} = \frac{D_{\text{KL}}(P \parallel U)}{\log K} = \frac{1}{\log K} \sum_{j=1}^{K} P(j) \log\left( \frac{P(j)}{1/K} \right)
+$$
+
+Sağlıklı genç yetişkinlerde öğrenme sonrası NREM uykusunda gözlenen yüksek $\text{PLV}$ ve $\text{MI}$ değerleri, ertesi sabah ölçülen epizodik hatırlama performansındaki artışla anlamlı pozitif korelasyon ($p \lt 0.01$) sergiler. Yaşlanma ve erken dönem nörodejeneratif süreçlerde prefrontal gri madde atrofisi yavaş salınım genliğini düşürdüğünde, $\text{SO}$–iğcik faz kenetlenmesi bozulur ve bellek konsolidasyonu zayıflar.
+
+## Sinaptik Homeostaz Hipotezi (SHY): Güçlenme ve Yeniden Ölçeklendirme Dengesi
+
+Aktif sistem konsolidasyonu belirli bellek devrelerinde seçici sinaptik güçlenmeyi vurgularken, Tononi ve Cirelli (2014) tarafından geliştirilen **Sinaptik Homeostaz Hipotezi (*Synaptic Homeostasis Hypothesis*, SHY)** uykunun küresel bir hücresel bedel ödediğini savunur. Uyanıklık boyunca öğrenme ve çevreyle etkileşim, kortikal sinapslarda net bir LTP eğilimi yaratarak toplam sinaptik ağırlığı ($W_{\text{toplam}}$), metabolik enerji tüketimini ve AMPA reseptör yoğunluğunu artırır. Sinaptik ağırlık doygunluğa yaklaştıkça yeni bilgi kodlama kapasitesi düşer ve sinyal-gürültü oranı bozulur.
+
+SHY modeline göre yavaş dalga aktivitesi ($0,5\text{–}4\text{ Hz}$), gün içinde biriken sinaptik yükle orantılı olarak artar ve gece boyunca sinaptik ağırlıkların çarpımsal bir katsayı ($\lambda \in (0, 1)$) ile **aşağı yönlü yeniden ölçeklendirilmesini (*synaptic downscaling*)** sağlar:
+
+$$
+w_i(t_{\text{uyku sonrası}}) = \lambda \, w_i(t_{\text{uyku öncesi}}), \quad 0 \lt \lambda \lt 1
+$$
+
+Bu çarpımsal ölçeklendirme, güçlü sinapslar arasındaki görece ağırlık oranını ($w_i / w_j$) korurken, eşik değerinin ($w_{\text{eşik}}$) altında kalan zayıf ve gürültü kaynaklı sinapsların budanmasına yol açar.
+
+<Callout type="note" title="İki Kuram Birbiriyle Çelişir mi? Bütünleşik Model">
+Güncel kanıtlar, aktif sistem konsolidasyonu ile sinaptik homeostazın birbirini dışlamak yerine aynı NREM döngüsü içinde tamamlayıcı işlevler gördüğüne işaret etmektedir. Yavaş salınımın *UP* fazında hızlı iğcik ve SWR eşleşmesiyle işaretlenen ("etiketlenen") görevle ilişkili sinapslar Homer1a aracılı aşağı ölçeklendirmeden korunur veya seçici olarak güçlenir; buna karşılık, etiketlenmemiş arka plan sinapsları küresel olarak zayıflatılarak kortikal sinyal-gürültü oranı iyileştirilir.
+</Callout>
+
+## Sonuç ve Gelecek Perspektifleri
+
+Hipokampal bellek konsolidasyonu; CA3–CA1 devrelerinden doğan SWR patlamalarının, talamokortikal uyku iğciklerinin dendritik plastisite penceresine ve neokortikal yavaş salınımların *UP* fazına milisaniye hassasiyetinde kilitlendiği dinamik bir çok ölçekli senkronizasyon sürecidir. Kapalı döngü (*closed-loop*) işitsel uyarım ve transkraniyal alternatif akım uyarımı (tACS) gibi girişimsel yöntemlerle $\text{SO}$–iğcik eşleşmesinin artırılabilmesi, hem sağlıklı bilişsel yaşlanmada hem de bellek bozukluklarının eşlik ettiği nörolojik tablolarda umut verici translasyonel hedefler sunmaktadır.
+
+## Kaynakça
+
+- Buzsáki, G. (2015). Hippocampal sharp wave-ripple: A cognitive biomarker for episodic memory and planning. *Hippocampus*, 25(10), 1073–1188. https://doi.org/10.1002/hipo.22488
+- Klinzing, J. G., Niethard, N., &amp; Born, J. (2019). Mechanisms of systems memory consolidation during sleep. *Nature Neuroscience*, 22(10), 1598–1610. https://doi.org/10.1038/s41593-019-0467-3
+- Rasch, B., &amp; Born, J. (2013). About sleep's role in memory. *Physiological Reviews*, 93(2), 681–766. https://doi.org/10.1152/physrev.00032.2012
+- Staresina, B. P., Bergmann, T. O., Bonnefond, M., et al. (2015). Hierarchical nesting of slow oscillations, spindles and ripples in the human hippocampus during sleep. *Nature Neuroscience*, 18(11), 1679–1686. https://doi.org/10.1038/nn.4119
+- Tononi, G., &amp; Cirelli, C. (2014). Sleep and the price of plasticity: From synaptic and cellular homeostasis to memory consolidation and integration. *Neuron*, 81(1), 12–34. https://doi.org/10.1016/j.neuron.2013.12.025

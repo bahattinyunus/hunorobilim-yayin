@@ -1,0 +1,65 @@
+name: Hata Bildirimi
+description: Platform arayüzünde, makale gösteriminde veya derleme/doğrulama süreçlerinde karşılaştığınız bir hatayı bildirin.
+title: "[Hata]: "
+labels:
+  - "hata"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Platformu geliştirmemize yardımcı olduğunuz için teşekkür ederiz. Hatayı hızlıca yeniden üretebilmemiz için lütfen aşağıdaki bilgileri paylaşın.
+
+  - type: input
+    id: sayfa
+    attributes:
+      label: Etkilenen Sayfa veya Bileşen
+      description: Hatanın görüldüğü URL yolunu veya dosya/bileşen adını belirtin.
+      placeholder: "Örn: /makaleler/2026-12-07-hipokampal-bellek veya Arama Çubuğu"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: alan
+    attributes:
+      label: Hata Alanı
+      options:
+        - "Arayüz / Görünüm (Açık/Karanlık Tema, Mobil Uyum)"
+        - "Makale İçeriği / KaTeX Formül Gösterimi"
+        - "Arama ve Kategori / Yerleşke Filtreleme"
+        - "Derleme / İçerik Doğrulama (CI)"
+        - "Diğer"
+    validations:
+      required: true
+
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Hatayı Tekrarlama Adımları
+      description: Hataya ulaşmak için izlediğiniz adımları sırasıyla yazın.
+      placeholder: |
+        1. '...' sayfasına gidin
+        2. '...' butonuna tıklayın
+        3. Sayfa düzeninin bozulduğunu / konsol hatasını görün
+    validations:
+      required: true
+
+  - type: textarea
+    id: davranis
+    attributes:
+      label: Beklenen ve Gerçekleşen Davranış
+      description: Normalde ne olması gerektiğini ve bunun yerine ne gördüğünüzü açıklayın.
+    validations:
+      required: true
+
+  - type: input
+    id: ortam
+    attributes:
+      label: Ortam Bilgisi (Tarayıcı / Cihaz / Node Sürümü)
+      description: Hatanın görüldüğü tarayıcı, işletim sistemi veya yerel geliştirme ortamı bilgisini yazın.
+      placeholder: "Örn: Chrome 131 / Windows 11 veya Firefox / Android"
+
+  - type: textarea
+    id: ekler
+    attributes:
+      label: Ekran Görüntüsü veya Hata Çıktısı
+      description: Varsa ekran görüntüsü sürükleyip bırakın ya da terminal/konsol hata çıktısını ekleyin.

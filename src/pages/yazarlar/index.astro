@@ -1,0 +1,380 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CAMPUSES, getCampusStyle } from '../../utils/categories';
+import { withBase } from '../../utils/url';
+
+const allAuthors = await getCollection('authors');
+const publishedArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const articleCountMap = new Map<string, number>();
+for (const article of publishedArticles) {
+  for (const authorId of article.data.authors) {
+    articleCountMap.set(authorId, (articleCountMap.get(authorId) ?? 0) + 1);
+  }
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'HN';
+  if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase('tr-TR');
+  const first = parts[0].charAt(0);
+  const last = parts[parts.length - 1].charAt(0);
+  return `${first}${last}`.toLocaleUpperCase('tr-TR');
+}
+
+const sortedAuthors = [...allAuthors].sort((a, b) => {
+  const countDiff = (articleCountMap.get(b.id) ?? 0) - (articleCountMap.get(a.id) ?? 0);
+  if (countDiff !== 0) return countDiff;
+  return a.data.name.localeCompare(b.data.name, 'tr-TR');
+});
+
+const editorialMembers = sortedAuthors.filter((author) => author.data.editorialBoard);
+const communityAuthors = sortedAuthors;
+---
+
+<BaseLayout
+  title="Yazarlar ve Yayın Kurulu | HÜNÖR Yayın"
+  description="Hacettepe Üniversitesi Nörobilim Topluluğu Yayın ve İnceleme Kurulu üyeleri ile Beytepe ve Sıhhiye yerleşkelerinden katkı sunan yazarlarımız."
+  canonicalPath="/yazarlar"
+>
+  <section class="relative overflow-hidden border-b border-zinc-200/80 bg-neural-grid py-14 dark:border-zinc-800/80 sm:py-18">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 text-xs font-semibold tracking-wide text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-crimson dark:bg-red-400" />
+          Beytepe &amp; Sıhhiye Akademik Kadrosu
+        </span>
+        <h1 class="mt-4 font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
+          Yazarlar ve Yayın Kurulu
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
+          Tıp, mühendislik, temel bilimler ve sosyal bilimler fakültelerinden gelen öğrenci araştırmacıların
+          ve editoryal hakem kurulumuzun profillerini keşfedin.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <span class="rounded-lg border border-zinc-200 bg-white/80 px-3 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <strong class="text-zinc-950 dark:text-zinc-100">{editorialMembers.length}</strong> Yayın Kurulu üyesi
+          </span>
+          <span class="rounded-lg border border-zinc-200 bg-white/80 px-3 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <strong class="text-zinc-950 dark:text-zinc-100">{communityAuthors.length}</strong> toplam yazar profili
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Yayın ve İnceleme Kurulu -->
+  {
+    editorialMembers.length > 0 && (
+      <section class="border-b border-zinc-200/80 bg-zinc-50/60 py-12 dark:border-zinc-800/80 dark:bg-zinc-950/35 sm:py-14">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-crimson dark:text-red-400">
+                Hakemlik ve Editoryal Koordinasyon
+              </span>
+              <h2 class="mt-1 font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+                Yayın ve İnceleme Kurulu
+              </h2>
+              <p class="mt-1.5 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+                Gönderilen makalelerin bilimsel doğruluğunu, terminoloji tutarlılığını ve kaynakça niteliğini
+                değerlendiren topluluk kurulumuz.
+              </p>
+            </div>
+            <a
+              href={withBase('/hakkinda#yayin-sureci')}
+              class="text-xs font-semibold text-crimson hover:underline dark:text-red-400"
+            >
+              İnceleme sürecini incele →
+            </a>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {editorialMembers.map((author) => {
+              const campusStyle = getCampusStyle(author.data.campus);
+              const count = articleCountMap.get(author.id) ?? 0;
+              const authorUrl = withBase(`/yazarlar/${author.id}`);
+              const initials = getInitials(author.data.name);
+
+              return (
+                <article class="group flex flex-col justify-between rounded-2xl border border-crimson/25 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-crimson/50 hover:shadow-md dark:border-red-500/25 dark:bg-zinc-900/85 dark:hover:border-red-400/50">
+                  <div>
+                    <div class="flex items-start gap-4">
+                      <a
+                        href={authorUrl}
+                        class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-crimson/25 bg-gradient-to-br from-crimson/15 via-crimson/5 to-beytepe/15 font-serif text-lg font-bold text-crimson dark:border-red-500/30 dark:from-red-500/20 dark:to-blue-500/20 dark:text-red-300"
+                        aria-label={`${author.data.name} profiline git`}
+                      >
+                        {author.data.avatar ? (
+                          <img
+                            src={withBase(author.data.avatar)}
+                            alt={author.data.name}
+                            loading="lazy"
+                            decoding="async"
+                            class="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span>{initials}</span>
+                        )}
+                      </a>
+
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="inline-flex items-center rounded-full bg-crimson px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                            Kurul Üyesi
+                          </span>
+                          <span
+                            class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${campusStyle.badgeClass}`}
+                          >
+                            <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
+                            {author.data.campus}
+                          </span>
+                        </div>
+
+                        <h3 class="mt-1.5 font-serif text-xl font-bold text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400">
+                          <a href={authorUrl}>{author.data.name}</a>
+                        </h3>
+                        <p class="text-xs font-semibold text-crimson dark:text-red-400">
+                          {author.data.role}
+                        </p>
+                        <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                          {author.data.department} · {author.data.grade}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                      {author.data.bio}
+                    </p>
+
+                    {author.data.interests.length > 0 && (
+                      <div class="mt-4 flex flex-wrap gap-1.5">
+                        {author.data.interests.slice(0, 3).map((interest) => (
+                          <span class="rounded-md border border-zinc-200/80 bg-zinc-100/80 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300">
+                            {interest}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="mt-5 flex items-center justify-between border-t border-zinc-200/80 pt-3.5 text-xs dark:border-zinc-800">
+                    <span class="font-medium text-zinc-600 dark:text-zinc-400">
+                      <strong class="text-zinc-900 dark:text-zinc-100">{count}</strong> yayımlanmış yazı
+                    </span>
+                    <a
+                      href={authorUrl}
+                      class="font-semibold text-crimson transition-colors hover:text-crimson-bright dark:text-red-400 dark:hover:text-red-300"
+                    >
+                      Profili gör →
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Tüm Topluluk Yazarları -->
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+            Tüm Topluluk Yazarları
+          </h2>
+          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            Yerleşke filtresiyle Beytepe, Sıhhiye veya ortak çalışma üreten yazarları listeleyin.
+          </p>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Yerleşkeye göre yazar filtresi"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            data-campus-filter="Tümü"
+            aria-pressed="true"
+            class="campus-filter-btn rounded-xl border border-crimson bg-crimson px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer dark:border-red-500 dark:bg-red-600"
+          >
+            Tümü ({communityAuthors.length})
+          </button>
+          {
+            CAMPUSES.map((campus) => {
+              const campusCount = communityAuthors.filter((a) => a.data.campus === campus.name).length;
+              return (
+                <button
+                  type="button"
+                  data-campus-filter={campus.name}
+                  aria-pressed="false"
+                  class="campus-filter-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-crimson/40 hover:text-crimson cursor-pointer dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-red-400/50 dark:hover:text-red-300"
+                >
+                  <span class={`h-1.5 w-1.5 rounded-full ${campus.dotClass}`} />
+                  {campus.name} ({campusCount})
+                </button>
+              );
+            })
+          }
+        </div>
+      </div>
+
+      <div id="authors-directory-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          communityAuthors.map((author) => {
+            const campusStyle = getCampusStyle(author.data.campus);
+            const count = articleCountMap.get(author.id) ?? 0;
+            const authorUrl = withBase(`/yazarlar/${author.id}`);
+            const initials = getInitials(author.data.name);
+
+            return (
+              <article
+                data-author-card
+                data-campus={author.data.campus}
+                class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-crimson/35 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-red-500/40"
+              >
+                <div>
+                  <div class="flex items-start gap-4">
+                    <a
+                      href={authorUrl}
+                      class="relative flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-gradient-to-br from-crimson/10 via-zinc-100 to-beytepe/15 font-serif text-base font-bold text-crimson dark:border-zinc-700 dark:from-red-500/15 dark:via-zinc-800 dark:to-blue-500/20 dark:text-red-300"
+                      aria-label={`${author.data.name} profiline git`}
+                    >
+                      {author.data.avatar ? (
+                        <img
+                          src={withBase(author.data.avatar)}
+                          alt={author.data.name}
+                          loading="lazy"
+                          decoding="async"
+                          class="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span>{initials}</span>
+                      )}
+                    </a>
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${campusStyle.badgeClass}`}
+                        >
+                          <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
+                          {author.data.campus}
+                        </span>
+                        {author.data.editorialBoard && (
+                          <span class="rounded-full border border-crimson/25 bg-crimson/10 px-2 py-0.5 text-[10px] font-semibold text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
+                            Yayın Kurulu
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 class="mt-1.5 font-serif text-lg font-bold text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400">
+                        <a href={authorUrl}>{author.data.name}</a>
+                      </h3>
+                      <p class="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                        {author.data.role}
+                      </p>
+                      <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        {author.data.department} · {author.data.grade}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    {author.data.bio}
+                  </p>
+
+                  {author.data.interests.length > 0 && (
+                    <div class="mt-4 flex flex-wrap gap-1.5">
+                      {author.data.interests.map((interest) => (
+                        <span class="rounded-md border border-zinc-200/80 bg-zinc-100/75 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300">
+                          {interest}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div class="mt-5 flex items-center justify-between border-t border-zinc-200/80 pt-3.5 text-xs dark:border-zinc-800">
+                  <span class="font-medium text-zinc-600 dark:text-zinc-400">
+                    <strong class="text-zinc-900 dark:text-zinc-100">{count}</strong> makale
+                  </span>
+                  <a
+                    href={authorUrl}
+                    class="font-semibold text-crimson transition-colors hover:text-crimson-bright dark:text-red-400 dark:hover:text-red-300"
+                  >
+                    Profil ve yazılar →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <p
+        id="authors-empty-state"
+        hidden
+        class="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-400"
+      >
+        Seçilen yerleşke filtresi için kayıtlı yazar profili bulunamadı.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-campus-filter]'));
+    const authorCards = Array.from(document.querySelectorAll<HTMLElement>('[data-author-card]'));
+    const emptyState = document.getElementById('authors-empty-state');
+
+    const activeClasses = [
+      'border-crimson',
+      'bg-crimson',
+      'text-white',
+      'dark:border-red-500',
+      'dark:bg-red-600',
+      'dark:text-white',
+    ];
+    const inactiveClasses = [
+      'border-zinc-200',
+      'bg-white',
+      'text-zinc-700',
+      'dark:border-zinc-800',
+      'dark:bg-zinc-900',
+      'dark:text-zinc-300',
+    ];
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selectedCampus = btn.dataset.campusFilter || 'Tümü';
+
+        filterButtons.forEach((item) => {
+          const isActive = item === btn;
+          item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          item.classList.remove(...(isActive ? inactiveClasses : activeClasses));
+          item.classList.add(...(isActive ? activeClasses : inactiveClasses));
+        });
+
+        let visibleCount = 0;
+        authorCards.forEach((card) => {
+          const cardCampus = card.dataset.campus || '';
+          const matches = selectedCampus === 'Tümü' || cardCampus === selectedCampus;
+          card.hidden = !matches;
+          if (matches) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0;
+        }
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,122 @@
+---
+title: "Beyin-Bilgisayar Arayüzleri ve Motor İmgeleme EEG Kod Çözme Yöntemleri"
+subtitle: "HÜNÖR Beytepe Hesaplamalı Nörobilim Atölyesi ve Okuma Grubu Teknik Özeti"
+authors: ["mert-ozturk", "kerem-yilmaz"]
+date: "2026-11-05"
+campus: "Beytepe"
+category: "Hesaplamalı Nörobilim ve Yapay Zeka"
+articleType: "Etkinlik / Okuma Grubu Özeti"
+tags: ["bci", "eeg", "motor-imgeleme", "csp", "sinyal-isleme"]
+summary: "HÜNÖR Beytepe okuma grubunda ele alınan motor imgeleme temelli Beyin-Bilgisayar Arayüzü (BCI) sistemlerinin nörofizyolojik temeli, Mu/Beta ritim desenkronizasyonu, Common Spatial Patterns (CSP) optimizasyonu, Riemannian geometri ve MNE-Python uygulama hattı."
+coverImage: "/images/articles/beyin-bilgisayar-arayuzu-kapak.png"
+coverAlt: "Motor korteksten alınan çok kanallı EEG sinyallerinin uzamsal filtreleme ve kod çözme sürecini gösteren teknik görsel"
+references:
+  - "Pfurtscheller, G., & Lopes da Silva, F. H. (1999). Event-related EEG/MEG synchronization and desynchronization: basic principles. Clinical Neurophysiology, 110(11), 1842–1857. https://doi.org/10.1016/S1388-2457(99)00141-8"
+  - "Ramoser, H., Müller-Gerking, J., & Pfurtscheller, G. (2000). Optimal spatial filtering of single trial EEG during imagined hand movement. IEEE Transactions on Rehabilitation Engineering, 8(4), 441–446. https://doi.org/10.1109/86.895946"
+  - "Blankertz, B., Tomioka, R., Lemm, S., Kawanabe, M., & Müller, K.-R. (2008). Optimizing spatial filters for robust EEG single-trial analysis. IEEE Signal Processing Magazine, 25(1), 41–56. https://doi.org/10.1109/MSP.2008.4408441"
+  - "Barachant, A., Bonnet, S., Congedo, M., & Jutten, C. (2012). Multiclass brain-computer interface classification by Riemannian geometry. IEEE Transactions on Biomedical Engineering, 59(4), 920–928. https://doi.org/10.1109/TBME.2011.2172210"
+  - "Gramfort, A., Luessi, M., Larson, E., Engemann, D. A., Strohmeier, D., Brodbeck, C., et al. (2013). MEG and EEG data analysis with MNE-Python. Frontiers in Neuroscience, 7, 267. https://doi.org/10.3389/fnins.2013.00267"
+  - "Lawhern, V. J., Solon, A. J., Waytowich, N. R., Gordon, S. M., Hung, C. P., & Lance, B. J. (2018). EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces. Journal of Neural Engineering, 15(5), 056013. https://doi.org/10.1088/1741-2552/aace8c"
+featured: false
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Hacettepe Üniversitesi Nörobilim Topluluğu (HÜNÖR) Beytepe Hesaplamalı Nörobilim Çalışma Grubu olarak düzenlediğimiz güz dönemi teknik okuma oturumunda, invaziv olmayan **Beyin-Bilgisayar Arayüzlerinin (BCI)** en temel paradigmalarından biri olan **Motor İmgeleme (Motor Imagery, MI)** EEG kod çözme yöntemlerini inceledik. Klinik nörorehabilitasyondan yardımcı robotik kontrolüne kadar geniş bir kullanım alanına sahip olan MI-BCI sistemleri, kullanıcının fiziksel bir kas hareketi gerçekleştirmeden yalnızca bir hareketi zihinsel olarak canlandırmasıyla ortaya çıkan kortikal salınım değişimlerini çözümler.
+
+Bu teknik özet, oturum boyunca tartıştığımız nörofizyolojik temelleri, klasik uzamsal filtreleme matematiğini, modern Riemannian ve derin öğrenme yaklaşımlarını ve açık kaynaklı MNE-Python ekosisteminde kurduğumuz temel kod çözme hattını bir araya getirmektedir.
+
+<Figure src="/images/articles/okuma-grubu-banner.png" alt="HÜNÖR Beytepe okuma grubu ve EEG kod çözme atölyesi" caption="Şekil 1: Beytepe Yerleşkesi’nde gerçekleştirilen motor imgeleme EEG sinyal işleme oturumundan." credit="HÜNÖR Beytepe Çalışma Grubu" />
+
+## Sensorimotor Ritimler: Mu ve Beta Bantlarında ERD/ERS
+
+Motor korteks (özellikle primer motor korteks M1 ve somatosensoriyel korteks S1) dinlenim durumundayken, piramidal nöron topluluklarının eşzamanlı salınımı nedeniyle saçlı deriden ölçülen EEG sinyallerinde güçlü ritmik aktiviteler gözlenir. Bu aktiviteler başlıca iki frekans bandında yoğunlaşır:
+- **Mu ($\mu$) ritmi ($8\text{–}12\text{ Hz}$):** Rolandik bölge (C3, Cz, C4 elektrotları çevresi) üzerinde baskındır ve somatosensoriyel-motor hazırlıkla yakından ilişkilidir.
+- **Beta ($\beta$) ritmi ($13\text{–}30\text{ Hz}$):** Motor planlama, hareket yürütme ve hareket sonrası kortikal inhibisyon süreçlerinde belirgin genlik değişimleri gösterir.
+
+Bir birey sağ veya sol elini hareket ettirmeyi hayal ettiğinde, karşı yarımküredeki (*contralateral*) sensorimotor kortekste yerel nöronal popülasyonların senkronizasyonu bozulur ve ilgili bant gücünde belirgin bir düşüş yaşanır. Pfurtscheller ve Lopes da Silva (1999) tarafından sistematikleştirilen bu olgu **Olaya İlişkin Desenkronizasyon (ERD)** olarak adlandırılır. Hareket imgelemesinin sona ermesinin ardından özellikle beta bandında gözlenen kısa süreli güç artışı ise **Olaya İlişkin Senkronizasyon (ERS)** veya *beta rebound* olarak bilinir. Hacim iletimi (*volume conduction*) nedeniyle kafa derisindeki komşu elektrotlar birbirine karışmış kaynak sinyalleri ölçtüğünden, tekil elektrotlara bakmak yerine çok kanallı uzamsal filtreler tasarlamak zorunludur.
+
+## Common Spatial Patterns (CSP) Optimizasyonu
+
+Motor imgeleme EEG sınıflandırmasının klasik ancak hâlen en güçlü yapı taşlarından biri **Common Spatial Patterns (CSP)** algoritmasıdır. CSP, iki farklı motor imgeleme sınıfının (örneğin sol el ve sağ el imgelemesi) kovaryans matrislerini kullanarak, bir sınıfın varyansını maksimize ederken diğer sınıfın varyansını aynı anda minimize eden doğrusal bir uzamsal projeksiyon matrisi $W$ bulur.
+
+$N_c$ kanallı ve $T$ zaman örnekli bant geçirilmiş bir EEG denemesi $E \in \mathbb{R}^{N_c \times T}$ için normalize edilmiş uzamsal kovaryans matrisi $C = \frac{E E^\top}{\operatorname{tr}(E E^\top)}$ şeklinde hesaplanır. İki sınıfa ait ortalama kovaryans matrisleri $\Sigma_1$ ve $\Sigma_2$ olmak üzere, CSP amaç fonksiyonu Rayleigh bölümü (*Rayleigh quotient*) formunda yazılır:
+
+$$
+J(\mathbf{w}) = \frac{\mathbf{w}^\top \Sigma_1 \mathbf{w}}{\mathbf{w}^\top (\Sigma_1 + \Sigma_2) \mathbf{w}}
+$$
+
+Bu optimizasyon problemi, bileşik kovaryans $\Sigma_c = \Sigma_1 + \Sigma_2$ üzerinden tanımlanan **genelleştirilmiş özdeğer problemine** indirgenir:
+
+$$
+\Sigma_1 \mathbf{w} = \lambda (\Sigma_1 + \Sigma_2) \mathbf{w}
+$$
+
+Burada $\lambda \in [0, 1]$ aralığında özdeğerlerdir; $\lambda$ değeri $1$’e yakın olan özvektörler Sınıf 1 için en yüksek varyansı (ve Sınıf 2 için en düşük varyansı) yakalarken, $\lambda$ değeri $0$’a yakın olan özvektörler tam tersi yönde ayrıştırıcılık sağlar. Genellikle spektrumun iki ucundan seçilen $m$ çift uzamsal filtre ile projeksiyon $Z = W^\top E$ elde edilir ve sınıflandırıcıya (çoğunlukla Doğrusal Diskriminant Analizi, LDA) verilecek log-varyans öznitelikleri çıkarılır:
+
+$$
+f_p = \log\!\left(\frac{\operatorname{var}(\mathbf{z}_p)}{\sum_{i=1}^{2m} \operatorname{var}(\mathbf{z}_i)}\right)
+$$
+
+<Callout type="note" title="Atölye Notu: Veri Sızıntısı (Data Leakage) Tuzağı">
+
+CSP tamamen gözetimli (*supervised*) bir yöntemdir; yani kovaryans matrisleri $\Sigma_1$ ve $\Sigma_2$ sınıf etiketleri kullanılarak hesaplanır. Çapraz doğrulama (*cross-validation*) sırasında CSP filtrelerinin tüm veri seti üzerinde öğrenilip ardından test katmanına uygulanması yapay olarak yüksek doğruluk üretir. Sağlıklı bir değerlendirme için CSP yalnızca eğitim alt kümesine (*fold*) uygulanmalıdır.
+
+</Callout>
+
+## Riemannian Geometri ve EEGNet Karşılaştırması
+
+Atölyemizin ikinci bölümünde, klasik CSP’nin aykırı gürültüye ve oturumlar arası dağılım kaymasına (*covariate shift*) karşı kırılganlığını aşan iki modern paradigma ele alındı:
+
+1. **Riemannian Geometri Tabanlı Sınıflandırma (MDM / Tangent Space):** Simetrik Pozitif Tanımlı (SPD) kovaryans matrisleri Öklid uzayında değil, eğri bir Riemannian manifoldunda yaşar. Barachant ve arkadaşlarının (2012) gösterdiği üzere, bu matrisler arasındaki afin-değişmez (*affine-invariant*) Riemannian uzaklık $\delta_R(C_1, C_2) = \|\log(C_1^{-1/2} C_2 C_1^{-1/2})\|_F$ kullanılarak yapılan sınıflandırma, açık bir uzamsal filtre kestirimi gerektirmeden oturumlar arası genelleme başarımını artırır.
+2. **EEGNet:** Lawhern ve arkadaşları (2018) tarafından geliştirilen bu kompakt evrişimli sinir ağı, yalnızca birkaç bin parametre ile zamansal evrişim (frekans filtresi gibi davranır), derinlik yönlü uzamsal evrişim (CSP benzeri projeksiyon öğrenir) ve ayrılabilir evrişim katmanlarını birleştirir.
+
+| Yöntem | Öznitelik Alanı | Veri İhtiyacı | Yorumlanabilirlik | Hesaplama Maliyeti |
+| :--- | :--- | :--- | :--- | :--- |
+| **FBCSP + LDA** | Çoklu bant log-varyansı | Düşük (40–100 deneme) | Yüksek (topografik ağırlıklar) | Çok düşük (gerçek zamanlı) |
+| **Riemannian (TS + LR)** | SPD kovaryans teğet uzayı | Düşük-Orta | Orta | Düşük |
+| **EEGNet (CNN)** | Ham/filtrelenmiş zaman serisi | Orta-Yüksek (kalibrasyon/transfer) | Orta (filtre görselleştirme) | Orta (GPU önerilir) |
+
+## MNE-Python ile Temel Kod Çözme Hattı
+
+Oturumun uygulamalı kısmında `mne` ve `scikit-learn` kullanarak `Pipeline` mimarisi içinde sızıntısız bir $8\text{–}30\text{ Hz}$ bant geçirme, epoklama, CSP ve LDA hattı oluşturduk:
+
+```python
+import mne
+from mne.decoding import CSP
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import Pipeline
+
+# 1. Ham EEG verisinin yüklenmesi ve motor imgeleme bantlarına (8-30 Hz) filtrelenmesi
+raw = mne.io.read_raw_edf("motor_imagery_sample.edf", preload=True, verbose=False)
+raw.filter(l_freq=8.0, h_freq=30.0, fir_design="firwin", verbose=False)
+
+# 2. Olayların çıkarılması ve epoklama (uyaran sonrası 0.5 - 3.5 sn penceresi)
+events, event_id = mne.events_from_annotations(raw, verbose=False)
+picks = mne.pick_types(raw.info, eeg=True, exclude="bads")
+epochs = mne.Epochs(
+    raw, events, event_id={"sol_el": 1, "sag_el": 2},
+    tmin=0.5, tmax=3.5, picks=picks, baseline=None, preload=True, verbose=False
+)
+
+X = epochs.get_data(copy=False)  # Boyut: (n_deneme, n_kanal, n_zaman)
+y = epochs.events[:, -1]
+
+# 3. Veri sızıntısını önleyen CSP + LDA işlem hattı
+csp = CSP(n_components=4, reg="ledoit_wolf", log=True, norm_trace=False)
+lda = LinearDiscriminantAnalysis()
+clf = Pipeline([("CSP", csp), ("LDA", lda)])
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(clf, X, y, cv=cv, scoring="accuracy")
+print(f"5-Katlı Çapraz Doğrulama Başarımı: {scores.mean():.3f} +/- {scores.std():.3f}")
+```
+
+Kod parçasında dikkat çeken `reg="ledoit_wolf"` parametresi, kanal sayısının zaman örneklerine oranla yüksek olduğu kısa denemelerde kovaryans matrisinin tekilliğe (*singularity*) düşmesini önleyen büzülme (*shrinkage*) düzenlileştirmesi sağlar.
+
+## Sonuç ve Gelecek Oturum Hedefleri
+
+Beytepe okuma grubumuzun bu oturumu, ham biyoelektrik potansiyellerden anlamlı kontrol komutlarına giden yolun yalnızca güçlü makine öğrenmesi modellerinden değil, aynı zamanda elektrofizyolojik fenomenleri (ERD/ERS) ve istatistiksel geometrileri doğru modellemekten geçtiğini bir kez daha göstermiştir. Önümüzdeki dönem atölyelerimizde, *transfer learning* tabanlı denekler arası (*cross-subject*) kalibrasyonsuz EEGNet modellerini ve gerçek zamanlı Lab Streaming Layer (LSL) entegrasyonunu uygulamalı olarak ele alacağız.

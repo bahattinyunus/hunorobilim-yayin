@@ -1,0 +1,15 @@
+{
+  "name": "Mert Öztürk",
+  "role": "Sinyal İşleme Grubu Üyesi",
+  "department": "Elektrik-Elektronik Mühendisliği",
+  "grade": "3. Sınıf",
+  "campus": "Beytepe",
+  "bio": "Hacettepe Üniversitesi Elektrik-Elektronik Mühendisliği 3. sınıf öğrencisi ve HÜNÖR Sinyal İşleme Grubu üyesidir. Girişimsel olmayan beyin-bilgisayar arayüzleri, biyomedikal zaman serisi filtreleme yöntemleri ve MNE-Python ekosistemiyle açık kaynak EEG analiz araçları geliştirmektedir.",
+  "interests": [
+    "Beyin-Bilgisayar Arayüzleri",
+    "Biyomedikal Sinyal İşleme",
+    "MNE-Python"
+  ],
+  "editorialBoard": false,
+  "github": "mertozturk-bci"
+}

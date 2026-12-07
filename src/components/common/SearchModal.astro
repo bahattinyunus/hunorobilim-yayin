@@ -1,0 +1,354 @@
+---
+import { withBase } from '../../utils/url';
+
+const searchIndexUrl = withBase('/search-index.json');
+const articleBaseUrl = withBase('/makaleler/');
+---
+
+<div
+  id="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-modal-label"
+  hidden
+  data-search-index={searchIndexUrl}
+  data-article-base={articleBaseUrl}
+  class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 pt-16 pb-10 sm:pt-24 no-print"
+>
+  <!-- Backdrop -->
+  <div
+    id="search-backdrop"
+    class="fixed inset-0 bg-zinc-950/60 backdrop-blur-sm transition-opacity"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Modal Panel -->
+  <div
+    class="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-zinc-200 bg-[#FAF9F6] shadow-2xl dark:border-zinc-800 dark:bg-[#111419]"
+  >
+    <!-- Search Input Bar -->
+    <div class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3.5 dark:border-zinc-800">
+      <svg
+        class="h-5 w-5 shrink-0 text-[#8B0000] dark:text-red-400"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <label id="search-modal-label" for="search-modal-input" class="sr-only">
+        Makale, yazar, etiket veya kaynakça ara
+      </label>
+      <input
+        id="search-modal-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Makale, yazar, disiplin, etiket veya kaynakça ara..."
+        class="w-full bg-transparent text-sm text-zinc-950 placeholder:text-zinc-500 focus:outline-none dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-base"
+      />
+      <button
+        type="button"
+        id="search-close-btn"
+        aria-label="Arama penceresini kapat"
+        class="inline-flex shrink-0 items-center rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1 font-mono text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 cursor-pointer"
+      >
+        ESC
+      </button>
+    </div>
+
+    <!-- Status / Results Container -->
+    <div
+      id="search-results-container"
+      role="listbox"
+      aria-label="Arama sonuçları"
+      class="max-h-[60vh] overflow-y-auto divide-y divide-zinc-200/70 dark:divide-zinc-800/70"
+    >
+      <div id="search-status" class="px-5 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        Aramaya başlamak için yazın…
+      </div>
+    </div>
+
+    <!-- Footer Hints -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-zinc-100/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400"
+    >
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">↑</kbd>
+          <kbd class="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">↓</kbd>
+          Gezin
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">Enter</kbd>
+          Aç
+        </span>
+      </div>
+      <span id="search-count-label" class="font-medium"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import Fuse from 'fuse.js';
+
+  interface SearchItem {
+    id: string;
+    title: string;
+    subtitle?: string;
+    summary: string;
+    authorNames?: string[];
+    tags?: string[];
+    category: string;
+    campus: string;
+    articleType?: string;
+    references?: string[];
+  }
+
+  const modal = document.getElementById('search-modal') as HTMLElement | null;
+  const backdrop = document.getElementById('search-backdrop');
+  const input = document.getElementById('search-modal-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('search-close-btn');
+  const resultsEl = document.getElementById('search-results-container');
+  const countLabel = document.getElementById('search-count-label');
+
+  if (modal && input && resultsEl) {
+    const modalEl = modal;
+    const inputEl = input;
+    const resultsContainer = resultsEl;
+    const searchIndexUrl = modalEl.dataset.searchIndex || '/search-index.json';
+    const articleBase = modalEl.dataset.articleBase || '/makaleler/';
+
+    let items: SearchItem[] = [];
+    let fuse: Fuse<SearchItem> | null = null;
+    let isLoaded = false;
+    let isLoading = false;
+    let activeIndex = -1;
+    let renderedItems: SearchItem[] = [];
+    let previousFocus: HTMLElement | null = null;
+
+    function buildArticleUrl(id: string): string {
+      const normalizedBase = articleBase.endsWith('/') ? articleBase : `${articleBase}/`;
+      return `${normalizedBase}${id.replace(/^\/+/, '')}`;
+    }
+
+    function setCountText(text: string) {
+      if (countLabel) countLabel.textContent = text;
+    }
+
+    function renderMessage(message: string) {
+      resultsContainer.replaceChildren();
+      const div = document.createElement('div');
+      div.className = 'px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400';
+      div.textContent = message;
+      resultsContainer.appendChild(div);
+      renderedItems = [];
+      activeIndex = -1;
+    }
+
+    function updateActiveHighlight() {
+      const options = resultsContainer.querySelectorAll<HTMLElement>('[data-search-option]');
+      options.forEach((el, idx) => {
+        const isActive = idx === activeIndex;
+        el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        el.classList.toggle('bg-[#8B0000]/8', isActive);
+        el.classList.toggle('dark:bg-red-500/12', isActive);
+        if (isActive) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderResults(list: SearchItem[], isInitial: boolean) {
+      resultsContainer.replaceChildren();
+      renderedItems = list.slice(0, 12);
+      activeIndex = renderedItems.length > 0 ? 0 : -1;
+
+      if (renderedItems.length === 0) {
+        renderMessage('Eşleşen yayın bulunamadı. Farklı bir anahtar kelime deneyin.');
+        setCountText('0 sonuç');
+        return;
+      }
+
+      setCountText(
+        isInitial
+          ? `Toplam ${items.length} yayın dizinli`
+          : `${list.length} sonuç bulundu`
+      );
+
+      renderedItems.forEach((item, index) => {
+        const anchor = document.createElement('a');
+        anchor.href = buildArticleUrl(item.id);
+        anchor.setAttribute('role', 'option');
+        anchor.setAttribute('data-search-option', String(index));
+        anchor.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+        anchor.className =
+          'block px-5 py-3.5 transition-colors hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 focus:outline-none';
+        if (index === 0) {
+          anchor.classList.add('bg-[#8B0000]/8', 'dark:bg-red-500/12');
+        }
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'mb-1 flex flex-wrap items-center gap-2 text-[11px] font-medium';
+
+        const catBadge = document.createElement('span');
+        catBadge.className =
+          'rounded-full bg-zinc-200/80 px-2 py-0.5 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200';
+        catBadge.textContent = item.category;
+        metaRow.appendChild(catBadge);
+
+        const campusBadge = document.createElement('span');
+        campusBadge.className = 'text-zinc-500 dark:text-zinc-400';
+        campusBadge.textContent = item.campus;
+        metaRow.appendChild(campusBadge);
+
+        if (item.authorNames && item.authorNames.length > 0) {
+          const authorSpan = document.createElement('span');
+          authorSpan.className = 'text-zinc-500 dark:text-zinc-400';
+          authorSpan.textContent = `• ${item.authorNames.join(', ')}`;
+          metaRow.appendChild(authorSpan);
+        }
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'font-semibold text-zinc-950 dark:text-zinc-50 text-sm sm:text-base';
+        titleEl.textContent = item.title;
+
+        const summaryEl = document.createElement('p');
+        summaryEl.className = 'mt-0.5 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400';
+        summaryEl.textContent = item.subtitle || item.summary;
+
+        anchor.appendChild(metaRow);
+        anchor.appendChild(titleEl);
+        anchor.appendChild(summaryEl);
+
+        anchor.addEventListener('mouseenter', () => {
+          activeIndex = index;
+          updateActiveHighlight();
+        });
+
+        resultsContainer.appendChild(anchor);
+      });
+    }
+
+    function runSearch() {
+      if (!isLoaded) return;
+      const query = inputEl.value.trim();
+      if (!query) {
+        renderResults(items.slice(0, 6), true);
+        return;
+      }
+      if (!fuse) return;
+      const matches = fuse.search(query).map((res) => res.item);
+      renderResults(matches, false);
+    }
+
+    async function ensureIndexLoaded() {
+      if (isLoaded || isLoading) return;
+      isLoading = true;
+      renderMessage('Arama dizini yükleniyor…');
+      try {
+        const response = await fetch(searchIndexUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = (await response.json()) as SearchItem[];
+        items = Array.isArray(data) ? data : [];
+        fuse = new Fuse(items, {
+          keys: [
+            { name: 'title', weight: 0.35 },
+            { name: 'subtitle', weight: 0.15 },
+            { name: 'summary', weight: 0.2 },
+            { name: 'authorNames', weight: 0.12 },
+            { name: 'tags', weight: 0.1 },
+            { name: 'category', weight: 0.05 },
+            { name: 'campus', weight: 0.03 },
+            { name: 'references', weight: 0.05 },
+          ],
+          threshold: 0.35,
+          ignoreLocation: true,
+          minMatchCharLength: 2,
+        });
+        isLoaded = true;
+        runSearch();
+      } catch (err) {
+        renderMessage('Arama dizini şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.');
+        setCountText('');
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    function openModal() {
+      if (!modalEl.hidden) return;
+      previousFocus = document.activeElement as HTMLElement | null;
+      modalEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        inputEl.focus();
+      });
+      ensureIndexLoaded();
+    }
+
+    function closeModal() {
+      if (modalEl.hidden) return;
+      modalEl.hidden = true;
+      document.body.style.overflow = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && target.closest('[data-search-open]')) {
+        event.preventDefault();
+        openModal();
+      }
+    });
+
+    backdrop?.addEventListener('click', closeModal);
+    closeBtn?.addEventListener('click', closeModal);
+    inputEl.addEventListener('input', runSearch);
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (modalEl.hidden) {
+          openModal();
+        } else {
+          closeModal();
+        }
+        return;
+      }
+
+      if (modalEl.hidden) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+      } else if (event.key === 'ArrowDown') {
+        if (renderedItems.length === 0) return;
+        event.preventDefault();
+        activeIndex = (activeIndex + 1) % renderedItems.length;
+        updateActiveHighlight();
+      } else if (event.key === 'ArrowUp') {
+        if (renderedItems.length === 0) return;
+        event.preventDefault();
+        activeIndex = (activeIndex - 1 + renderedItems.length) % renderedItems.length;
+        updateActiveHighlight();
+      } else if (event.key === 'Enter') {
+        if (activeIndex >= 0 && activeIndex < renderedItems.length) {
+          event.preventDefault();
+          const selected = renderedItems[activeIndex];
+          window.location.href = buildArticleUrl(selected.id);
+        }
+      }
+    });
+  }
+</script>

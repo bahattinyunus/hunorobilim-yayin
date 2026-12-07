@@ -1,0 +1,88 @@
+name: Yeni Makale Önerisi
+description: HÜNÖR yayın platformu için yeni bir nörobilim makalesi, derleme veya analiz önerin.
+title: "[Makale Önerisi]: "
+labels:
+  - "makale-önerisi"
+  - "içerik"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hacettepe Üniversitesi Nörobilim Topluluğu (**HÜNÖR**) yayın platformuna yeni bir yazı önerdiğiniz için teşekkür ederiz! Lütfen aşağıdaki alanları mümkün olduğunca ayrıntılı şekilde doldurun.
+
+  - type: input
+    id: baslik
+    attributes:
+      label: Önerilen Makale Başlığı
+      description: Yazının çalışma başlığını veya ana konusunu yazın.
+      placeholder: "Örn: Hipokampal Bellek Konsolidasyonu ve Uyku İğciklerinin Rolü"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: disiplin
+    attributes:
+      label: Disiplin / Kategori
+      description: Önerilen yazının en uygun olduğu ana kategoriyi seçin.
+      options:
+        - "Bilişsel Nörobilim"
+        - "Hesaplamalı Nörobilim ve Yapay Zeka"
+        - "Klinik Nöroloji ve Psikiyatri"
+        - "Hücresel ve Moleküler Nörobiyoloji"
+        - "Nöroetik ve Nörofelsefe"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tur
+    attributes:
+      label: İçerik Türü
+      description: Yazının formatını seçin.
+      options:
+        - "Literatür Derlemesi"
+        - "Makale Analizi"
+        - "Popüler Bilim Yazısı"
+        - "Etkinlik / Okuma Grubu Özeti"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: yerleske
+    attributes:
+      label: Yerleşke
+      description: Yazarın veya çalışmanın bağlı olduğu Hacettepe yerleşkesini seçin.
+      options:
+        - "Beytepe"
+        - "Sıhhiye"
+        - "Ortak"
+    validations:
+      required: true
+
+  - type: textarea
+    id: ozet
+    attributes:
+      label: Özet ve Kapsam
+      description: Yazıda ele alınacak temel soruları, mekanizmaları veya tartışma çerçevesini 3-5 cümle ile özetleyin.
+      placeholder: "Bu yazıda NREM uykusu sırasında gözlenen uyku iğcikleri ve keskin dalga-dalgalanma komplekslerinin uzun süreli bellek aktarımındaki işlevi incelenecektir..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: kaynaklar
+    attributes:
+      label: Kaynaklar (DOI / Akademik Bağlantılar)
+      description: Yazının dayandığı temel hakemli makaleleri, DOI numaralarını veya kitap bölümlerini listeleyin.
+      placeholder: |
+        - Diekelmann, S., & Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11(2), 114-126. https://doi.org/10.1038/nrn2762
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: onaylar
+    attributes:
+      label: Editoryal İlkeler
+      options:
+        - label: Yazının özgün olacağını, kaynak atıflarının akademik etik kurallarına uygun yapılacağını kabul ediyorum.
+          required: true
+        - label: "İçeriğin CC BY-NC 4.0 lisansı kapsamında HÜNÖR platformunda açık erişimli yayımlanmasını onaylıyorum."
+          required: true

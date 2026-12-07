@@ -1,0 +1,12 @@
+{
+  "title": "MNE-Python ile Motor İmgeleme EEG Sinyal İşleme ve BCI Atölyesi",
+  "type": "Atölye",
+  "date": "2026-11-02",
+  "time": "13:00 - 16:30",
+  "location": "Beytepe Bilgisayar Mühendisliği Lab-1",
+  "campus": "Beytepe",
+  "speaker": "Mert Öztürk & Kerem Yılmaz",
+  "summary": "Katılımcıların ham EEG kayıtları üzerinde bant geçiren filtreleme, ICA ile artefakt temizleme, Ortak Uzamsal Örüntü (CSP) öznitelik çıkarımı ve motor imgeleme sınıflandırması uyguladığı uygulamalı sinyal işleme atölyesidir.",
+  "coverImage": "/images/articles/beyin-bilgisayar-arayuzu-kapak.png",
+  "status": "Tamamlandı"
+}

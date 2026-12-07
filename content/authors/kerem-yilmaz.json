@@ -1,0 +1,16 @@
+{
+  "name": "Kerem Yılmaz",
+  "role": "Hesaplamalı Nörobilim Koordinatörü",
+  "department": "Bilgisayar Mühendisliği",
+  "grade": "4. Sınıf",
+  "campus": "Beytepe",
+  "bio": "Hacettepe Üniversitesi Bilgisayar Mühendisliği 4. sınıf öğrencisi ve HÜNÖR Hesaplamalı Nörobilim Koordinatörüdür. Biyolojik esinlenimli spiking nöral ağlar, nöromorfik donanım mimarileri ve EEG sinyallerinden derin öğrenme tabanlı kod çözme üzerine çalışmaktadır.",
+  "interests": [
+    "Spiking Nöral Ağlar",
+    "Nöromorfik Donanım",
+    "EEG Kod Çözme"
+  ],
+  "editorialBoard": true,
+  "orcid": "0000-0003-4128-7612",
+  "github": "keremyilmaz-neuro"
+}

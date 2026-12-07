@@ -1,0 +1,362 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../../utils/url';
+import { formatDateTR } from '../../utils/formatDate';
+import { getCategoryMeta, getCampusStyle } from '../../utils/categories';
+import { getReadingTime } from '../../utils/readingTime';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  authors?: CollectionEntry<'authors'>[];
+  readingTime?: string;
+  variant?: 'default' | 'featured' | 'compact';
+}
+
+const {
+  article,
+  authors = [],
+  readingTime,
+  variant = 'default',
+} = Astro.props;
+
+const { data, id, body } = article;
+const categoryMeta = getCategoryMeta(data.category);
+const campusStyle = getCampusStyle(data.campus);
+const articleUrl = withBase(`/makaleler/${id}`);
+const coverUrl = withBase(data.coverImage);
+const resolvedReadingTime = readingTime || (body ? getReadingTime(body).text : undefined);
+
+const authorMap = new Map(authors.map((author) => [author.id, author]));
+const resolvedAuthors = data.authors.map((authorId) => {
+  const found = authorMap.get(authorId);
+  return {
+    id: authorId,
+    name: found ? found.data.name : authorId,
+    exists: Boolean(found),
+  };
+});
+
+const authorNamesText = resolvedAuthors.map((a) => a.name).join(', ');
+const searchIndex = [
+  data.title,
+  data.subtitle ?? '',
+  data.summary,
+  data.category,
+  data.articleType,
+  data.campus,
+  ...data.tags,
+  authorNamesText,
+]
+  .join(' ')
+  .toLocaleLowerCase('tr-TR');
+
+const isoDate = data.date instanceof Date ? data.date.toISOString() : new Date(data.date).toISOString();
+const formattedDate = formatDateTR(data.date);
+const visibleTags = variant === 'compact' ? data.tags.slice(0, 2) : data.tags.slice(0, 3);
+const extraTagCount = data.tags.length - visibleTags.length;
+---
+
+{
+  variant === 'featured' ? (
+    <article
+      data-article-card
+      data-id={id}
+      data-category={data.category}
+      data-campus={data.campus}
+      data-type={data.articleType}
+      data-tags={data.tags.join('||')}
+      data-search={searchIndex}
+      data-date={isoDate}
+      data-title={data.title}
+      class="group relative grid overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-crimson/35 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-red-500/40 md:grid-cols-12"
+    >
+      <a
+        href={articleUrl}
+        class="relative block aspect-[16/10] overflow-hidden bg-zinc-100 dark:bg-zinc-800 md:col-span-6 md:aspect-auto md:min-h-[320px]"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <img
+          src={coverUrl}
+          alt={data.coverAlt}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-black/10" />
+        <div class="absolute left-4 top-4 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-crimson px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-300" />
+            Öne Çıkan Yayın
+          </span>
+        </div>
+      </a>
+
+      <div class="flex flex-col justify-between p-6 sm:p-8 md:col-span-6">
+        <div>
+          <div class="mb-3.5 flex flex-wrap items-center gap-2">
+            <span
+              class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${campusStyle.badgeClass}`}
+            >
+              <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
+              {data.campus}
+            </span>
+            <span
+              class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${categoryMeta.badgeClass}`}
+            >
+              {categoryMeta.shortName}
+            </span>
+            <span class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300">
+              {data.articleType}
+            </span>
+          </div>
+
+          <h3 class="font-serif text-2xl font-bold leading-snug tracking-tight text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400 sm:text-[1.65rem]">
+            <a href={articleUrl} class="focus:outline-none focus-visible:underline">
+              {data.title}
+            </a>
+          </h3>
+
+          {data.subtitle && (
+            <p class="mt-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+              {data.subtitle}
+            </p>
+          )}
+
+          <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-[0.95rem]">
+            {data.summary}
+          </p>
+
+          {visibleTags.length > 0 && (
+            <div class="mt-4 flex flex-wrap items-center gap-1.5">
+              {visibleTags.map((tag) => (
+                <a
+                  href={withBase(`/makaleler?etiket=${encodeURIComponent(tag)}`)}
+                  class="rounded-md border border-zinc-200/80 bg-zinc-100/70 px-2 py-0.5 text-[11px] font-medium text-zinc-700 transition-colors hover:border-crimson/40 hover:text-crimson dark:border-zinc-700/80 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-red-400/50 dark:hover:text-red-300"
+                >
+                  #{tag}
+                </a>
+              ))}
+              {extraTagCount > 0 && (
+                <span class="px-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                  +{extraTagCount}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-4 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-medium text-zinc-800 dark:text-zinc-200">
+            {resolvedAuthors.map((author, index) => (
+              <>
+                {author.exists ? (
+                  <a
+                    href={withBase(`/yazarlar/${author.id}`)}
+                    class="transition-colors hover:text-crimson dark:hover:text-red-400"
+                  >
+                    {author.name}
+                  </a>
+                ) : (
+                  <span>{author.name}</span>
+                )}
+                {index < resolvedAuthors.length - 1 && <span class="text-zinc-400">·</span>}
+              </>
+            ))}
+          </div>
+
+          <div class="flex items-center gap-2.5 text-zinc-500 dark:text-zinc-400">
+            <time datetime={isoDate}>{formattedDate}</time>
+            {resolvedReadingTime && (
+              <>
+                <span aria-hidden="true">•</span>
+                <span>{resolvedReadingTime}</span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  ) : variant === 'compact' ? (
+    <article
+      data-article-card
+      data-id={id}
+      data-category={data.category}
+      data-campus={data.campus}
+      data-type={data.articleType}
+      data-tags={data.tags.join('||')}
+      data-search={searchIndex}
+      data-date={isoDate}
+      data-title={data.title}
+      class="group flex items-start gap-4 rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-xs transition-all duration-200 hover:border-crimson/35 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-red-500/40"
+    >
+      <a
+        href={articleUrl}
+        class="relative block h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800 sm:h-22 sm:w-28"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <img
+          src={coverUrl}
+          alt={data.coverAlt}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      </a>
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
+          <span
+            class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${campusStyle.badgeClass}`}
+          >
+            <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
+            {data.campus}
+          </span>
+          <span
+            class={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${categoryMeta.badgeClass}`}
+          >
+            {categoryMeta.shortName}
+          </span>
+          <span class="hidden rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:inline-flex">
+            {data.articleType}
+          </span>
+        </div>
+
+        <h3 class="line-clamp-2 font-serif text-base font-bold leading-snug text-zinc-900 transition-colors group-hover:text-crimson dark:text-zinc-100 dark:group-hover:text-red-400">
+          <a href={articleUrl} class="focus:outline-none focus-visible:underline">
+            {data.title}
+          </a>
+        </h3>
+
+        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+          {data.summary}
+        </p>
+
+        <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+          <span class="truncate font-medium text-zinc-700 dark:text-zinc-300">
+            {authorNamesText}
+          </span>
+          <span aria-hidden="true">•</span>
+          <time datetime={isoDate}>{formattedDate}</time>
+          {resolvedReadingTime && (
+            <>
+              <span aria-hidden="true">•</span>
+              <span>{resolvedReadingTime}</span>
+            </>
+          )}
+        </div>
+      </div>
+    </article>
+  ) : (
+    <article
+      data-article-card
+      data-id={id}
+      data-category={data.category}
+      data-campus={data.campus}
+      data-type={data.articleType}
+      data-tags={data.tags.join('||')}
+      data-search={searchIndex}
+      data-date={isoDate}
+      data-title={data.title}
+      class="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-crimson/35 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-red-500/40"
+    >
+      <a
+        href={articleUrl}
+        class="relative block aspect-[16/10] overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <img
+          src={coverUrl}
+          alt={data.coverAlt}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+        <div class="absolute left-3 top-3 flex items-center gap-1.5">
+          <span
+            class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs ${campusStyle.badgeClass}`}
+          >
+            <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
+            {data.campus}
+          </span>
+        </div>
+      </a>
+
+      <div class="flex flex-1 flex-col p-5">
+        <div class="mb-2.5 flex flex-wrap items-center gap-1.5">
+          <span
+            class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${categoryMeta.badgeClass}`}
+          >
+            {categoryMeta.shortName}
+          </span>
+          <span class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300">
+            {data.articleType}
+          </span>
+        </div>
+
+        <h3 class="font-serif text-xl font-bold leading-snug tracking-tight text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400">
+          <a href={articleUrl} class="focus:outline-none focus-visible:underline">
+            {data.title}
+          </a>
+        </h3>
+
+        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+          {data.summary}
+        </p>
+
+        {visibleTags.length > 0 && (
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            {visibleTags.map((tag) => (
+              <a
+                href={withBase(`/makaleler?etiket=${encodeURIComponent(tag)}`)}
+                class="rounded-md border border-zinc-200/80 bg-zinc-100/70 px-2 py-0.5 text-[11px] font-medium text-zinc-700 transition-colors hover:border-crimson/40 hover:text-crimson dark:border-zinc-700/80 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-red-400/50 dark:hover:text-red-300"
+              >
+                #{tag}
+              </a>
+            ))}
+            {extraTagCount > 0 && (
+              <span class="px-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                +{extraTagCount}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div class="mt-auto pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/80 pt-3.5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-medium text-zinc-800 dark:text-zinc-200">
+              {resolvedAuthors.map((author, index) => (
+                <>
+                  {author.exists ? (
+                    <a
+                      href={withBase(`/yazarlar/${author.id}`)}
+                      class="transition-colors hover:text-crimson dark:hover:text-red-400"
+                    >
+                      {author.name}
+                    </a>
+                  ) : (
+                    <span>{author.name}</span>
+                  )}
+                  {index < resolvedAuthors.length - 1 && <span class="text-zinc-400">·</span>}
+                </>
+              ))}
+            </div>
+
+            <div class="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+              <time datetime={isoDate}>{formattedDate}</time>
+              {resolvedReadingTime && (
+                <>
+                  <span aria-hidden="true">•</span>
+                  <span>{resolvedReadingTime}</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}

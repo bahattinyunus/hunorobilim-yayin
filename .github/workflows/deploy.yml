@@ -1,0 +1,70 @@
+name: Doğrulama, Derleme ve GitHub Pages Dağıtımı
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Doğrula ve Derle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Bağımlılıkları yükle
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: İçerik şemalarını doğrula
+        run: npm run validate
+
+      - name: Astro tip ve şema kontrolü
+        run: npx astro check
+
+      - name: Üretim derlemesini al
+        env:
+          BASE_PATH: /hunorobilim-yayin
+          SITE_URL: https://bahattinyunus.github.io
+        run: npm run build
+
+      - name: GitHub Pages yapıtını yükle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: GitHub Pages'e Dağıt
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Dağıtımı gerçekleştir
+        id: deployment
+        uses: actions/deploy-pages@v4

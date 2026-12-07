@@ -1,0 +1,73 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getReadingTime } from '../../utils/readingTime';
+
+export async function getStaticPaths() {
+  const publishedArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+  return publishedArticles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const allAuthors = await getCollection('authors');
+const authorMap = new Map<string, CollectionEntry<'authors'>>(
+  allAuthors.map((author) => [author.id, author])
+);
+
+function resolveAuthors(article: CollectionEntry<'articles'>): CollectionEntry<'authors'>[] {
+  return article.data.authors
+    .map((id) => authorMap.get(id))
+    .filter((author): author is CollectionEntry<'authors'> => Boolean(author));
+}
+
+const resolvedAuthors = resolveAuthors(entry);
+const readingTime = getReadingTime(entry.body ?? '');
+
+const allPublishedArticles = (
+  await getCollection('articles', ({ data }) => !data.draft)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const currentTags = new Set(entry.data.tags.map((tag) => tag.toLocaleLowerCase('tr-TR')));
+
+const relatedArticles = allPublishedArticles
+  .filter((candidate) => candidate.id !== entry.id)
+  .map((candidate) => {
+    const sameCategory = candidate.data.category === entry.data.category;
+    const overlappingTags = candidate.data.tags.filter((tag) =>
+      currentTags.has(tag.toLocaleLowerCase('tr-TR'))
+    ).length;
+    const score = (sameCategory ? 10 : 0) + overlappingTags * 3;
+    return { candidate, sameCategory, overlappingTags, score };
+  })
+  .filter((item) => item.sameCategory || item.overlappingTags > 0)
+  .sort(
+    (a, b) =>
+      b.score - a.score || b.candidate.data.date.getTime() - a.candidate.data.date.getTime()
+  )
+  .slice(0, 3)
+  .map(({ candidate }) => ({
+    entry: candidate,
+    authors: resolveAuthors(candidate),
+    readingTime: getReadingTime(candidate.body ?? '').text,
+  }));
+---
+
+<ArticleLayout
+  article={entry}
+  headings={headings}
+  authors={resolvedAuthors}
+  readingTime={readingTime}
+  relatedArticles={relatedArticles}
+>
+  <Content />
+</ArticleLayout>

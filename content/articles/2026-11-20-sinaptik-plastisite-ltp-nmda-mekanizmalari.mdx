@@ -1,0 +1,93 @@
+---
+title: "Sinaptik Plastisite: Uzun Süreli Güçlenme (LTP) ve NMDA Reseptörlerinin Moleküler Dansı"
+subtitle: "Hebb kuralından CaMKII fosforilasyonuna ve AMPA reseptör trafiğine uzanan hücresel hafıza mekanizması"
+authors: ["elif-sahin", "ayse-demir"]
+date: "2026-11-20"
+campus: "Ortak"
+category: "Hücresel ve Moleküler Nörobiyoloji"
+articleType: "Literatür Derlemesi"
+tags: ["sinaptik-plastisite", "ltp", "nmda", "ampa", "camkii"]
+summary: "Hipokampusta keşfedilen Uzun Süreli Güçlenmenin (LTP) moleküler temelini, NMDA reseptörlerinin voltaj bağımlı Mg²⁺ bloğu üzerinden çalışan çakışma dedektörü işlevini, CaMKII otofosforilasyonunu ve Erken/Geç LTP aşamalarını inceleyen moleküler nörobiyoloji derlemesi."
+coverImage: "/images/articles/sinaptik-plastisite-ltp-kapak.png"
+coverAlt: "Sinaptik yarıkta NMDA ve AMPA glutamat reseptörleri ile kalsiyum iyon akışını gösteren moleküler illüstrasyon"
+references:
+  - "Bliss, T. V. P., & Lømo, T. (1973). Long-lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path. The Journal of Physiology, 232(2), 331–356. https://doi.org/10.1113/jphysiol.1973.sp010273"
+  - "Nowak, L., Bregestovski, P., Ascher, P., Herbet, A., & Prochiantz, A. (1984). Magnesium gates glutamate-activated channels in mouse central neurones. Nature, 307(5950), 462–465. https://doi.org/10.1038/307462a0"
+  - "Frey, U., & Morris, R. G. M. (1997). Synaptic tagging and long-term potentiation. Nature, 385(6616), 533–536. https://doi.org/10.1038/385533a0"
+  - "Kandel, E. R. (2001). The molecular biology of memory storage: A dialogue between genes and synapses. Science, 294(5544), 1030–1038. https://doi.org/10.1126/science.1067020"
+  - "Lisman, J., Schulman, H., & Cline, H. (2002). The molecular basis of CaMKII function in synaptic and behavioural memory. Nature Reviews Neuroscience, 3(3), 175–190. https://doi.org/10.1038/nrn753"
+  - "Malenka, R. C., & Bear, M. F. (2004). LTP and LTD: An embarrassment of riches. Neuron, 44(1), 5–21. https://doi.org/10.1016/j.neuron.2004.09.012"
+featured: false
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Öğrenme ve bellek süreçlerinin beyindeki fiziksel karşılığı nedir? Donald Hebb’in 1949 yılında öne sürdüğü "birlikte ateşlenen nöronlar birbirine bağlanır" (*cells that fire together, wire together*) postülatı, uzun yıllar boyunca yalnızca kuramsal bir çerçeve olarak kalmıştır. Bu postülatın deneysel kanıtı, 1973 yılında Tim Bliss ve Terje Lømo’nun tavşan hipokampusundaki perforant yol–dentat girus sinapslarında yüksek frekanslı uyarım (*tetanik stimülasyon*) sonrasında eksitatör postsinaptik potansiyellerin (EPSP) saatler, hatta haftalar boyunca kalıcı olarak arttığını göstermesiyle elde edilmiştir. **Uzun Süreli Güçlenme (LTP)** olarak adlandırılan bu olgu, günümüzde epizodik ve uzamsal belleğin birincil hücresel mekanizması kabul edilmektedir.
+
+Bu derlemede, özellikle hipokampusun CA3–CA1 Schaffer kollateral yolunda klasikleşmiş olan NMDA reseptörü bağımlı LTP’nin biyofiziksel kapı mekanizmalarını, hücre içi kalsiyum ($\text{Ca}^{2+}$) sinyal kaskadlarını ve geçici güçlenmenin kalıcı yapısal belleğe nasıl dönüştüğünü ele alacağız.
+
+## Moleküler Çakışma Dedektörü: NMDA Reseptörü ve $\text{Mg}^{2+}$ Bloğu
+
+Eksitatör sinapslarda presinaptik uçtan salınan glutamat, postsinaptik dentritik diken (*dendritic spine*) üzerindeki iki ana iyonotropik reseptör ailesine bağlanır: **AMPA** ve **NMDA** reseptörleri. Dinlenim membran potansiyelinde ($V_m \approx -70\text{ mV}$) glutamat bağlandığında yalnızca AMPA reseptörleri açılarak hücre içine $\text{Na}^+$ girişine ve hızlı bir EPSP oluşumuna aracılık eder. Buna karşın NMDA reseptörlerinin kanal poru, hücre dışı magnezyum ($\text{Mg}^{2+}$) iyonları tarafından elektrostatik olarak tıkalıdır.
+
+Nowak ve arkadaşlarının (1984) gösterdiği üzere, bu $\text{Mg}^{2+}$ bloğunun ortadan kalkması için yalnızca glutamat bağlanması yeterli değildir; aynı zamanda postsinaptik zarın AMPA aracılı yoğun girdilerle veya geri yayılan bir aksiyon potansiyeliyle yeterince depolarize olması gerekir. Bu çift gereksinim, NMDA reseptörünü Hebb kuralının kusursuz bir **moleküler çakışma dedektörüne** (*coincidence detector*) dönüştürür. Voltaja bağlı magnezyum bloğunun açık kanal olasılığı üzerindeki etkisi, Jahr-Stevens denklemi ile nicel olarak ifade edilebilir:
+
+$$
+B(V_m) = \frac{1}{1 + \frac{[\text{Mg}^{2+}]_o}{3{,}57\text{ mM}} \exp\!\left(-0{,}062\, V_m\right)}
+$$
+
+Burada $[\text{Mg}^{2+}]_o$ hücre dışı magnezyum derişimini (fizyolojik olarak $\approx 1{,}0\text{–}1{,}2\text{ mM}$), $V_m$ ise milivolt cinsinden membran potansiyelini temsil eder. Zar $-70\text{ mV}$ düzeyindeyken $B(V_m)$ yaklaşık $0{,}04$ iken, $-20\text{ mV}$ düzeyine depolarize olduğunda $B(V_m)$ hızla yükselerek kanalın geçirgen hâle gelmesini sağlar.
+
+<Callout type="math" title="NMDA Akımının İkili Kapılanması">
+
+Bir NMDA reseptöründen geçen net akım, hem ligand kinetiğinin $g_{\text{NMDA}}(t)$ hem de voltaj bağımlı $\text{Mg}^{2+}$ bloğu faktörü $B(V_m)$ ile modüle edilir:
+
+$$
+I_{\text{NMDA}}(t, V_m) = \bar{g}_{\text{NMDA}} \, s(t) \, B(V_m) \, (V_m - E_{\text{NMDA}})
+$$
+
+Bu çarpımsal yapı, presinaptik aktivite ($s(t) \gt 0$) ile postsinaptik depolarizasyonun ($B(V_m) \to 1$) eşzamanlılığını matematiksel bir VE (*AND*) kapısı gibi zorunlu kılar.
+
+</Callout>
+
+## Kalsiyum Girişi ve CaMKII Moleküler Anahtarı
+
+$\text{Mg}^{2+}$ bloğunun kalkmasıyla birlikte açılan NMDA reseptörleri, $\text{Na}^+$ ve $\text{K}^+$ iyonlarının yanı sıra yoğun bir $\text{Ca}^{2+}$ akışına izin verir. Dentritik diken boynunun dar geometrisi, giren $\text{Ca}^{2+}$ iyonlarının komşu sinapslara difüzyonunu sınırlandırarak kimyasal sinyali mikrometre ölçeğinde izole eder. Bu durum, LTP’nin **girdi özgüllüğü** (*input specificity*) özelliğinin biyofiziksel temelidir.
+
+Hücre içi $\text{Ca}^{2+}$ derişiminin hızlı artışı kalmoduline (CaM) bağlanarak $\text{Ca}^{2+}$/kalmodulin bağımlı protein kinaz II (**CaMKII**) enzimini aktive eder. On iki alt birimden oluşan bir holoenzim yapısına sahip olan CaMKII, sinaptik belleğin kısa vadeli bir moleküler anahtarı gibi davranır. Alt birimlerin yan yana aktive olması durumunda komşu alt birimler üzerindeki Thr286 kalıntısında **otofosforilasyon** gerçekleşir. Thr286 fosforilasyonu, ortamdaki $\text{Ca}^{2+}$ düzeyi dinlenim seviyesine ($ \approx 100\text{ nM}$) düştükten sonra bile CaMKII’nin otonom olarak aktif kalmasını sağlar.
+
+Aktif CaMKII, iki temel mekanizma üzerinden sinaptik iletimi güçlendirir:
+1. **Tek kanal iletkenliğinin artırılması:** Mevcut sinaptik AMPA reseptörlerinin GluA1 alt birimindeki Ser831 kalıntısının fosforile edilmesi, kanalın açık kalma olasılığını ve tekil iyon iletkenliğini yükseltir.
+2. **AMPA reseptörü ekzositozu ve yakalanması:** Hücre içi endozomal havuzlarda bekleyen yeni AMPA reseptörleri sinaptik zara taşınır ve PSD-95 / Stargazin (TARP) iskele proteinleri aracılığıyla postsinaptik yoğunlukta (*postsynaptic density*, PSD) sabitlenir.
+
+<Figure src="/images/articles/sinaptik-plastisite-ltp-kapak.png" alt="NMDA reseptörü, kalsiyum sinyali ve AMPA reseptörü artışı" caption="Şekil 1: NMDA aracılı Ca²⁺ girişinin CaMKII aktivasyonunu tetikleyerek postsinaptik zardaki AMPA reseptörü yoğunluğunu artırması." credit="HÜNÖR Yayın Kurulu" />
+
+## Erken-LTP (E-LTP) ile Geç-LTP (L-LTP) Ayrımı
+
+Sinaptik güçlenme zaman ekseninde homojen bir süreç değildir; biyokimyasal gereksinimleri bakımından iki belirgin faza ayrılır. Tek bir yüksek frekanslı uyarım dizisi ile tetiklenen **Erken-LTP (E-LTP)** yaklaşık $1\text{–}3$ saat sürer, mevcut proteinlerin fosforilasyonuna ve AMPA reseptörü trafiğine dayanır; yeni protein sentezine ihtiyaç duymaz.
+
+Buna karşın tekrarlı uyarım dizileriyle uyarılan ve günlerce, hatta aylarca kalıcı olabilen **Geç-LTP (L-LTP)**, çekirdekte gen transkripsiyonunu ve yeni protein sentezini (translasyon) zorunlu kılar. Bu fazdaki ana sinyal eksenleri PKA/MAPK (ERK) yolağı ve transkripsiyon faktörü **CREB**’dir (*cAMP Response Element-Binding Protein*). Fosforile olan CREB; BDNF, zif268 ve yapısal aktin düzenleyici proteinlerin sentezini başlatır. Sonuç olarak dentritik diken başı hacmi genişler, postsinaptik yoğunluk yüzeyi büyür ve aktin hücre iskeleti yeniden şekillenir.
+
+| Özellik | Erken-LTP (E-LTP) | Geç-LTP (L-LTP) |
+| :--- | :--- | :--- |
+| **Tipik Süre** | 1 – 3 saat | &gt; 24 saat (haftalar/aylar) |
+| **Başlatıcı Uyarım** | Tek tetanik uyarım dizisi | Tekrarlı ve aralıklı tetanik uyarım |
+| **Ana Moleküler Kaskad** | $\text{Ca}^{2+} \to \text{CaMKII} \to \text{GluA1 trafik artışı}$ | $\text{cAMP/PKA} \to \text{MAPK/ERK} \to \text{CREB}$ |
+| **Yeni Protein Sentezi** | Gerekli değil (siklohekzimid ile bloke olmaz) | Zorunlu (transkripsiyon ve translasyon bağımlı) |
+| **Yapısal Değişim** | Geçici diken şişmesi, AMPA birikimi | Kalıcı diken büyümesi, yeni sinaps oluşumu |
+
+## Sinaptik Etiketleme ve Yakalama (*Synaptic Tagging and Capture*)
+
+Çekirdekte sentezlenen plastisite ile ilişkili proteinler (PRP’ler) tüm dentritik ağaca dağıtıldığı hâlde, kalıcı L-LTP neden yalnızca uyarılan özgül sinapslarda gerçekleşir? Uwe Frey ve Richard Morris’in 1997 yılında ortaya koyduğu **Sinaptik Etiketleme ve Yakalama (STC)** hipotezi bu paradoksu zarifçe açıklar.
+
+Bir sinaps zayıf bir uyarım aldığında (normalde yalnızca E-LTP üretecek düzeyde), o sinapsta yerel ve geçici bir "sinaptik etiket" (*synaptic tag*) oluşur. Aynı nöron üzerindeki başka bir güçlü uyarım ise çekirdekte PRP sentezini tetikler. Hücre gövdesinden dendritlere yayılan PRP’ler, yalnızca bu yerel etiketi taşıyan sinapslar tarafından yakalanarak o sinapsın zayıf uyarımını kalıcı L-LTP’ye dönüştürür. Nörobilimsel açıdan bu mekanizma, sıradan bir olayın duygusal olarak yüklü veya dikkat çekici başka bir deneyimle aynı zaman penceresinde gerçekleştiğinde neden daha kalıcı hatırlandığını (*behavioral tagging*) hücresel düzeyde açıklamaktadır.
+
+<Callout type="info" title="Klinik ve Hesaplamalı Yansımalar">
+
+NMDA reseptörü disfonksiyonu ve bozulmuş LTP dinamikleri; Alzheimer hastalığındaki erken dönem bellek kayıplarından şizofrenideki glutamaterjik hipofonksiyona kadar birçok nöropsikiyatrik tabloda merkezi bir rol oynar. Hesaplamalı nörobilim tarafında ise $\text{Ca}^{2+}$ tabanlı plastisite kuralları, klasik STDP modellerinin biyofiziksel temelini oluşturarak ikili sinaptik ağırlık güncellemelerinin nasıl uzun vadeli bellek kararlılığına ulaştığını açıklamaktadır.
+
+</Callout>
+
+Özetle, Bliss ve Lømo’nun yarım yüzyıl önceki gözlemleriyle başlayan LTP araştırmaları; iyon kanalı fiziğinden gen regülasyonuna uzanan çok ölçekli bir moleküler dansı ortaya çıkarmıştır. NMDA reseptörünün voltaj duyarlılığı ile başlayan bu süreç, CaMKII ve CREB üzerinden beynin hem anlık deneyimleri işlemesini hem de yaşam boyu süren anıları yapısal olarak kodlamasını mümkün kılar.

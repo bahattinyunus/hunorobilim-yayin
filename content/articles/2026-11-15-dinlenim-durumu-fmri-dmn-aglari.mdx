@@ -1,0 +1,94 @@
+---
+title: "Dinlenim Durumu fMRI ve Varsayılan Mod Ağı (DMN) Dinamikleri"
+subtitle: "BOLD sinyali, fonksiyonel bağlanabilirlik matrisleri ve nöropsikiyatrik biyobelirteç arayışı"
+authors: ["emre-arslan", "kerem-yilmaz"]
+date: "2026-11-15"
+updatedDate: "2026-11-15"
+campus: "Ortak"
+category: "Bilişsel Nörobilim"
+articleType: "Makale Analizi"
+tags: ["fmri", "dmn", "fonksiyonel-baglanabilirlik", "norogoruntuleme"]
+summary: "Dinlenim durumu fonksiyonel manyetik rezonans görüntülemede (rs-fMRI) BOLD hemodinamik yanıt fonksiyonunun matematiksel temellerini, fonksiyonel bağlanabilirlik ve çizge kuramı metriklerini, Menon'un Üçlü Ağ Modeli'ni ve DMN dinamiklerinin nöropsikiyatrik hastalıklarla ilişkisini inceleyen metodolojik analiz."
+coverImage: "/images/articles/fmr-goruntuleme-kapak.png"
+coverAlt: "Dinlenim durumu fMRI taramasında Varsayılan Mod Ağı kortikal düğümlerini ve fonksiyonel bağlanabilirlik matrisini gösteren bilimsel kapak görseli"
+references:
+  - "Raichle, M. E., MacLeod, A. M., Snyder, A. Z., et al. (2001). A default mode of brain function. Proceedings of the National Academy of Sciences, 98(2), 676–682. https://doi.org/10.1073/pnas.98.2.676"
+  - "Menon, V. (2011). Large-scale brain networks and psychopathology: A unifying triple network model. Trends in Cognitive Sciences, 15(10), 483–506. https://doi.org/10.1016/j.tics.2011.08.003"
+  - "Biswal, B., Yetkin, F. Z., Haughton, V. M., & Hyde, J. S. (1995). Functional connectivity in the motor cortex of resting human brain using echo-planar MRI. Magnetic Resonance in Medicine, 34(4), 537–541. https://doi.org/10.1002/mrm.1910340409"
+  - "Buckner, R. L., Andrews-Hanna, J. R., & Schacter, D. L. (2008). The brain's default network: Anatomy, function, and relevance to disease. Annals of the New York Academy of Sciences, 1124(1), 1–38. https://doi.org/10.1196/annals.1440.011"
+  - "Rubinov, M., & Sporns, O. (2010). Complex network measures of brain connectivity: Uses and interpretations. NeuroImage, 52(3), 1059–1069. https://doi.org/10.1016/j.neuroimage.2009.10.003"
+featured: false
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Bilinçli herhangi bir dış görev verilmediğinde dahi insan beyni, toplam vücut enerjisinin yaklaşık %20'sini tüketmeye devam eder. Biswal ve arkadaşlarının (1995) motor kortekste gözlemlediği düşük frekanslı kendiliğinden dalgalanmalar ve Raichle ile çalışma grubunun (2001) PET/fMRI bulgularına dayanarak tanımladığı **Varsayılan Mod Ağı (*Default Mode Network*, DMN)**, nörogörüntülemede görev odaklı paradigmadan **dinlenim durumu fonksiyonel MRG (rs-fMRI)** ve sistem düzeyinde ağ analizine geçişin dönüm noktası olmuştur.
+
+## BOLD Sinyali ve Hemodinamik Yanıt Fonksiyonu (HRF)
+
+Fonksiyonel MRG, nöronal aksiyon potansiyellerini doğrudan değil; nörovasküler eşleşme (*neurovascular coupling*) yoluyla ortaya çıkan yerel kan akımı, kan hacmi ve oksihemoglobin/deoksihemoglobin oranındaki değişimleri ölçer. Paramanyetik özellik taşıyan deoksihemoglobin, yerel manyetik alan homojenliğini bozarak $T_2^*$ gevşeme süresini kısaltır. Sinaptik aktivite arttığında oluşan bölgesel hiperemi, oksijen tüketimindeki artışı aşarak deoksihemoglobin derişimini azaltır ve **BOLD (*Blood-Oxygen-Level-Dependent*)** sinyalinde artış yaratır.
+
+Nöronal girdi sinyali $x(t)$ ile ölçülen BOLD zaman serisi $y(t)$ arasındaki ilişki, doğrusal zamanla değişmeyen (LTI) bir sistem yaklaşımı altında **Hemodinamik Yanıt Fonksiyonu ($h(t)$)** ile konvolüsyon olarak modellenir:
+
+$$
+y(t) = (x * h)(t) + \epsilon(t) = \int_{0}^{t} x(\tau) \, h(t - \tau) \, d\tau + \epsilon(t)
+$$
+
+Kanonik SPM yaklaşımında $h(t)$, uyarımdan yaklaşık $5\text{–}6\text{ sn}$ sonraki pozitif tepe noktasını ve $15\text{–}20\text{ sn}$ civarındaki uyarım sonrası çukuru (*post-stimulus undershoot*) yakalamak için iki Gamma dağılımının farkı biçiminde parametrelendirilir:
+
+$$
+h(t) = \frac{t^{\alpha_1 - 1} \beta_1^{\alpha_1} e^{-\beta_1 t}}{\Gamma(\alpha_1)} - c \, \frac{t^{\alpha_2 - 1} \beta_2^{\alpha_2} e^{-\beta_2 t}}{\Gamma(\alpha_2)}
+$$
+
+Burada $\Gamma(\cdot)$ Gamma fonksiyonunu, $\alpha_1 \approx 6$ ve $\alpha_2 \approx 16$ şekil parametrelerini, $\beta_1 = \beta_2 \approx 1\text{ sn}^{-1}$ ölçek parametrelerini ve $c \approx 1/6$ çukur genlik oranını temsil eder. Dinlenim durumunda ise belirgin bir uyaran dizisi $x(t)$ yerine, $0,01\text{–}0,1\text{ Hz}$ aralığındaki spontan yavaş BOLD salınımlarının bölgesel senkronizasyonu incelenir.
+
+## Fonksiyonel Bağlanabilirlik Matrisleri ve Çizge Kuramı Metrikleri
+
+Beyin bir parselasyon atlası (örneğin Schaefer-400 veya Glasser-360) kullanılarak $N$ adet ilgi bölgesine (ROI) ayrıldığında, $i$ ve $j$ bölgelerinin zaman serileri $y_i(t)$ ve $y_j(t)$ arasındaki **statik fonksiyonel bağlanabilirlik**, Pearson korelasyon katsayısı $r_{ij}$ ile hesaplanır:
+
+$$
+r_{ij} = \frac{\sum_{t=1}^{T} (y_i(t) - \bar{y}_i)(y_j(t) - \bar{y}_j)}{\sqrt{\sum_{t=1}^{T} (y_i(t) - \bar{y}_i)^2} \sqrt{\sum_{t=1}^{T} (y_j(t) - \bar{y}_j)^2}}
+$$
+
+Korelasyon katsayılarının normal dağılıma yaklaşması ve grup düzeyinde parametrik istatistiklerin uygulanabilmesi için **Fisher $r$-to-$z$ dönüşümü** uygulanır:
+
+$$
+z_{ij} = \operatorname{arctanh}(r_{ij}) = \frac{1}{2} \ln\left( \frac{1 + r_{ij}}{1 - r_{ij}} \right)
+$$
+
+Elde edilen $N \times N$ boyutlu simetrik bağlanabilirlik matrisi ağırlıklı veya eşiklenmiş bir çizge $G = (V, E)$ olarak yorumlandığında, makro ölçekli beyin topolojisi şu temel çizge kuramı metrikleriyle özetlenir (Rubinov & Sporns, 2010):
+
+- **Kümeleşme Katsayısı ($C_i$):** Bir düğümün komşularının kendi aralarındaki bağlantı yoğunluğunu ölçerek yerel bilgi ayrışmasını (*functional segregation*) yansıtır.
+- **Karakteristik Yol Uzunluğu ($L$) ve Küresel Verimlilik ($E_{\text{glob}}$):** Düğümler arası en kısa topolojik mesafelerin ters ortalaması üzerinden küresel bütünleşmeyi (*integration*) niceller.
+- **Modülerlik ($Q$):** Beynin, kendi içinde yoğun ancak diğer modüllerle seyrek bağlantılı alt ağlara (DMN, görsel, somatomotor vb.) ayrışma derecesini belirler.
+- **Küçük-Dünya Mimarisi ($\sigma$):** Rastgele ağlara kıyasla yüksek kümeleşme ve kısa yol uzunluğu dengesini ($\sigma = \frac{C / C_{\text{rand}}}{L / L_{\text{rand}}} \gt 1$) ifade eder.
+
+<Callout type="warning" title="Metodolojik Tuzak: Baş Hareketi ve Küresel Sinyal Regresyonu (GSR)">
+Dinlenim durumu fMRI verileri, fizyolojik gürültü (kalp atımı kaynaklı $~1\text{ Hz}$ ve solunum kaynaklı $~0,3\text{ Hz}$ dalgalanmaların düşük TR'de katlanması) ile mikrometrik baş hareketlerine karşı son derece hassastır. Baş hareketleri, kısa mesafeli bağlantıları yapay olarak güçlendirirken uzun mesafeli DMN korelasyonlarını zayıflatır. Ayrıca **Küresel Sinyal Regresyonu (GSR)** uygulaması, DMN ile görev-pozitif ağlar arasında matematiksel olarak yapay negatif korelasyonlar (antikorelasyon) üretebileceğinden bulguların yorumlanmasında dikkatle ele alınmalıdır.
+</Callout>
+
+## Üçlü Ağ Modeli: DMN, Belirginlik Ağı ve Merkezi Yürütücü Ağ
+
+Varsayılan Mod Ağı tek başına çalışan izole bir sistem değildir. Menon (2011) tarafından geliştirilen **Üçlü Ağ Modeli (*Triple Network Model*)**, yüksek düzeyli bilişsel işlevlerin ve nöropsikiyatrik bozuklukların üç çekirdek büyük ölçekli ağ arasındaki dinamik geçişlerle açıklanabileceğini öne sürer:
+
+| Beyin Ağı | Çekirdek Anatomik Düğümler | Temel Bilişsel İşlev | Başlıca Nöropsikiyatrik Değişimler |
+| :--- | :--- | :--- | :--- |
+| **Varsayılan Mod Ağı (DMN)** | Mediyal prefrontal korteks (mPFC), posterior singulat korteks (PCC)/prekuneus, angüler girus, mediyal temporal lob | Öz-göndergeli düşünce, otobiyografik bellek, zihin kuramı (ToM), gelecek simülasyonu | **MDD:** mPFC–subgenual ACC hiperbağlanabilirliği (ruminasyon); **Alzheimer:** PCC amiloid birikimiyle erken DMN kopuşu |
+| **Belirginlik Ağı (SN)** | Ön insula (AI), dorsal ön singulat korteks (dACC), amigdala | İçsel (interoseptif) ve dışsal önemli uyaranları saptamak; DMN–CEN arası anahtarlama | **Anksiyete / Şizofreni:** Ön insula anahtarlama kusuru, hatalı belirginlik atfı (*aberrant salience*) |
+| **Merkezi Yürütücü Ağ (CEN)** | Dorsolateral prefrontal korteks (dlPFC), posterior parietal korteks (PPC) | Çalışma belleği, bilişsel kontrol, kural temelli karar verme | **Şizofreni / DEHB:** dlPFC–PPC içi bağlanabilirlikte azalma ve yürütücü kontrol defisiti |
+
+Sağlıklı beyinde **ön insula (AI)** merkezli Belirginlik Ağı, dış dünyadan bilişsel olarak talepkâr bir uyaran geldiğinde DMN aktivitesini baskılayarak CEN'i devreye sokan bir "dinamik anahtar" (*dynamic switch*) işlevi görür (Buckner ve ark., 2008). Majör depresif bozuklukta DMN'nin yürütücü kontrol altında yeterince baskılanamaması tekrarlayıcı olumsuz düşüncelere (ruminasyona) zemin hazırlarken; Alzheimer hastalığının preklinik evresinde PCC/prekuneus düğümündeki yüksek metabolik stres, amiloid birikimi için ilk anatomik odaklardan birini oluşturur.
+
+## Sonuç ve Klinik Biyobelirteç Perspektifi
+
+Dinlenim durumu fMRI, bilişsel görev uyumu gerektirmemesi sayesinde bebeklerden ileri demans hastalarına kadar geniş popülasyonlarda uygulanabilen güçlü bir sistem nörobilimi aracıdır. Statik korelasyon matrislerinin ötesine geçerek **kayan pencere (*sliding-window*) dinamik fonksiyonel bağlanabilirlik** ve **gizli Markov modelleri (HMM)** gibi zamansal çözünürlüğü yüksek yaklaşımların benimsenmesi, DMN merkezli ağ ölçümlerini grup ortalamalarından bireysel düzeyde klinik nöropsikiyatrik biyobelirteçlere dönüştürme yolunda en umut verici hattı oluşturmaktadır.
+
+## Kaynakça
+
+- Biswal, B., Yetkin, F. Z., Haughton, V. M., &amp; Hyde, J. S. (1995). Functional connectivity in the motor cortex of resting human brain using echo-planar MRI. *Magnetic Resonance in Medicine*, 34(4), 537–541. https://doi.org/10.1002/mrm.1910340409
+- Buckner, R. L., Andrews-Hanna, J. R., &amp; Schacter, D. L. (2008). The brain's default network: Anatomy, function, and relevance to disease. *Annals of the New York Academy of Sciences*, 1124(1), 1–38. https://doi.org/10.1196/annals.1440.011
+- Menon, V. (2011). Large-scale brain networks and psychopathology: A unifying triple network model. *Trends in Cognitive Sciences*, 15(10), 483–506. https://doi.org/10.1016/j.tics.2011.08.003
+- Raichle, M. E., MacLeod, A. M., Snyder, A. Z., et al. (2001). A default mode of brain function. *Proceedings of the National Academy of Sciences*, 98(2), 676–682. https://doi.org/10.1073/pnas.98.2.676
+- Rubinov, M., &amp; Sporns, O. (2010). Complex network measures of brain connectivity: Uses and interpretations. *NeuroImage*, 52(3), 1059–1069. https://doi.org/10.1016/j.neuroimage.2009.10.003
