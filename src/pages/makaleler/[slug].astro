@@ -37,6 +37,20 @@ const allPublishedArticles = (
   await getCollection('articles', ({ data }) => !data.draft)
 ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
+const currentIdx = allPublishedArticles.findIndex((item) => item.id === entry.id);
+const newerEntry = currentIdx > 0 ? allPublishedArticles[currentIdx - 1] : null;
+const olderEntry =
+  currentIdx >= 0 && currentIdx < allPublishedArticles.length - 1
+    ? allPublishedArticles[currentIdx + 1]
+    : null;
+
+const prevArticle = olderEntry
+  ? { id: olderEntry.id, title: olderEntry.data.title, category: olderEntry.data.category }
+  : null;
+const nextArticle = newerEntry
+  ? { id: newerEntry.id, title: newerEntry.data.title, category: newerEntry.data.category }
+  : null;
+
 const currentTags = new Set(entry.data.tags.map((tag) => tag.toLocaleLowerCase('tr-TR')));
 
 const relatedArticles = allPublishedArticles
@@ -68,6 +82,8 @@ const relatedArticles = allPublishedArticles
   authors={resolvedAuthors}
   readingTime={readingTime}
   relatedArticles={relatedArticles}
+  prevArticle={prevArticle}
+  nextArticle={nextArticle}
 >
   <Content />
 </ArticleLayout>

@@ -2,7 +2,7 @@
 import { withBase } from '../../utils/url';
 
 const searchIndexUrl = withBase('/search-index.json');
-const articleBaseUrl = withBase('/makaleler/');
+const siteBasePath = withBase('/');
 ---
 
 <div
@@ -12,8 +12,8 @@ const articleBaseUrl = withBase('/makaleler/');
   aria-labelledby="search-modal-label"
   hidden
   data-search-index={searchIndexUrl}
-  data-article-base={articleBaseUrl}
-  class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 pt-16 pb-10 sm:pt-24 no-print"
+  data-base-path={siteBasePath}
+  class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 pt-12 pb-10 sm:pt-20 no-print"
 >
   <!-- Backdrop -->
   <div
@@ -43,14 +43,14 @@ const articleBaseUrl = withBase('/makaleler/');
         <path d="m21 21-4.3-4.3"></path>
       </svg>
       <label id="search-modal-label" for="search-modal-input" class="sr-only">
-        Makale, yazar, etiket veya kaynakça ara
+        Makale, sözlük kavramı, beyin bölgesi, ICYMI veya yazar ara
       </label>
       <input
         id="search-modal-input"
         type="search"
         autocomplete="off"
         spellcheck="false"
-        placeholder="Makale, yazar, disiplin, etiket veya kaynakça ara..."
+        placeholder="Makale, sözlük kavramı, 3D beyin bölgesi, ICYMI veya yazar ara..."
         class="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none sm:text-base"
       />
       <button
@@ -63,12 +63,39 @@ const articleBaseUrl = withBase('/makaleler/');
       </button>
     </div>
 
+    <!-- Type Filter Tabs -->
+    <div
+      id="search-type-tabs"
+      role="tablist"
+      aria-label="İçerik türü filtresi"
+      class="flex flex-wrap items-center gap-1.5 border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/70 px-4 py-2"
+    >
+      <button type="button" role="tab" aria-selected="true" data-search-type="all" class="search-type-tab rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--surface-page)] cursor-pointer">
+        Tümü
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-search-type="makale" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
+        Makale
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-search-type="sozluk" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
+        Sözlük
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-search-type="beyin" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
+        3D Beyin
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-search-type="radar" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
+        ICYMI &amp; Söyleşi
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-search-type="yazar" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
+        Yazar
+      </button>
+    </div>
+
     <!-- Status / Results Container -->
     <div
       id="search-results-container"
       role="listbox"
       aria-label="Arama sonuçları"
-      class="max-h-[60vh] overflow-y-auto divide-y divide-[var(--rule-hairline)]"
+      class="max-h-[55vh] overflow-y-auto divide-y divide-[var(--rule-hairline)]"
     >
       <div id="search-status" class="px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
         Aramaya başlamak için yazın…
@@ -89,6 +116,10 @@ const articleBaseUrl = withBase('/makaleler/');
           <kbd class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--ink-secondary)]">Enter</kbd>
           Aç
         </span>
+        <span class="hidden sm:inline-flex items-center gap-1">
+          <kbd class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--ink-secondary)]">/</kbd>
+          Hızlı Aç
+        </span>
       </div>
       <span id="search-count-label" class="font-mono text-[11px] font-medium text-[var(--ink-secondary)]"></span>
     </div>
@@ -100,14 +131,16 @@ const articleBaseUrl = withBase('/makaleler/');
 
   interface SearchItem {
     id: string;
+    type: 'makale' | 'sozluk' | 'beyin' | 'icymi' | 'soylesi' | 'yazar';
+    typeLabel: string;
     title: string;
     subtitle?: string;
     summary: string;
-    authorNames?: string[];
-    tags?: string[];
+    url: string;
     category: string;
     campus: string;
-    articleType?: string;
+    tags?: string[];
+    authorNames?: string[];
     references?: string[];
   }
 
@@ -117,29 +150,57 @@ const articleBaseUrl = withBase('/makaleler/');
   const closeBtn = document.getElementById('search-close-btn');
   const resultsEl = document.getElementById('search-results-container');
   const countLabel = document.getElementById('search-count-label');
+  const typeTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-search-type]'));
 
   if (modal && input && resultsEl) {
     const modalEl = modal;
     const inputEl = input;
     const resultsContainer = resultsEl;
     const searchIndexUrl = modalEl.dataset.searchIndex || '/search-index.json';
-    const articleBase = modalEl.dataset.articleBase || '/makaleler/';
+    const basePath = modalEl.dataset.basePath || '/';
 
     let items: SearchItem[] = [];
     let fuse: Fuse<SearchItem> | null = null;
     let isLoaded = false;
     let isLoading = false;
     let activeIndex = -1;
+    let activeType = 'all';
     let renderedItems: SearchItem[] = [];
     let previousFocus: HTMLElement | null = null;
 
-    function buildArticleUrl(id: string): string {
-      const normalizedBase = articleBase.endsWith('/') ? articleBase : `${articleBase}/`;
-      return `${normalizedBase}${id.replace(/^\/+/, '')}`;
+    function buildTargetUrl(relativeUrl: string): string {
+      const normalizedBase = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath;
+      const normalizedRel = relativeUrl.startsWith('/') ? relativeUrl : `/${relativeUrl}`;
+      return `${normalizedBase}${normalizedRel}` || '/';
     }
 
     function setCountText(text: string) {
       if (countLabel) countLabel.textContent = text;
+    }
+
+    function appendHighlightedText(parent: HTMLElement, text: string, query: string) {
+      const q = query.trim();
+      if (!q || q.length < 2) {
+        parent.textContent = text;
+        return;
+      }
+      const lowerText = text.toLocaleLowerCase('tr-TR');
+      const lowerQ = q.toLocaleLowerCase('tr-TR');
+      const idx = lowerText.indexOf(lowerQ);
+      if (idx === -1) {
+        parent.textContent = text;
+        return;
+      }
+      if (idx > 0) {
+        parent.appendChild(document.createTextNode(text.slice(0, idx)));
+      }
+      const mark = document.createElement('mark');
+      mark.className = 'rounded-[1px] bg-[var(--accent-crimson)]/18 px-0.5 text-[var(--ink-primary)]';
+      mark.textContent = text.slice(idx, idx + q.length);
+      parent.appendChild(mark);
+      if (idx + q.length < text.length) {
+        parent.appendChild(document.createTextNode(text.slice(idx + q.length)));
+      }
     }
 
     function renderMessage(message: string) {
@@ -166,70 +227,82 @@ const articleBaseUrl = withBase('/makaleler/');
       });
     }
 
-    function renderResults(list: SearchItem[], isInitial: boolean) {
+    function matchesTypeFilter(item: SearchItem): boolean {
+      if (activeType === 'all') return true;
+      if (activeType === 'radar') return item.type === 'icymi' || item.type === 'soylesi';
+      return item.type === activeType;
+    }
+
+    function renderResults(list: SearchItem[], isInitial: boolean, query: string) {
       resultsContainer.replaceChildren();
-      renderedItems = list.slice(0, 12);
+      renderedItems = list.slice(0, 14);
       activeIndex = renderedItems.length > 0 ? 0 : -1;
 
       if (renderedItems.length === 0) {
-        renderMessage('Eşleşen yayın bulunamadı. Farklı bir anahtar kelime deneyin.');
+        renderMessage('Eşleşen kayıt bulunamadı. Farklı bir anahtar kelime veya sekme deneyin.');
         setCountText('0 sonuç');
         return;
       }
 
       setCountText(
         isInitial
-          ? `Toplam ${items.length} yayın dizinli`
+          ? `Toplam ${items.length} evrensel kayıt dizinli`
           : `${list.length} sonuç bulundu`
       );
 
       renderedItems.forEach((item, index) => {
         const anchor = document.createElement('a');
-        anchor.href = buildArticleUrl(item.id);
+        anchor.href = buildTargetUrl(item.url);
         anchor.setAttribute('role', 'option');
         anchor.setAttribute('data-search-option', String(index));
         anchor.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
         anchor.className =
-          'block border-l-2 px-5 py-3.5 transition-colors hover:bg-[var(--surface-subtle)]/70 focus:outline-none';
+          'block border-l-2 border-l-transparent px-5 py-3.5 transition-colors hover:bg-[var(--surface-subtle)] focus:outline-none';
         if (index === 0) {
+          anchor.classList.remove('border-l-transparent');
           anchor.classList.add('bg-[var(--surface-subtle)]', 'border-l-[var(--accent-crimson)]');
-        } else {
-          anchor.classList.add('border-l-transparent');
         }
 
         const metaRow = document.createElement('div');
-        metaRow.className = 'mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px]';
+        metaRow.className = 'mb-1 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider';
+
+        const typeBadge = document.createElement('span');
+        typeBadge.className =
+          item.type === 'makale'
+            ? 'rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 px-1.5 py-0.5 font-bold text-[var(--accent-crimson)]'
+            : item.type === 'sozluk'
+              ? 'rounded-[2px] border border-[var(--accent-navy)]/35 bg-[var(--accent-navy)]/10 px-1.5 py-0.5 font-bold text-[var(--accent-navy)]'
+              : 'rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-1.5 py-0.5 font-semibold text-[var(--ink-primary)]';
+        typeBadge.textContent = item.typeLabel;
+        metaRow.appendChild(typeBadge);
 
         const catBadge = document.createElement('span');
-        catBadge.className =
-          'border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-1.5 py-0.5 uppercase tracking-wider text-[var(--accent-crimson)] font-semibold';
+        catBadge.className = 'text-[var(--ink-secondary)]';
         catBadge.textContent = item.category;
         metaRow.appendChild(catBadge);
 
-        const campusBadge = document.createElement('span');
-        campusBadge.className = 'text-[var(--ink-muted)]';
-        campusBadge.textContent = item.campus;
-        metaRow.appendChild(campusBadge);
-
-        if (item.authorNames && item.authorNames.length > 0) {
-          const authorSpan = document.createElement('span');
-          authorSpan.className = 'text-[var(--ink-muted)]';
-          authorSpan.textContent = `· ${item.authorNames.join(', ')}`;
-          metaRow.appendChild(authorSpan);
+        if (item.campus) {
+          const campusBadge = document.createElement('span');
+          campusBadge.className = 'text-[var(--ink-muted)]';
+          campusBadge.textContent = `· ${item.campus}`;
+          metaRow.appendChild(campusBadge);
         }
 
         const titleEl = document.createElement('div');
-        titleEl.className =
-          'font-serif font-semibold text-[var(--ink-primary)] text-base leading-snug';
-        titleEl.textContent = item.title;
+        titleEl.className = 'font-serif text-base font-bold leading-snug text-[var(--ink-primary)]';
+        appendHighlightedText(titleEl, item.title, query);
 
         const summaryEl = document.createElement('p');
-        summaryEl.className = 'mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]';
-        summaryEl.textContent = item.subtitle || item.summary;
+        summaryEl.className = 'mt-0.5 line-clamp-2 text-xs text-[var(--ink-secondary)]';
+        appendHighlightedText(summaryEl, item.subtitle || item.summary, query);
 
         anchor.appendChild(metaRow);
         anchor.appendChild(titleEl);
         anchor.appendChild(summaryEl);
+
+        anchor.addEventListener('click', () => {
+          closeModal();
+        });
 
         anchor.addEventListener('mouseenter', () => {
           activeIndex = index;
@@ -244,18 +317,22 @@ const articleBaseUrl = withBase('/makaleler/');
       if (!isLoaded) return;
       const query = inputEl.value.trim();
       if (!query) {
-        renderResults(items.slice(0, 6), true);
+        const filtered = items.filter(matchesTypeFilter);
+        renderResults(filtered.slice(0, 8), true, '');
         return;
       }
       if (!fuse) return;
-      const matches = fuse.search(query).map((res) => res.item);
-      renderResults(matches, false);
+      const matches = fuse
+        .search(query)
+        .map((res) => res.item)
+        .filter(matchesTypeFilter);
+      renderResults(matches, false, query);
     }
 
     async function ensureIndexLoaded() {
       if (isLoaded || isLoading) return;
       isLoading = true;
-      renderMessage('Arama dizini yükleniyor…');
+      renderMessage('Evrensel arama dizini yükleniyor…');
       try {
         const response = await fetch(searchIndexUrl);
         if (!response.ok) {
@@ -265,22 +342,21 @@ const articleBaseUrl = withBase('/makaleler/');
         items = Array.isArray(data) ? data : [];
         fuse = new Fuse(items, {
           keys: [
-            { name: 'title', weight: 0.35 },
-            { name: 'subtitle', weight: 0.15 },
+            { name: 'title', weight: 0.38 },
+            { name: 'subtitle', weight: 0.16 },
             { name: 'summary', weight: 0.2 },
-            { name: 'authorNames', weight: 0.12 },
+            { name: 'authorNames', weight: 0.1 },
             { name: 'tags', weight: 0.1 },
-            { name: 'category', weight: 0.05 },
-            { name: 'campus', weight: 0.03 },
-            { name: 'references', weight: 0.05 },
+            { name: 'category', weight: 0.04 },
+            { name: 'references', weight: 0.04 },
           ],
-          threshold: 0.35,
+          threshold: 0.34,
           ignoreLocation: true,
           minMatchCharLength: 2,
         });
         isLoaded = true;
         runSearch();
-      } catch (err) {
+      } catch {
         renderMessage('Arama dizini şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.');
         setCountText('');
       } finally {
@@ -308,6 +384,24 @@ const articleBaseUrl = withBase('/makaleler/');
       }
     }
 
+    typeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeType = tab.dataset.searchType || 'all';
+        typeTabs.forEach((t) => {
+          const sel = t === tab;
+          t.setAttribute('aria-selected', sel ? 'true' : 'false');
+          t.classList.toggle('border-[var(--ink-primary)]', sel);
+          t.classList.toggle('bg-[var(--ink-primary)]', sel);
+          t.classList.toggle('text-[var(--surface-page)]', sel);
+          t.classList.toggle('font-semibold', sel);
+          t.classList.toggle('border-[var(--rule-hairline)]', !sel);
+          t.classList.toggle('bg-[var(--surface-elevated)]', !sel);
+          t.classList.toggle('text-[var(--ink-secondary)]', !sel);
+        });
+        runSearch();
+      });
+    });
+
     document.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
       if (target && target.closest('[data-search-open]')) {
@@ -321,6 +415,13 @@ const articleBaseUrl = withBase('/makaleler/');
     inputEl.addEventListener('input', runSearch);
 
     document.addEventListener('keydown', (event) => {
+      const activeTag = (document.activeElement?.tagName || '').toLowerCase();
+      const isEditable =
+        activeTag === 'input' ||
+        activeTag === 'textarea' ||
+        activeTag === 'select' ||
+        (document.activeElement as HTMLElement | null)?.isContentEditable === true;
+
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (modalEl.hidden) {
@@ -328,6 +429,12 @@ const articleBaseUrl = withBase('/makaleler/');
         } else {
           closeModal();
         }
+        return;
+      }
+
+      if (event.key === '/' && !isEditable && modalEl.hidden && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        openModal();
         return;
       }
 
@@ -350,7 +457,8 @@ const articleBaseUrl = withBase('/makaleler/');
         if (activeIndex >= 0 && activeIndex < renderedItems.length) {
           event.preventDefault();
           const selected = renderedItems[activeIndex];
-          window.location.href = buildArticleUrl(selected.id);
+          closeModal();
+          window.location.href = buildTargetUrl(selected.url);
         }
       }
     });

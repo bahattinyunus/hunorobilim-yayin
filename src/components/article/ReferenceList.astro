@@ -161,19 +161,14 @@ const parsedReferences = references.map((ref) => ({
           .join('\n');
 
         try {
-          await navigator.clipboard.writeText(text);
-          label.textContent = 'Kopyalandı ✓';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            label.textContent = 'Kopyalandı ✓';
+          } else {
+            label.textContent = 'Pano desteklenmiyor';
+          }
         } catch {
-          const textarea = document.createElement('textarea');
-          textarea.value = text;
-          textarea.setAttribute('readonly', '');
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.select();
-          document.execCommand('copy');
-          document.body.removeChild(textarea);
-          label.textContent = 'Kopyalandı ✓';
+          label.textContent = 'Kopyalanamadı';
         }
 
         window.setTimeout(() => {

@@ -6,6 +6,7 @@ import { CATEGORIES, getCategoryMeta } from '../utils/categories';
 import { BRAINFACTS_PILLARS, EDITORIAL_SERIES } from '../data/seriesAndPillars';
 import { BRAIN_REGIONS } from '../data/brainAtlas';
 import { FLASHCARDS } from '../data/flashcards';
+import { GLOSSARY_TERMS } from '../data/glossary';
 import { getReadingTime } from '../utils/readingTime';
 import { formatDateTR, toISODate } from '../utils/formatDate';
 import { withBase } from '../utils/url';
@@ -88,6 +89,24 @@ const interactiveTools = [
   },
   {
     index: '02',
+    title: 'Elektrofizyoloji & EEG Lab',
+    badge: 'RK4 + EEG',
+    description:
+      'Hodgkin–Huxley aksiyon potansiyeli simülatörü, TTX/TEA blokajları ve canlı çok bantlı EEG salınım sentezleyicisi.',
+    href: '/laboratuvar',
+    cta: 'Laboratuvarı Aç',
+  },
+  {
+    index: '03',
+    title: 'A–Z Nörobilim Sözlüğü',
+    badge: `${GLOSSARY_TERMS.length} Terim`,
+    description:
+      'Türkçe, İngilizce ve Latince nörobilim kavramlarını klinik/lab notları ve makale bağlantılarıyla tarayın.',
+    href: '/sozluk',
+    cta: 'Sözlüğe Git',
+  },
+  {
+    index: '04',
     title: 'Flashcards & Nöromit Testi',
     badge: `${FLASHCARDS.length} Kart`,
     description:
@@ -96,7 +115,7 @@ const interactiveTools = [
     cta: 'Çalışmaya Başla',
   },
   {
-    index: '03',
+    index: '05',
     title: 'ICYMI Literatür Radarı',
     badge: `${allIcymi.length > 0 ? allIcymi.length : 'Güncel'} Özet`,
     description:
@@ -105,7 +124,7 @@ const interactiveTools = [
     cta: 'Özetleri Oku',
   },
   {
-    index: '04',
+    index: '06',
     title: 'Araştırmacıyla Tanış',
     badge: `${allInterviews.length > 0 ? allInterviews.length : 'Özel'} Söyleşi`,
     description:
@@ -114,6 +133,14 @@ const interactiveTools = [
     cta: 'Söyleşilere Git',
   },
 ];
+
+const featuredGlossaryIds = new Set([
+  'aksiyon-potansiyeli',
+  'hipokampus',
+  'talamokortikal-uyku-igcigi',
+  'nmda-reseptoru',
+]);
+const featuredGlossaryTerms = GLOSSARY_TERMS.filter((t) => featuredGlossaryIds.has(t.id));
 
 const upcomingEvents = allEvents
   .filter((event) => event.data.status === 'Yaklaşan')
@@ -149,7 +176,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
       </div>
 
       <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-        {publishedArticles.length} Makale · {authors.length} Yazar · {FLASHCARDS.length} Kart · {BRAIN_REGIONS.length} 3D Bölge
+        {publishedArticles.length} Makale · {authors.length} Yazar · {GLOSSARY_TERMS.length} Terim · {BRAIN_REGIONS.length} 3D Bölge
       </p>
     </div>
   </section>
@@ -250,7 +277,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
             <div class="mt-5 flex flex-wrap items-center gap-3">
               <a
                 href={withBase(`/makaleler/${featuredArticle.id}`)}
-                class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[var(--accent-crimson-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)]"
+                class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)]"
               >
                 Tam Metni Oku →
               </a>
@@ -350,30 +377,27 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
     )
   }
 
-  <!-- 3. Gazette Numbered Interactive Lab Index (01–04) -->
+  <!-- 3. Gazette Numbered Interactive Lab Index (01–06) -->
   <section class="border-y border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/40">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rule-hairline)] pb-4">
         <div>
           <p class="kicker">Etkileşimli Keşif Merkezi</p>
           <h2 class="mt-1 font-serif text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
-            İnteraktif Nörobilim Araçları
+            İnteraktif Nörobilim Araçları ve Laboratuvarlar
           </h2>
         </div>
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-          3D Anatomi · Aktif Tekrar · Literatür Özeti · Araştırmacı Söyleşileri
+          3D Anatomi · RK4 Biyofizik · Sözlük · Flashcards · Literatür
         </span>
       </div>
 
-      <div class="grid grid-cols-1 divide-y divide-[var(--rule-hairline)] sm:grid-cols-2 sm:divide-y-0 sm:gap-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[var(--rule-hairline)]">
+      <div class="grid grid-cols-1 gap-px bg-[var(--rule-hairline)] border border-[var(--rule-hairline)] sm:grid-cols-2 lg:grid-cols-3">
         {
-          interactiveTools.map((tool, idx) => (
+          interactiveTools.map((tool) => (
             <a
               href={withBase(tool.href)}
-              class:list={[
-                'group flex flex-col justify-between py-4 transition-colors sm:py-2',
-                idx === 0 ? 'lg:pr-6' : idx === interactiveTools.length - 1 ? 'lg:pl-6' : 'lg:px-6',
-              ]}
+              class="group flex flex-col justify-between bg-[var(--surface-elevated)] p-5 transition-colors hover:bg-[var(--surface-subtle)]/70"
             >
               <div>
                 <div class="flex items-baseline justify-between gap-2">
@@ -842,6 +866,52 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
     </div>
   </section>
 
+  <!-- 6.5 Nörobilim Sözlüğünden Seçmeler -->
+  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-page)] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="editorial-rule-strong mb-6 flex flex-wrap items-end justify-between gap-4 pb-4">
+        <div>
+          <p class="kicker">Kavram Dizini · {GLOSSARY_TERMS.length} Terim</p>
+          <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Nörobilim Sözlüğünden Seçmeler
+          </h2>
+        </div>
+        <a
+          href={withBase('/sozluk')}
+          class="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:underline"
+        >
+          Tüm A–Z Sözlüğü Aç ({GLOSSARY_TERMS.length}) →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-px border border-[var(--rule-hairline)] bg-[var(--rule-hairline)] sm:grid-cols-2 lg:grid-cols-4">
+        {
+          featuredGlossaryTerms.map((term) => (
+            <a
+              href={withBase(`/sozluk#${term.id}`)}
+              class="group flex flex-col justify-between bg-[var(--surface-elevated)] p-5 transition-colors hover:bg-[var(--surface-subtle)]/70"
+            >
+              <div>
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-navy)]">
+                  {term.englishTerm}
+                </p>
+                <h3 class="mt-1.5 font-serif text-lg font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                  {term.term}
+                </h3>
+                <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  {term.definition}
+                </p>
+              </div>
+              <span class="mt-4 font-mono text-[11px] font-semibold text-[var(--accent-crimson)]">
+                Tanımı İncele ›
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
   <!-- 7A. Etkinlik Takvimi (Tabular Rows) -->
   {
     displayedEvents.length > 0 && (
@@ -873,7 +943,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
                         class:list={[
                           'rounded-[2px] border px-2 py-0.5 font-semibold uppercase tracking-[0.08em]',
                           isUpcoming
-                            ? 'border-[var(--accent-crimson)] bg-[var(--accent-crimson)] text-white'
+                            ? 'border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] text-white'
                             : 'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-muted)]',
                         ]}
                       >
@@ -945,7 +1015,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
         <div class="flex shrink-0 flex-wrap items-center gap-3">
           <a
             href={withBase('/hakkinda#yazar-rehberi')}
-            class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[var(--accent-crimson-hover)]"
+            class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-opacity hover:opacity-90"
           >
             Yazar Rehberini İncele →
           </a>

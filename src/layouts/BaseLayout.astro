@@ -6,6 +6,15 @@ import Footer from '../components/common/Footer.astro';
 import SearchModal from '../components/common/SearchModal.astro';
 import { withBase } from '../utils/url';
 
+export interface ScholarMeta {
+  title: string;
+  authors: string[];
+  date: string;
+  journal?: string;
+  keywords?: string[];
+  url: string;
+}
+
 interface Props {
   title: string;
   description?: string;
@@ -14,6 +23,8 @@ interface Props {
   canonicalPath?: string;
   publishedTime?: string;
   authors?: string[];
+  jsonLd?: Record<string, unknown>;
+  scholarMeta?: ScholarMeta;
 }
 
 const {
@@ -24,6 +35,8 @@ const {
   canonicalPath,
   publishedTime,
   authors = [],
+  jsonLd,
+  scholarMeta,
 } = Astro.props;
 
 const siteBase = Astro.site || Astro.url.origin;
@@ -98,6 +111,37 @@ const resolvedImageUrl =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={resolvedImageUrl} />
+
+    {/* Google Scholar Highwire Press Metadata */}
+    {
+      scholarMeta && (
+        <>
+          <meta name="citation_title" content={scholarMeta.title} />
+          <meta name="citation_publication_date" content={scholarMeta.date} />
+          <meta
+            name="citation_journal_title"
+            content={
+              scholarMeta.journal ||
+              'HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu'
+            }
+          />
+          <meta name="citation_public_url" content={scholarMeta.url} />
+          {scholarMeta.authors.map((name) => (
+            <meta name="citation_author" content={name} />
+          ))}
+          {scholarMeta.keywords && scholarMeta.keywords.length > 0 && (
+            <meta name="citation_keywords" content={scholarMeta.keywords.join('; ')} />
+          )}
+        </>
+      )
+    }
+
+    {/* Schema.org JSON-LD */}
+    {
+      jsonLd && (
+        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      )
+    }
   </head>
   <body
     class="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--ink-primary)] antialiased selection:bg-[var(--accent-crimson)]/15"
@@ -114,5 +158,32 @@ const resolvedImageUrl =
     </main>
     <Footer />
     <SearchModal />
+
+    <!-- Back to Top Editorial Button -->
+    <button
+      type="button"
+      id="back-to-top"
+      aria-label="Sayfanın başına dön"
+      class="fixed bottom-5 right-5 z-40 hidden h-9 items-center gap-1.5 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] no-print cursor-pointer"
+    >
+      ↑ Yukarı
+    </button>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('back-to-top');
+        if (!btn) return;
+        function toggleBtn() {
+          var show = (window.scrollY || document.documentElement.scrollTop) > 480;
+          btn.classList.toggle('hidden', !show);
+          btn.classList.toggle('inline-flex', show);
+        }
+        window.addEventListener('scroll', toggleBtn, { passive: true });
+        btn.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        toggleBtn();
+      })();
+    </script>
   </body>
 </html>

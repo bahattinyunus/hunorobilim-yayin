@@ -101,6 +101,16 @@ const serializedItems = JSON.stringify(
 
         <button
           type="button"
+          data-filter-saved
+          aria-pressed="false"
+          class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+        >
+          <span>Kaydedilenlerim</span>
+          <span data-filter-saved-count class="tabular-nums text-[10px]">(0)</span>
+        </button>
+
+        <button
+          type="button"
           data-filter-reset
           class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)] cursor-pointer"
         >
@@ -270,6 +280,7 @@ const serializedItems = JSON.stringify(
     tag: string;
     q: string;
     sort: string;
+    savedOnly: boolean;
   }
 
   function parseCardTags(rawTags: string | undefined): string[] {
@@ -312,7 +323,19 @@ const serializedItems = JSON.stringify(
       const tagChip = root.querySelector<HTMLElement>('[data-active-tag-chip]');
       const tagChipLabel = root.querySelector<HTMLElement>('[data-active-tag-label]');
       const clearTagBtn = root.querySelector<HTMLButtonElement>('[data-clear-tag]');
+      const savedBtn = root.querySelector<HTMLButtonElement>('[data-filter-saved]');
+      const savedCountEl = root.querySelector<HTMLElement>('[data-filter-saved-count]');
       const pillButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-group]'));
+
+      function readSavedIds(): string[] {
+        try {
+          const raw = localStorage.getItem('hunor-bookmarks');
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.map(String) : [];
+        } catch {
+          return [];
+        }
+      }
 
       let categorySlugMap: Record<string, string> = {};
       try {
@@ -349,6 +372,7 @@ const serializedItems = JSON.stringify(
         tag: params.get('etiket') || '',
         q: params.get('q') || '',
         sort: params.get('sirala') || 'newest',
+        savedOnly: params.get('kaydedilenler') === '1',
       };
 
       const activePillClasses = [
@@ -384,6 +408,17 @@ const serializedItems = JSON.stringify(
             tagChip.classList.remove('inline-flex');
           }
         }
+
+        const savedIds = readSavedIds();
+        if (savedCountEl) {
+          savedCountEl.textContent = `(${savedIds.length})`;
+        }
+        if (savedBtn) {
+          savedBtn.setAttribute('aria-pressed', state.savedOnly ? 'true' : 'false');
+          savedBtn.classList.toggle('!bg-[var(--accent-crimson-fill)]', state.savedOnly);
+          savedBtn.classList.toggle('!text-white', state.savedOnly);
+          savedBtn.classList.toggle('!border-[var(--accent-crimson-fill)]', state.savedOnly);
+        }
       }
 
       function syncUrl() {
@@ -394,6 +429,7 @@ const serializedItems = JSON.stringify(
         if (state.tag) nextParams.set('etiket', state.tag);
         if (state.q.trim()) nextParams.set('q', state.q.trim());
         if (state.sort && state.sort !== 'newest') nextParams.set('sirala', state.sort);
+        if (state.savedOnly) nextParams.set('kaydedilenler', '1');
 
         const queryString = nextParams.toString();
         const nextUrl = queryString
@@ -406,6 +442,7 @@ const serializedItems = JSON.stringify(
         if (!grid) return;
         const query = state.q.trim().toLocaleLowerCase('tr-TR');
         const targetTag = state.tag.trim().toLocaleLowerCase('tr-TR');
+        const savedSet = state.savedOnly ? new Set(readSavedIds()) : null;
         let visibleCount = 0;
 
         // Sort cards first
@@ -441,9 +478,10 @@ const serializedItems = JSON.stringify(
           const matchesType = !state.type || cardType === state.type;
           const matchesTag = !targetTag || cardTags.includes(targetTag);
           const matchesQuery = !query || cardSearch.includes(query);
+          const matchesSaved = !savedSet || savedSet.has(cardId);
 
           const isMatch =
-            matchesCategory && matchesCampus && matchesType && matchesTag && matchesQuery;
+            matchesCategory && matchesCampus && matchesType && matchesTag && matchesQuery && matchesSaved;
 
           if (isMatch) {
             card.classList.remove('hidden');
@@ -487,8 +525,18 @@ const serializedItems = JSON.stringify(
         state.tag = '';
         state.q = '';
         state.sort = 'newest';
+        state.savedOnly = false;
         applyFilters(true);
       }
+
+      savedBtn?.addEventListener('click', () => {
+        state.savedOnly = !state.savedOnly;
+        applyFilters(true);
+      });
+
+      window.addEventListener('hunor:bookmarks-changed', () => {
+        applyFilters(false);
+      });
 
       for (const btn of pillButtons) {
         btn.addEventListener('click', () => {

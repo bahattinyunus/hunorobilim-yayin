@@ -9,6 +9,12 @@ import { getCategoryMeta, getCampusStyle } from '../utils/categories';
 import { formatDateTR, toISODate } from '../utils/formatDate';
 import { withBase } from '../utils/url';
 
+interface AdjacentArticle {
+  id: string;
+  title: string;
+  category: string;
+}
+
 interface Props {
   article: CollectionEntry<'articles'>;
   headings: { depth: number; slug: string; text: string }[];
@@ -19,9 +25,19 @@ interface Props {
     authors: CollectionEntry<'authors'>[];
     readingTime: string;
   }[];
+  prevArticle?: AdjacentArticle | null;
+  nextArticle?: AdjacentArticle | null;
 }
 
-const { article, headings, authors, readingTime, relatedArticles = [] } = Astro.props;
+const {
+  article,
+  headings,
+  authors,
+  readingTime,
+  relatedArticles = [],
+  prevArticle = null,
+  nextArticle = null,
+} = Astro.props;
 const { data } = article;
 
 const categoryMeta = getCategoryMeta(data.category);
@@ -30,6 +46,7 @@ const authorNames = authors.map((a) => a.data.name);
 
 const siteBase = Astro.site || Astro.url.origin;
 const articleUrl = new URL(withBase(`/makaleler/${article.id}`), siteBase).toString();
+const coverImageAbsUrl = new URL(withBase(data.coverImage), siteBase).toString();
 
 function formatApaAuthor(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
@@ -62,6 +79,47 @@ const bibtexCitation = `@article{${bibtexKey},
   year    = {${pubYear}},
   url     = {${articleUrl}}
 }`;
+
+const risAuthors = (authorNames.length > 0 ? authorNames : ['HÜNÖR']).map((name) => `AU  - ${name}`).join('\n');
+const risCitation = `TY  - JOUR
+TI  - ${data.title}${data.subtitle ? `: ${data.subtitle}` : ''}
+${risAuthors}
+JO  - HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu
+PY  - ${pubYear}
+DA  - ${toISODate(data.date).replace(/-/g, '/')}
+UR  - ${articleUrl}
+AB  - ${data.summary}
+ER  - `;
+
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: data.title,
+  description: data.summary,
+  image: coverImageAbsUrl,
+  datePublished: data.date.toISOString(),
+  dateModified: (data.updatedDate ?? data.date).toISOString(),
+  inLanguage: 'tr-TR',
+  url: articleUrl,
+  author: (authorNames.length > 0 ? authorNames : ['HÜNÖR']).map((name) => ({
+    '@type': 'Person',
+    name,
+  })),
+  publisher: {
+    '@type': 'Organization',
+    name: 'Hacettepe Üniversitesi Nörobilim Topluluğu (HÜNÖR)',
+  },
+  keywords: data.tags.join(', '),
+};
+
+const scholarMeta = {
+  title: data.title,
+  authors: authorNames.length > 0 ? authorNames : ['HÜNÖR'],
+  date: toISODate(data.date).replace(/-/g, '/'),
+  journal: 'HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu',
+  keywords: data.tags,
+  url: articleUrl,
+};
 ---
 
 <BaseLayout
@@ -72,6 +130,8 @@ const bibtexCitation = `@article{${bibtexKey},
   canonicalPath={`/makaleler/${article.id}`}
   publishedTime={data.date.toISOString()}
   authors={authorNames}
+  jsonLd={jsonLd}
+  scholarMeta={scholarMeta}
 >
   <!-- Top Reading Progress Bar -->
   <div
@@ -131,48 +191,103 @@ const bibtexCitation = `@article{${bibtexKey},
         )
       }
 
-      <!-- Double-Ruled Metadata Strip -->
+      <!-- Double-Ruled Metadata & Reader Toolbar -->
       <div class="flex flex-col gap-4 border-y border-[var(--rule-hairline)] py-4">
-        <!-- Author Bylines -->
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {
-            authors.map((author) => {
-              const initials = author.data.name
-                .split(' ')
-                .map((n) => n.charAt(0))
-                .slice(0, 2)
-                .join('')
-                .toLocaleUpperCase('tr-TR');
-              return (
-                <a
-                  href={withBase(`/yazarlar/${author.id}`)}
-                  class="group inline-flex items-center gap-2.5 transition-colors"
-                >
-                  {author.data.avatar ? (
-                    <img
-                      src={withBase(author.data.avatar)}
-                      alt={author.data.name}
-                      width="32"
-                      height="32"
-                      class="h-8 w-8 rounded-[2px] border border-[var(--rule-hairline)] object-cover"
-                    />
-                  ) : (
-                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] font-serif text-xs font-bold text-[var(--accent-crimson)]">
-                      {initials}
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <!-- Author Bylines -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {
+              authors.map((author) => {
+                const initials = author.data.name
+                  .split(' ')
+                  .map((n) => n.charAt(0))
+                  .slice(0, 2)
+                  .join('')
+                  .toLocaleUpperCase('tr-TR');
+                return (
+                  <a
+                    href={withBase(`/yazarlar/${author.id}`)}
+                    class="group inline-flex items-center gap-2.5 transition-colors"
+                  >
+                    {author.data.avatar ? (
+                      <img
+                        src={withBase(author.data.avatar)}
+                        alt={author.data.name}
+                        width="32"
+                        height="32"
+                        class="h-8 w-8 rounded-[2px] border border-[var(--rule-hairline)] object-cover"
+                      />
+                    ) : (
+                      <span class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] font-serif text-xs font-bold text-[var(--accent-crimson)]">
+                        {initials}
+                      </span>
+                    )}
+                    <span class="flex flex-col leading-tight">
+                      <span class="text-xs font-semibold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                        {author.data.name}
+                      </span>
+                      <span class="text-[11px] text-[var(--ink-muted)]">
+                        {author.data.department}
+                      </span>
                     </span>
-                  )}
-                  <span class="flex flex-col leading-tight">
-                    <span class="text-xs font-semibold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                      {author.data.name}
-                    </span>
-                    <span class="text-[11px] text-[var(--ink-muted)]">
-                      {author.data.department}
-                    </span>
-                  </span>
-                </a>
-              );
-            })
-          }
+                  </a>
+                );
+              })
+            }
+          </div>
+
+          <!-- Reader Controls (Font Scale, Focus Mode, Bookmark) -->
+          <div class="flex flex-wrap items-center gap-2 no-print" aria-label="Okuma araçları">
+            <div class="inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] font-mono text-[11px]">
+              <button
+                type="button"
+                id="font-dec-btn"
+                aria-label="Yazı boyutunu küçült"
+                class="px-2 py-1 text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] cursor-pointer"
+              >
+                A-
+              </button>
+              <button
+                type="button"
+                id="font-reset-btn"
+                aria-label="Varsayılan yazı boyutu"
+                class="border-x border-[var(--rule-hairline)] px-2 py-1 font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+              >
+                A
+              </button>
+              <button
+                type="button"
+                id="font-inc-btn"
+                aria-label="Yazı boyutunu büyüt"
+                class="px-2 py-1 text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] cursor-pointer"
+              >
+                A+
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="focus-mode-btn"
+              aria-pressed="false"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              Odak Modu
+            </button>
+
+            <button
+              type="button"
+              id="article-bookmark-btn"
+              data-bookmark-btn
+              data-article-id={article.id}
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+              </svg>
+              <span data-bookmark-label>Kaydet</span>
+            </button>
+          </div>
         </div>
 
         <!-- Date / Reading Time / Word Count -->
@@ -217,12 +332,22 @@ const bibtexCitation = `@article{${bibtexKey},
     </header>
 
     <!-- Cover Figure -->
-    <figure class="mt-8 max-w-5xl overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
-      <img
-        src={withBase(data.coverImage)}
-        alt={data.coverAlt}
-        class="aspect-[16/9] w-full object-cover"
-      />
+    <figure class="group mt-8 max-w-5xl overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
+      <div class="relative">
+        <img
+          src={withBase(data.coverImage)}
+          alt={data.coverAlt}
+          data-lightbox-img
+          data-lightbox-caption={data.coverAlt}
+          class="aspect-[16/9] w-full cursor-zoom-in object-cover"
+        />
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute right-3 bottom-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]/90 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] opacity-0 transition-opacity group-hover:opacity-100"
+        >
+          Büyüt ⤢
+        </span>
+      </div>
       <figcaption class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/50 px-4 py-2.5 text-xs leading-relaxed text-[var(--ink-muted)]">
         {data.coverAlt}
       </figcaption>
@@ -231,7 +356,7 @@ const bibtexCitation = `@article{${bibtexKey},
     <!-- 2-Column Article Body + Sticky Rail -->
     <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <!-- Main Content Column -->
-      <div class="min-w-0 space-y-10 lg:col-span-8">
+      <div data-article-main class="min-w-0 space-y-10 lg:col-span-8">
         <article
           id="article-content"
           class="prose prose-hunor max-w-[68ch] [&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:mr-2.5 [&>p:first-of-type]:first-letter:pt-1 [&>p:first-of-type]:first-letter:font-serif [&>p:first-of-type]:first-letter:text-[3.5rem] [&>p:first-of-type]:first-letter:font-bold [&>p:first-of-type]:first-letter:leading-[0.82] [&>p:first-of-type]:first-letter:text-[var(--accent-crimson)]"
@@ -258,14 +383,14 @@ const bibtexCitation = `@article{${bibtexKey},
           )
         }
 
-        <!-- Interactive Citation Widget (APA 7 & BibTeX) -->
+        <!-- Interactive Citation Widget (APA 7, BibTeX & RIS) -->
         <section
           aria-labelledby="citation-widget-heading"
           class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 no-print"
         >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="citation-widget-heading" class="font-serif text-base font-bold text-[var(--ink-primary)]">
-              Bu Yazıya Atıf Yap (APA 7 &amp; BibTeX)
+              Bu Yazıya Atıf Yap (APA 7 · BibTeX · RIS)
             </h2>
             <div
               class="inline-flex rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] p-0.5"
@@ -290,6 +415,15 @@ const bibtexCitation = `@article{${bibtexKey},
               >
                 BibTeX
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-cite-tab="ris"
+                class="rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] cursor-pointer"
+              >
+                RIS
+              </button>
             </div>
           </div>
 
@@ -303,9 +437,22 @@ const bibtexCitation = `@article{${bibtexKey},
               hidden
               class="overflow-x-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 p-3.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]"
             >{bibtexCitation}</pre>
+            <pre
+              id="citation-ris-text"
+              hidden
+              class="overflow-x-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 p-3.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]"
+            >{risCitation}</pre>
           </div>
 
-          <div class="mt-3 flex items-center justify-end">
+          <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              id="download-bib-btn"
+              data-bib-filename={`${bibtexKey}.bib`}
+              class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              ↓ .bib İndir
+            </button>
             <button
               type="button"
               id="copy-citation-btn"
@@ -353,7 +500,7 @@ const bibtexCitation = `@article{${bibtexKey},
       </div>
 
       <!-- Sticky Right Rail -->
-      <aside class="lg:col-span-4 no-print">
+      <aside data-article-sidebar class="lg:col-span-4 no-print">
         <div class="sticky top-28 space-y-6">
           <TableOfContents headings={headings} />
 
@@ -393,12 +540,53 @@ const bibtexCitation = `@article{${bibtexKey},
       </aside>
     </div>
 
+    <!-- Chronological Adjacent Navigation (QuietPages Style) -->
+    {
+      (prevArticle || nextArticle) && (
+        <nav
+          aria-label="Önceki ve sonraki makale"
+          class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--rule-hairline)] pt-8 md:grid-cols-2 no-print"
+        >
+          <div>
+            {prevArticle && (
+              <a
+                href={withBase(`/makaleler/${prevArticle.id}`)}
+                class="group block rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 transition-colors hover:border-[var(--rule-strong)]"
+              >
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
+                  ← Önceki Yayın · {prevArticle.category}
+                </span>
+                <p class="mt-1 font-serif text-base font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                  {prevArticle.title}
+                </p>
+              </a>
+            )}
+          </div>
+          <div>
+            {nextArticle && (
+              <a
+                href={withBase(`/makaleler/${nextArticle.id}`)}
+                class="group block rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 text-left md:text-right transition-colors hover:border-[var(--rule-strong)]"
+              >
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
+                  Sonraki Yayın · {nextArticle.category} →
+                </span>
+                <p class="mt-1 font-serif text-base font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                  {nextArticle.title}
+                </p>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+
     <!-- Related Articles -->
     {
       relatedArticles.length > 0 && (
         <section
           aria-labelledby="related-articles-heading"
-          class="mt-16 border-t-2 border-[var(--rule-strong)] pt-10 no-print"
+          class="mt-14 border-t-2 border-[var(--rule-strong)] pt-10 no-print"
         >
           <div class="mb-6 flex items-baseline justify-between border-b border-[var(--rule-hairline)] pb-3">
             <div>
@@ -430,6 +618,23 @@ const bibtexCitation = `@article{${bibtexKey},
       )
     }
   </div>
+
+  <!-- Native Image Lightbox Dialog -->
+  <dialog id="hunor-image-lightbox" class="hunor-lightbox rounded-[3px]" aria-label="Görsel büyütme penceresi">
+    <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5">
+      <p id="lightbox-caption" class="truncate pr-4 font-sans text-xs text-[var(--ink-secondary)]"></p>
+      <button
+        type="button"
+        id="lightbox-close-btn"
+        class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-primary)] hover:border-[var(--rule-strong)] cursor-pointer"
+      >
+        Kapat (ESC)
+      </button>
+    </div>
+    <div class="flex max-h-[80vh] items-center justify-center bg-[#0B0D10] p-4">
+      <img id="lightbox-img" src="" alt="" class="max-h-[75vh] max-w-full object-contain" />
+    </div>
+  </dialog>
 </BaseLayout>
 
 <script is:inline>
@@ -453,12 +658,120 @@ const bibtexCitation = `@article{${bibtexKey},
     window.addEventListener('resize', updateProgress, { passive: true });
     updateProgress();
 
-    // 2. Citation tabs & copy
+    // 2. Reader Font Scale & Focus Mode
+    var scale = 1.0;
+    try {
+      var savedPrefs = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
+      if (typeof savedPrefs.scale === 'number') {
+        scale = Math.max(0.85, Math.min(1.3, savedPrefs.scale));
+      }
+      if (savedPrefs.focus === true) {
+        document.documentElement.classList.add('reading-focus');
+      }
+    } catch (e) {}
+
+    function applyFontScale(next) {
+      scale = Math.max(0.85, Math.min(1.3, Math.round(next * 100) / 100));
+      document.documentElement.style.setProperty('--reader-font-scale', String(scale));
+      try {
+        var cur = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
+        cur.scale = scale;
+        localStorage.setItem('hunor-reader-prefs', JSON.stringify(cur));
+      } catch (e) {}
+    }
+    applyFontScale(scale);
+
+    var decBtn = document.getElementById('font-dec-btn');
+    var resetFontBtn = document.getElementById('font-reset-btn');
+    var incBtn = document.getElementById('font-inc-btn');
+    var focusBtn = document.getElementById('focus-mode-btn');
+
+    if (decBtn) decBtn.addEventListener('click', function () { applyFontScale(scale - 0.1); });
+    if (resetFontBtn) resetFontBtn.addEventListener('click', function () { applyFontScale(1.0); });
+    if (incBtn) incBtn.addEventListener('click', function () { applyFontScale(scale + 0.1); });
+
+    function syncFocusBtn() {
+      if (!focusBtn) return;
+      var isFocus = document.documentElement.classList.contains('reading-focus');
+      focusBtn.setAttribute('aria-pressed', isFocus ? 'true' : 'false');
+      focusBtn.classList.toggle('!bg-[var(--ink-primary)]', isFocus);
+      focusBtn.classList.toggle('!text-[var(--surface-page)]', isFocus);
+      focusBtn.textContent = isFocus ? 'Odak Modu: Açık' : 'Odak Modu';
+    }
+    syncFocusBtn();
+
+    if (focusBtn) {
+      focusBtn.addEventListener('click', function () {
+        var nextFocus = !document.documentElement.classList.contains('reading-focus');
+        document.documentElement.classList.toggle('reading-focus', nextFocus);
+        try {
+          var cur = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
+          cur.focus = nextFocus;
+          localStorage.setItem('hunor-reader-prefs', JSON.stringify(cur));
+        } catch (e) {}
+        syncFocusBtn();
+      });
+    }
+
+    // 3. Bookmark button sync (shared localStorage 'hunor-bookmarks' + event)
+    function readBookmarks() {
+      try {
+        var raw = localStorage.getItem('hunor-bookmarks');
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function syncBookmarkButtons() {
+      var saved = readBookmarks();
+      var btns = document.querySelectorAll('[data-bookmark-btn]');
+      btns.forEach(function (btn) {
+        var id = btn.getAttribute('data-article-id');
+        if (!id) return;
+        var isSaved = saved.indexOf(id) !== -1;
+        btn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+        btn.classList.toggle('!border-[var(--accent-crimson)]', isSaved);
+        btn.classList.toggle('!bg-[var(--accent-crimson)]/10', isSaved);
+        btn.classList.toggle('!text-[var(--accent-crimson)]', isSaved);
+        var lbl = btn.querySelector('[data-bookmark-label]');
+        if (lbl) lbl.textContent = isSaved ? 'Kaydedildi ✓' : 'Kaydet';
+      });
+    }
+
+    if (!window.__hunorBookmarksBound) {
+      window.__hunorBookmarksBound = true;
+      document.addEventListener('click', function (event) {
+        var target = event.target;
+        var btn = target && target.closest ? target.closest('[data-bookmark-btn]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        event.stopPropagation();
+        var id = btn.getAttribute('data-article-id');
+        if (!id) return;
+        var list = readBookmarks();
+        var idx = list.indexOf(id);
+        if (idx === -1) list.push(id);
+        else list.splice(idx, 1);
+        try {
+          localStorage.setItem('hunor-bookmarks', JSON.stringify(list));
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('hunor:bookmarks-changed', { detail: { ids: list } }));
+        syncBookmarkButtons();
+      });
+      window.addEventListener('hunor:bookmarks-changed', syncBookmarkButtons);
+    }
+    syncBookmarkButtons();
+
+    // 4. Citation tabs, copy & .bib download
     var tabButtons = document.querySelectorAll('[data-cite-tab]');
     var apaEl = document.getElementById('citation-apa-text');
     var bibEl = document.getElementById('citation-bibtex-text');
+    var risEl = document.getElementById('citation-ris-text');
     var copyCitBtn = document.getElementById('copy-citation-btn');
     var copyCitLabel = document.getElementById('copy-citation-label');
+    var downloadBibBtn = document.getElementById('download-bib-btn');
     var activeFormat = 'apa';
 
     tabButtons.forEach(function (btn) {
@@ -473,10 +786,9 @@ const bibtexCitation = `@article{${bibtexKey},
           b.classList.toggle('text-[var(--ink-muted)]', !selected);
           b.classList.toggle('font-medium', !selected);
         });
-        if (apaEl && bibEl) {
-          apaEl.hidden = activeFormat !== 'apa';
-          bibEl.hidden = activeFormat !== 'bibtex';
-        }
+        if (apaEl) apaEl.hidden = activeFormat !== 'apa';
+        if (bibEl) bibEl.hidden = activeFormat !== 'bibtex';
+        if (risEl) risEl.hidden = activeFormat !== 'ris';
       });
     });
 
@@ -497,12 +809,92 @@ const bibtexCitation = `@article{${bibtexKey},
         var text =
           activeFormat === 'bibtex'
             ? (bibEl && bibEl.textContent) || ''
-            : (apaEl && apaEl.textContent) || '';
+            : activeFormat === 'ris'
+              ? (risEl && risEl.textContent) || ''
+              : (apaEl && apaEl.textContent) || '';
         copyText(text, copyCitLabel, 'Atıfı Kopyala');
       });
     }
 
-    // 3. Share link & Print
+    if (downloadBibBtn && bibEl) {
+      downloadBibBtn.addEventListener('click', function () {
+        var content = bibEl.textContent || '';
+        var filename = downloadBibBtn.getAttribute('data-bib-filename') || 'citation.bib';
+        var blob = new Blob([content], { type: 'application/x-bibtex;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    // 5. Auto Code-Block Copy Buttons inside #article-content
+    if (articleEl) {
+      var preBlocks = articleEl.querySelectorAll('pre');
+      preBlocks.forEach(function (pre) {
+        if (pre.parentElement && pre.parentElement.classList.contains('hunor-code-wrap')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'hunor-code-wrap relative group my-5';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Kopyala';
+        copyBtn.className =
+          'no-print absolute top-2.5 right-2.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] opacity-85 transition-opacity hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] hover:opacity-100 cursor-pointer';
+        copyBtn.addEventListener('click', function () {
+          var codeText = pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(function () {
+              copyBtn.textContent = 'Kopyalandı ✓';
+              setTimeout(function () {
+                copyBtn.textContent = 'Kopyala';
+              }, 1800);
+            });
+          }
+        });
+        wrap.appendChild(copyBtn);
+      });
+    }
+
+    // 6. Native Image Lightbox
+    var dialog = document.getElementById('hunor-image-lightbox');
+    var dialogImg = document.getElementById('lightbox-img');
+    var dialogCap = document.getElementById('lightbox-caption');
+    var dialogClose = document.getElementById('lightbox-close-btn');
+
+    if (dialog && dialogImg && typeof dialog.showModal === 'function') {
+      document.addEventListener('click', function (event) {
+        var t = event.target;
+        var img = t && t.closest ? t.closest('[data-lightbox-img]') : null;
+        if (!img) return;
+        dialogImg.setAttribute('src', img.getAttribute('src') || '');
+        dialogImg.setAttribute('alt', img.getAttribute('alt') || '');
+        if (dialogCap) {
+          dialogCap.textContent = img.getAttribute('data-lightbox-caption') || img.getAttribute('alt') || '';
+        }
+        dialog.showModal();
+      });
+
+      if (dialogClose) {
+        dialogClose.addEventListener('click', function () {
+          dialog.close();
+        });
+      }
+
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+    }
+
+    // 7. Share link & Print
     var copyLinkBtn = document.getElementById('copy-article-link-btn');
     var copyLinkLabel = document.getElementById('copy-link-label');
     if (copyLinkBtn && copyLinkLabel) {

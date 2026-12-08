@@ -207,34 +207,48 @@ function getDatePartsTR(date: Date) {
                       </dl>
                     </div>
 
-                    {event.data.registrationUrl && (
-                      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <span class="font-mono text-xs text-[var(--ink-muted)]">
-                          Katılım ücretsizdir, ön kayıt önerilir.
-                        </span>
-                        <a
-                          href={event.data.registrationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-flex items-center gap-2 rounded-[3px] bg-[var(--accent-crimson)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[var(--accent-crimson-hover)]"
+                    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <span class="font-mono text-xs text-[var(--ink-muted)]">
+                        Katılım ücretsizdir, ön kayıt önerilir.
+                      </span>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          data-ics-btn
+                          data-ics-title={event.data.title}
+                          data-ics-date={isoDate}
+                          data-ics-time={event.data.time}
+                          data-ics-location={`${event.data.location} (${event.data.campus})`}
+                          data-ics-summary={event.data.summary}
+                          class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)] cursor-pointer"
                         >
-                          <span>Kayıt Ol ve Başvur</span>
-                          <svg
-                            class="h-3.5 w-3.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
+                          ↓ Takvime Ekle (.ics)
+                        </button>
+                        {event.data.registrationUrl && (
+                          <a
+                            href={event.data.registrationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 rounded-[3px] bg-[var(--accent-crimson-fill)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
                           >
-                            <path d="M7 7h10v10" />
-                            <path d="M7 17 17 7" />
-                          </svg>
-                        </a>
+                            <span>Kayıt Ol ve Başvur</span>
+                            <svg
+                              class="h-3.5 w-3.5"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M7 7h10v10" />
+                              <path d="M7 17 17 7" />
+                            </svg>
+                          </a>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </article>
               );
@@ -368,3 +382,69 @@ function getDatePartsTR(date: Date) {
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  function initIcsExport() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-ics-btn]');
+    for (const btn of buttons) {
+      if (btn.dataset.bound === 'true') continue;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const title = btn.dataset.icsTitle || 'HÜNÖR Etkinliği';
+        const isoDate = btn.dataset.icsDate || '';
+        const timeStr = btn.dataset.icsTime || '14:00';
+        const location = btn.dataset.icsLocation || 'Hacettepe Üniversitesi';
+        const summary = btn.dataset.icsSummary || '';
+
+        const dateObj = new Date(isoDate);
+        const yyyy = String(dateObj.getUTCFullYear());
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(dateObj.getUTCDate()).padStart(2, '0');
+
+        const timeMatch = /(\d{1,2})[:.](\d{2})/.exec(timeStr);
+        const startHour = timeMatch ? timeMatch[1].padStart(2, '0') : '14';
+        const startMin = timeMatch ? timeMatch[2] : '00';
+        const endHourNum = (parseInt(startHour, 10) + 2) % 24;
+        const endHour = String(endHourNum).padStart(2, '0');
+
+        const dtStart = `${yyyy}${mm}${dd}T${startHour}${startMin}00`;
+        const dtEnd = `${yyyy}${mm}${dd}T${endHour}${startMin}00`;
+        const uid = `${yyyy}${mm}${dd}-${Math.random().toString(36).slice(2, 9)}@hunorobilim`;
+
+        const esc = (s: string) =>
+          s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//HUNOR Yayin//Hacettepe Norobilim Toplulugu//TR',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTAMP:${yyyy}${mm}${dd}T090000Z`,
+          `DTSTART;TZID=Europe/Istanbul:${dtStart}`,
+          `DTEND;TZID=Europe/Istanbul:${dtEnd}`,
+          `SUMMARY:${esc(title)}`,
+          `LOCATION:${esc(location)}`,
+          `DESCRIPTION:${esc(summary)}`,
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hunor-etkinlik-${yyyy}-${mm}-${dd}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    }
+  }
+
+  initIcsExport();
+  document.addEventListener('astro:page-load', initIcsExport);
+</script>

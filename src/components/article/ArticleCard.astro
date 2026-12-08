@@ -159,15 +159,25 @@ const campusAccentClass =
             ))}
           </div>
 
-          <div class="flex items-center gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
-            <time datetime={isoDate}>{formattedDate}</time>
-            {resolvedReadingTime && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{resolvedReadingTime}</span>
-              </>
-            )}
-          </div>
+            <div class="flex items-center gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
+              <time datetime={isoDate}>{formattedDate}</time>
+              {resolvedReadingTime && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{resolvedReadingTime}</span>
+                </>
+              )}
+              <button
+                type="button"
+                data-bookmark-btn
+                data-article-id={id}
+                aria-pressed="false"
+                aria-label="Okuma listesine kaydet"
+                class="ml-1 inline-flex items-center gap-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+              >
+                <span data-bookmark-label>Kaydet</span>
+              </button>
+            </div>
         </div>
       </div>
     </article>
@@ -328,6 +338,16 @@ const campusAccentClass =
                   <span>{resolvedReadingTime}</span>
                 </>
               )}
+              <button
+                type="button"
+                data-bookmark-btn
+                data-article-id={id}
+                aria-pressed="false"
+                aria-label="Okuma listesine kaydet"
+                class="ml-1 inline-flex items-center gap-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+              >
+                <span data-bookmark-label>Kaydet</span>
+              </button>
             </div>
           </div>
         </div>
@@ -335,3 +355,58 @@ const campusAccentClass =
     </article>
   )
 }
+
+<script is:inline>
+  (function () {
+    function readBookmarks() {
+      try {
+        var raw = localStorage.getItem('hunor-bookmarks');
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function syncCards() {
+      var saved = readBookmarks();
+      var btns = document.querySelectorAll('[data-bookmark-btn]');
+      for (var i = 0; i < btns.length; i++) {
+        var btn = btns[i];
+        var aid = btn.getAttribute('data-article-id');
+        if (!aid) continue;
+        var isSaved = saved.indexOf(aid) !== -1;
+        btn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+        btn.classList.toggle('!border-[var(--accent-crimson)]', isSaved);
+        btn.classList.toggle('!bg-[var(--accent-crimson)]/10', isSaved);
+        btn.classList.toggle('!text-[var(--accent-crimson)]', isSaved);
+        var lbl = btn.querySelector('[data-bookmark-label]');
+        if (lbl) lbl.textContent = isSaved ? 'Kaydedildi ✓' : 'Kaydet';
+      }
+    }
+
+    if (!window.__hunorBookmarksBound) {
+      window.__hunorBookmarksBound = true;
+      document.addEventListener('click', function (event) {
+        var target = event.target;
+        var btn = target && target.closest ? target.closest('[data-bookmark-btn]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        event.stopPropagation();
+        var aid = btn.getAttribute('data-article-id');
+        if (!aid) return;
+        var list = readBookmarks();
+        var idx = list.indexOf(aid);
+        if (idx === -1) list.push(aid);
+        else list.splice(idx, 1);
+        try {
+          localStorage.setItem('hunor-bookmarks', JSON.stringify(list));
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('hunor:bookmarks-changed', { detail: { ids: list } }));
+        syncCards();
+      });
+      window.addEventListener('hunor:bookmarks-changed', syncCards);
+    }
+    syncCards();
+  })();
+</script>

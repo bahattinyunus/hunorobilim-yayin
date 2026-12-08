@@ -18,7 +18,9 @@
   --rule-strong: #1C1917;
   --accent-crimson: #8B0000;
   --accent-crimson-hover: #6E0000;
+  --accent-crimson-fill: #8B0000;
   --accent-navy: #1E3A8A;
+  --reader-font-scale: 1;
 }
 
 .dark {
@@ -32,6 +34,7 @@
   --rule-strong: #E4DFD6;
   --accent-crimson: #E05252;
   --accent-crimson-hover: #F07070;
+  --accent-crimson-fill: #B91C1C;
   --accent-navy: #60A5FA;
 }
 
@@ -167,7 +170,7 @@
   --tw-prose-invert-hr: var(--rule-hairline);
 
   font-family: var(--font-serif);
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--reader-font-scale, 1));
   line-height: 1.78;
   color: var(--ink-secondary);
 }
@@ -301,6 +304,33 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-crimson);
+}
+
+/* Reading Focus Mode & Image Lightbox Dialog */
+html.reading-focus [data-article-sidebar] {
+  display: none;
+}
+
+html.reading-focus [data-article-main] {
+  grid-column: span 12 / span 12;
+}
+
+html.reading-focus #article-content {
+  margin-inline: auto;
+}
+
+dialog.hunor-lightbox {
+  max-width: min(92vw, 72rem);
+  max-height: 90vh;
+  margin: auto;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface-elevated);
+  color: var(--ink-primary);
+  padding: 0;
+}
+
+dialog.hunor-lightbox::backdrop {
+  background: rgba(10, 12, 14, 0.84);
 }
 
 @media print {

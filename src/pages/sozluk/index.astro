@@ -1,0 +1,434 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GLOSSARY_TERMS } from '../../data/glossary';
+import { CATEGORIES, getCategoryMeta } from '../../utils/categories';
+import { withBase } from '../../utils/url';
+
+const publishedArticles = await getCollection('articles', ({ data }) => !data.draft);
+const articleMap = new Map(publishedArticles.map((a) => [a.id, a.data.title]));
+
+function getInitialLetter(term: string): string {
+  return term.trim().charAt(0).toLocaleUpperCase('tr-TR');
+}
+
+const TURKISH_ALPHABET = [
+  'A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I', 'İ',
+  'K', 'L', 'M', 'N', 'O', 'Ö', 'P', 'R', 'S', 'Ş', 'T', 'U', 'Ü', 'V', 'Y', 'Z',
+];
+
+const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(item.term)));
+---
+
+<BaseLayout
+  title="A–Z Nörobilim Sözlüğü | HÜNÖR Yayın"
+  description={`Bilişsel, hesaplamalı, klinik ve moleküler nörobilimden ${GLOSSARY_TERMS.length} temel kavramın Türkçe tanımları, İngilizce/Latince karşılıkları ve laboratuvar notları.`}
+  canonicalPath="/sozluk"
+>
+  <!-- Editorial Masthead -->
+  <section class="border-b border-[var(--rule-strong)] bg-[var(--surface-page)] py-10 sm:py-14">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <nav
+        aria-label="Sayfa konumu"
+        class="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]"
+      >
+        <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
+          Ana Sayfa
+        </a>
+        <span aria-hidden="true">›</span>
+        <span class="font-semibold text-[var(--ink-primary)]">Nörobilim Sözlüğü</span>
+      </nav>
+
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <p class="kicker">Kavram Dizini · {GLOSSARY_TERMS.length} Terim</p>
+          <h1 class="mt-3 font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-5xl">
+            A–Z Nörobilim Sözlüğü
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+            Hücresel elektrofizyolojiden bilişsel ağlara, klinik sendromlardan nöroetiğe uzanan temel
+            kavramların Türkçe tanımları, İngilizce/Latince karşılıkları ve HÜNÖR makale bağlantıları.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 border-t border-[var(--rule-hairline)] pt-4 font-mono text-xs text-[var(--ink-muted)] lg:border-t-0 lg:pt-0">
+          <span><strong class="text-[var(--ink-primary)]">{GLOSSARY_TERMS.length}</strong> Kavram</span>
+          <span aria-hidden="true">·</span>
+          <span><strong class="text-[var(--ink-primary)]">{CATEGORIES.length}</strong> Disiplin</span>
+          <span aria-hidden="true">·</span>
+          <a href={withBase('/laboratuvar')} class="font-semibold text-[var(--accent-crimson)] hover:underline">
+            Elektrofizyoloji Lab ›
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Filter & A-Z Strip -->
+  <section class="border-b border-[var(--rule-hairline)] bg-[var(--surface-elevated)] py-6">
+    <div class="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
+      <!-- Search & Reset -->
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="relative flex-1 max-w-2xl">
+          <label for="glossary-search" class="sr-only">Sözlükte ara</label>
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="glossary-search"
+            type="search"
+            placeholder="Türkçe terim, İngilizce karşılık, Latince veya tanım ara..."
+            class="w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] py-2.5 pl-10 pr-4 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--rule-strong)] focus:outline-none"
+          />
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="glossary-count" class="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
+            {GLOSSARY_TERMS.length} kavram listeleniyor
+          </span>
+          <button
+            type="button"
+            id="glossary-reset"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+          >
+            Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Disiplin filtresi">
+        <button
+          type="button"
+          data-glossary-cat=""
+          aria-pressed="true"
+          class="glossary-cat-btn rounded-[3px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-3 py-1 text-xs font-semibold text-[var(--surface-page)] transition-colors cursor-pointer"
+        >
+          Tüm Disiplinler
+        </button>
+        {
+          CATEGORIES.map((cat) => (
+            <button
+              type="button"
+              data-glossary-cat={cat.name}
+              aria-pressed="false"
+              class="glossary-cat-btn rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              {cat.shortName}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- A-Z Letter Jump Bar -->
+      <div class="border-t border-[var(--rule-hairline)] pt-4">
+        <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Alfabetik dizin">
+          <button
+            type="button"
+            data-glossary-letter=""
+            aria-pressed="true"
+            class="glossary-letter-btn rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-2.5 py-1 font-mono text-[11px] font-bold text-[var(--surface-page)] transition-colors cursor-pointer"
+          >
+            TÜMÜ
+          </button>
+          {
+            TURKISH_ALPHABET.map((letter) => {
+              const hasTerms = presentLetters.has(letter);
+              return hasTerms ? (
+                <button
+                  type="button"
+                  data-glossary-letter={letter}
+                  aria-pressed="false"
+                  class="glossary-letter-btn min-w-[1.85rem] rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+                >
+                  {letter}
+                </button>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  class="min-w-[1.85rem] rounded-[2px] border border-transparent px-2 py-1 text-center font-mono text-[11px] text-[var(--ink-muted)]/40 select-none"
+                >
+                  {letter}
+                </span>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Glossary Ledger -->
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <div id="glossary-list" class="divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-strong)]">
+      {
+        GLOSSARY_TERMS.map((item) => {
+          const catMeta = getCategoryMeta(item.category);
+          const initial = getInitialLetter(item.term);
+          const searchStr = [
+            item.term,
+            item.englishTerm,
+            item.latinOrSymbol ?? '',
+            item.category,
+            item.definition,
+            item.clinicalOrLabNote,
+          ]
+            .join(' ')
+            .toLocaleLowerCase('tr-TR');
+
+          return (
+            <article
+              id={item.id}
+              data-glossary-item
+              data-category={item.category}
+              data-letter={initial}
+              data-search={searchStr}
+              class="scroll-mt-32 py-6 transition-colors target:bg-[var(--surface-subtle)]/70"
+            >
+              <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-8">
+                <!-- Left Column: Term, English, Discipline -->
+                <div class="lg:col-span-4 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent-crimson)]">
+                      {initial} · {catMeta.shortName}
+                    </span>
+                  </div>
+
+                  <h2 class="font-serif text-xl font-bold leading-snug text-[var(--ink-primary)] sm:text-2xl">
+                    <a
+                      href={`#${item.id}`}
+                      class="transition-colors hover:text-[var(--accent-crimson)]"
+                    >
+                      {item.term}
+                    </a>
+                  </h2>
+
+                  <p class="font-mono text-xs text-[var(--ink-muted)]">
+                    {item.englishTerm}
+                    {item.latinOrSymbol && (
+                      <span> · {item.latinOrSymbol}</span>
+                    )}
+                  </p>
+
+                  <div class="pt-1">
+                    <button
+                      type="button"
+                      data-copy-term-link={item.id}
+                      class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+                    >
+                      Bağlantıyı Kopyala
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Column: Definition, Lab/Clinical Note, Cross-Links -->
+                <div class="lg:col-span-8 space-y-3">
+                  <p class="text-[15px] leading-relaxed text-[var(--ink-primary)]">
+                    {item.definition}
+                  </p>
+
+                  <aside class="border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--accent-crimson)] block mb-0.5">
+                      Klinik &amp; Laboratuvar Notu
+                    </span>
+                    {item.clinicalOrLabNote}
+                  </aside>
+
+                  {((item.relatedArticleSlugs && item.relatedArticleSlugs.length > 0) || item.brainRegionId) && (
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      {item.brainRegionId && (
+                        <a
+                          href={withBase(`/beyin-haritasi?bolge=${item.brainRegionId}`)}
+                          class="inline-flex items-center gap-1 rounded-[2px] border border-[var(--accent-navy)]/35 bg-[var(--accent-navy)]/8 px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent-navy)] transition-colors hover:border-[var(--accent-navy)]"
+                        >
+                          3D Beyin Haritasında Gör ›
+                        </a>
+                      )}
+                      {item.relatedArticleSlugs?.map((slug) => {
+                        const title = articleMap.get(slug);
+                        if (!title) return null;
+                        return (
+                          <a
+                            href={withBase(`/makaleler/${slug}`)}
+                            class="inline-flex items-center gap-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                          >
+                            Makale: {title} ›
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <!-- Empty State -->
+    <div
+      id="glossary-empty"
+      class="hidden rounded-[3px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-6 py-12 text-center"
+    >
+      <p class="font-serif text-lg font-bold text-[var(--ink-primary)]">
+        Arama ölçütüne uyan nörobilim kavramı bulunamadı
+      </p>
+      <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--ink-secondary)]">
+        Farklı bir anahtar kelime deneyin veya aktif harf / disiplin filtresini sıfırlayın.
+      </p>
+      <button
+        type="button"
+        id="glossary-empty-reset"
+        class="mt-4 inline-flex items-center rounded-[3px] bg-[var(--ink-primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--surface-page)] cursor-pointer"
+      >
+        Filtreleri Sıfırla
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initGlossary() {
+    const searchInput = document.getElementById('glossary-search') as HTMLInputElement | null;
+    const countEl = document.getElementById('glossary-count');
+    const resetBtn = document.getElementById('glossary-reset');
+    const emptyResetBtn = document.getElementById('glossary-empty-reset');
+    const emptyBox = document.getElementById('glossary-empty');
+    const listEl = document.getElementById('glossary-list');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-glossary-item]'));
+    const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-glossary-cat]'));
+    const letterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-glossary-letter]'));
+
+    if (!listEl || items.length === 0) return;
+
+    let activeCat = '';
+    let activeLetter = '';
+    let query = '';
+
+    const activeBtnClasses = [
+      '!border-[var(--ink-primary)]',
+      '!bg-[var(--ink-primary)]',
+      '!text-[var(--surface-page)]',
+      '!font-semibold',
+    ];
+
+    function syncButtonGroups() {
+      for (const btn of catBtns) {
+        const isActive = (btn.dataset.glossaryCat ?? '') === activeCat;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        activeBtnClasses.forEach((c) => btn.classList.toggle(c, isActive));
+      }
+      for (const btn of letterBtns) {
+        const isActive = (btn.dataset.glossaryLetter ?? '') === activeLetter;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        activeBtnClasses.forEach((c) => btn.classList.toggle(c, isActive));
+      }
+    }
+
+    function applyFilter() {
+      const q = query.trim().toLocaleLowerCase('tr-TR');
+      let visible = 0;
+
+      for (const item of items) {
+        const matchCat = !activeCat || item.dataset.category === activeCat;
+        const matchLetter = !activeLetter || item.dataset.letter === activeLetter;
+        const matchSearch = !q || (item.dataset.search ?? '').includes(q);
+        const show = matchCat && matchLetter && matchSearch;
+
+        item.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      }
+
+      if (countEl) {
+        countEl.textContent =
+          visible === items.length
+            ? `${items.length} kavram listeleniyor`
+            : `${visible} / ${items.length} kavram gösteriliyor`;
+      }
+
+      if (emptyBox && listEl) {
+        emptyBox.classList.toggle('hidden', visible > 0);
+        listEl.classList.toggle('hidden', visible === 0);
+      }
+
+      syncButtonGroups();
+    }
+
+    function resetAll() {
+      activeCat = '';
+      activeLetter = '';
+      query = '';
+      if (searchInput) searchInput.value = '';
+      applyFilter();
+    }
+
+    for (const btn of catBtns) {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.glossaryCat ?? '';
+        applyFilter();
+      });
+    }
+
+    for (const btn of letterBtns) {
+      btn.addEventListener('click', () => {
+        activeLetter = btn.dataset.glossaryLetter ?? '';
+        applyFilter();
+      });
+    }
+
+    searchInput?.addEventListener('input', () => {
+      query = searchInput.value;
+      applyFilter();
+    });
+
+    resetBtn?.addEventListener('click', resetAll);
+    emptyResetBtn?.addEventListener('click', resetAll);
+
+    // Copy deep-link
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-term-link]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const termId = btn.dataset.copyTermLink;
+        if (!termId) return;
+        const url = `${window.location.origin}${window.location.pathname}#${termId}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          const original = btn.textContent || 'Bağlantıyı Kopyala';
+          btn.textContent = 'Kopyalandı ✓';
+          window.setTimeout(() => {
+            btn.textContent = original;
+          }, 1800);
+        } catch {
+          // ignore clipboard denial
+        }
+      });
+    });
+
+    // If URL hash matches a term, ensure visible and scroll smoothly
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        resetAll();
+        requestAnimationFrame(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    } else {
+      applyFilter();
+    }
+  }
+
+  initGlossary();
+  document.addEventListener('astro:page-load', initGlossary);
+</script>

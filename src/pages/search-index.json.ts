@@ -2,6 +2,25 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getReadingTime } from '../utils/readingTime';
 import { toISODate } from '../utils/formatDate';
+import { GLOSSARY_TERMS } from '../data/glossary';
+import { BRAIN_REGIONS } from '../data/brainAtlas';
+
+export interface SearchRecord {
+  id: string;
+  type: 'makale' | 'sozluk' | 'beyin' | 'icymi' | 'soylesi' | 'yazar';
+  typeLabel: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  url: string;
+  category: string;
+  campus: string;
+  tags: string[];
+  authorNames: string[];
+  references: string[];
+  date?: string;
+  readingTime?: string;
+}
 
 export const GET: APIRoute = async () => {
   const publishedArticles = (
@@ -9,24 +28,113 @@ export const GET: APIRoute = async () => {
   ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
   const authors = await getCollection('authors');
+  const icymiItems = await getCollection('icymi');
+  const interviews = await getCollection('interviews');
+
   const authorMap = new Map(authors.map((author) => [author.id, author.data.name]));
 
-  const searchIndex = publishedArticles.map((entry) => ({
+  const articleRecords: SearchRecord[] = publishedArticles.map((entry) => ({
     id: entry.id,
+    type: 'makale',
+    typeLabel: 'Makale',
     title: entry.data.title,
     subtitle: entry.data.subtitle ?? '',
     summary: entry.data.summary,
+    url: `/makaleler/${entry.id}`,
     category: entry.data.category,
-    articleType: entry.data.articleType,
-    series: entry.data.series ?? '',
-    brainFactsPillar: entry.data.brainFactsPillar ?? '',
     campus: entry.data.campus,
     tags: entry.data.tags,
     authorNames: entry.data.authors.map((authorId) => authorMap.get(authorId) ?? authorId),
-    date: toISODate(entry.data.date),
     references: entry.data.references,
+    date: toISODate(entry.data.date),
     readingTime: getReadingTime(entry.body ?? '').text,
   }));
+
+  const glossaryRecords: SearchRecord[] = GLOSSARY_TERMS.map((item) => ({
+    id: `sozluk-${item.id}`,
+    type: 'sozluk',
+    typeLabel: 'Sözlük',
+    title: item.term,
+    subtitle: item.latinOrSymbol ? `${item.englishTerm} · ${item.latinOrSymbol}` : item.englishTerm,
+    summary: item.definition,
+    url: `/sozluk#${item.id}`,
+    category: item.category,
+    campus: 'Sözlük',
+    tags: [item.englishTerm, item.latinOrSymbol ?? ''].filter(Boolean),
+    authorNames: [],
+    references: [item.clinicalOrLabNote],
+  }));
+
+  const brainRecords: SearchRecord[] = BRAIN_REGIONS.map((region) => ({
+    id: `beyin-${region.id}`,
+    type: 'beyin',
+    typeLabel: '3D Beyin',
+    title: region.name,
+    subtitle: `${region.latinName} · ${region.lobeLabel}`,
+    summary: region.summary,
+    url: `/beyin-haritasi?bolge=${region.id}`,
+    category: region.lobeLabel,
+    campus: region.layer === 'cortical' ? 'Kortikal' : 'Subkortikal',
+    tags: region.functions,
+    authorNames: [],
+    references: region.syndromes.map((s) => `${s.name}: ${s.note}`),
+  }));
+
+  const icymiRecords: SearchRecord[] = icymiItems.map((item) => ({
+    id: `icymi-${item.id}`,
+    type: 'icymi',
+    typeLabel: 'ICYMI',
+    title: item.data.title,
+    subtitle: `${item.data.journal} (${item.data.year}) · DOI: ${item.data.doi}`,
+    summary: item.data.takeaway,
+    url: `/icymi#${item.id}`,
+    category: item.data.category,
+    campus: item.data.campus,
+    tags: item.data.keyFindings,
+    authorNames: [],
+    references: [item.data.originalTitle],
+    date: toISODate(item.data.date),
+  }));
+
+  const interviewRecords: SearchRecord[] = interviews.map((item) => ({
+    id: `soylesi-${item.id}`,
+    type: 'soylesi',
+    typeLabel: 'Söyleşi',
+    title: `${item.data.name} — ${item.data.field}`,
+    subtitle: `${item.data.title} · ${item.data.institution}`,
+    summary: item.data.summary,
+    url: `/soylesiler#${item.id}`,
+    category: item.data.field,
+    campus: item.data.campus,
+    tags: [item.data.favoriteRegion],
+    authorNames: [item.data.name],
+    references: [],
+    date: toISODate(item.data.date),
+  }));
+
+  const authorRecords: SearchRecord[] = authors.map((author) => ({
+    id: `yazar-${author.id}`,
+    type: 'yazar',
+    typeLabel: 'Yazar',
+    title: author.data.name,
+    subtitle: `${author.data.role} · ${author.data.department}`,
+    summary: author.data.bio,
+    url: `/yazarlar/${author.id}`,
+    category: author.data.department,
+    campus: author.data.campus,
+    tags: author.data.interests,
+    authorNames: [author.data.name],
+    references: [],
+  }));
+
+  const searchIndex: SearchRecord[] = [
+    ...articleRecords,
+    ...glossaryRecords,
+    ...brainRecords,
+    ...icymiRecords,
+    ...interviewRecords,
+    ...authorRecords,
+  ];
 
   return new Response(JSON.stringify(searchIndex), {
     status: 200,

@@ -5,10 +5,11 @@ import { stripBase, withBase } from '../../utils/url';
 const currentPath = stripBase(Astro.url.pathname);
 
 const navLinks = [
-  { label: 'Ana Sayfa', href: '/' },
   { label: 'Makaleler', href: '/makaleler' },
   { label: 'Seriler', href: '/seriler' },
   { label: '3D Beyin', href: '/beyin-haritasi' },
+  { label: 'Laboratuvar', href: '/laboratuvar' },
+  { label: 'Sözlük', href: '/sozluk' },
   { label: 'ICYMI', href: '/icymi' },
   { label: 'Söyleşiler', href: '/soylesiler' },
   { label: 'Flashcards', href: '/flashcards' },
@@ -19,8 +20,11 @@ const navLinks = [
 const mobileNavLinks = [
   { label: 'Ana Sayfa', href: '/' },
   { label: 'Makaleler', href: '/makaleler' },
+  { label: 'Okuma Listem', href: '/makaleler?kaydedilenler=1' },
   { label: 'Seriler', href: '/seriler' },
-  { label: '3D Beyin', href: '/beyin-haritasi' },
+  { label: '3D Beyin Haritası', href: '/beyin-haritasi' },
+  { label: 'Elektrofizyoloji Lab', href: '/laboratuvar' },
+  { label: 'Nörobilim Sözlüğü', href: '/sozluk' },
   { label: 'ICYMI', href: '/icymi' },
   { label: 'Söyleşiler', href: '/soylesiler' },
   { label: 'Flashcards', href: '/flashcards' },
@@ -52,10 +56,24 @@ function isActive(href: string): boolean {
       </div>
 
       <div class="flex shrink-0 items-center gap-2.5">
-        <span class="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)] md:inline">
+        <a
+          href={withBase('/makaleler?kaydedilenler=1')}
+          aria-label="Kaydedilen makaleler (Okuma Listem)"
+          class="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+          </svg>
+          <span class="hidden sm:inline">Okuma Listem</span>
+          <span data-nav-bookmark-count class="rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--ink-primary)]">
+            0
+          </span>
+        </a>
+
+        <span class="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)] lg:inline">
           Açık Erişim · CC BY-NC 4.0
         </span>
-        <span class="hidden h-3 w-px bg-[var(--rule-hairline)] md:inline-block" aria-hidden="true"></span>
+        <span class="hidden h-3 w-px bg-[var(--rule-hairline)] lg:inline-block" aria-hidden="true"></span>
 
         <button
           type="button"
@@ -115,7 +133,7 @@ function isActive(href: string): boolean {
     </a>
 
     <!-- Desktop Navigation -->
-    <nav aria-label="Ana gezinme" class="hidden items-center gap-3.5 lg:flex xl:gap-5">
+    <nav aria-label="Ana gezinme" class="hidden items-center gap-2.5 lg:flex xl:gap-4">
       {
         navLinks.map((item) => {
           const active = isActive(item.href);
@@ -251,5 +269,22 @@ function isActive(href: string): boolean {
         setOpen(false);
       }
     });
+
+    function syncBookmarkCount() {
+      var count = 0;
+      try {
+        var raw = localStorage.getItem('hunor-bookmarks');
+        var arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) count = arr.length;
+      } catch (e) {}
+      var badges = document.querySelectorAll('[data-nav-bookmark-count]');
+      for (var i = 0; i < badges.length; i++) {
+        badges[i].textContent = String(count);
+      }
+    }
+
+    syncBookmarkCount();
+    window.addEventListener('hunor:bookmarks-changed', syncBookmarkCount);
+    window.addEventListener('storage', syncBookmarkCount);
   })();
 </script>

@@ -12,15 +12,23 @@ const { src, alt, caption, credit } = Astro.props;
 const imageUrl = withBase(src);
 ---
 
-<figure class="not-prose my-8 overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
-  <div class="overflow-hidden bg-[var(--surface-subtle)]">
+<figure class="not-prose group my-8 overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
+  <div class="relative overflow-hidden bg-[var(--surface-subtle)]">
     <img
       src={imageUrl}
       alt={alt}
       loading="lazy"
       decoding="async"
-      class="mx-auto max-h-[540px] w-full object-contain sm:object-cover"
+      data-lightbox-img
+      data-lightbox-caption={caption || alt}
+      class="mx-auto max-h-[540px] w-full cursor-zoom-in object-contain sm:object-cover"
     />
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute right-3 bottom-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]/90 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] opacity-0 transition-opacity group-hover:opacity-100"
+    >
+      Büyüt ⤢
+    </span>
   </div>
 
   {(caption || credit) && (

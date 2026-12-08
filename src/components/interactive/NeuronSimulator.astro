@@ -1,0 +1,998 @@
+---
+import { withBase } from '../../utils/url';
+---
+
+<section
+  id="neuron-simulator-root"
+  data-lab-root
+  class="rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)]"
+>
+  <!-- Instrument Header & Mode Switcher -->
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2 w-2 rounded-[1px] bg-[var(--accent-crimson)]"></span>
+      <span class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
+        HÜNÖR BİYOFİZİK &amp; SİNYAL LABORATUVARI
+      </span>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="Laboratuvar simülasyon modu"
+      class="inline-flex rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-0.5"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-lab-tab="hh"
+        class="rounded-[2px] bg-[var(--ink-primary)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--surface-page)] transition-colors cursor-pointer"
+      >
+        Hodgkin–Huxley (RK4)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-lab-tab="eeg"
+        class="rounded-[2px] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] cursor-pointer"
+      >
+        EEG &amp; Uyku Salınımları
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       PANEL 1: HODGKIN-HUXLEY ACTION POTENTIAL SIMULATOR
+       ======================================================================= -->
+  <div id="lab-panel-hh" class="grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left 8 Cols: Dual Oscilloscope + Telemetry -->
+    <div class="flex flex-col border-b border-[var(--rule-hairline)] lg:col-span-8 lg:border-b-0 lg:border-r">
+      <!-- Live Telemetry Bar -->
+      <div class="grid grid-cols-2 divide-x divide-y divide-[var(--rule-hairline)] border-b border-[var(--rule-hairline)] bg-[var(--surface-page)] sm:grid-cols-4 sm:divide-y-0">
+        <div class="px-4 py-2.5">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Anlık Vm</p>
+          <p id="hh-read-vm" class="font-mono text-lg font-bold tabular-nums text-[var(--ink-primary)]">
+            -65.0 mV
+          </p>
+        </div>
+        <div class="px-4 py-2.5">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Tepe Genlik</p>
+          <p id="hh-read-peak" class="font-mono text-lg font-bold tabular-nums text-[var(--accent-crimson)]">
+            -65.0 mV
+          </p>
+        </div>
+        <div class="px-4 py-2.5">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Ateşleme Hızı</p>
+          <p id="hh-read-hz" class="font-mono text-lg font-bold tabular-nums text-[var(--accent-navy)]">
+            0.0 Hz
+          </p>
+        </div>
+        <div class="px-4 py-2.5">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Durum</p>
+          <p id="hh-read-state" class="truncate font-mono text-xs font-semibold uppercase tracking-wide text-[var(--ink-primary)] pt-1">
+            Dinlenim
+          </p>
+        </div>
+      </div>
+
+      <!-- Canvas Viewport -->
+      <div class="relative h-[380px] w-full bg-[#F5F2EB] dark:bg-[#0B0D10] sm:h-[440px]">
+        <canvas id="hh-canvas" class="block h-full w-full"></canvas>
+      </div>
+
+      <!-- Bottom Action Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="hh-pulse-btn"
+            class="rounded-[3px] bg-[var(--accent-crimson-fill)] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90 cursor-pointer"
+          >
+            Tek Darbe Uyar (+25 µA)
+          </button>
+          <button
+            type="button"
+            id="hh-pause-btn"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)] cursor-pointer"
+          >
+            Duraklat
+          </button>
+          <button
+            type="button"
+            id="hh-reset-btn"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+          >
+            Sıfırla
+          </button>
+        </div>
+
+        <p class="font-mono text-[10px] text-[var(--ink-muted)]">
+          RK4 Adım: dt = 0.025 ms · Üst: Vm(t) · Alt: m, h, n kapı olasılıkları
+        </p>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Parameters & Pharmacological Presets -->
+    <div class="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4 space-y-6">
+      <div class="space-y-5">
+        <div>
+          <p class="kicker">Fizyolojik ve Farmakolojik Senaryolar</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-hh-preset="subthreshold"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              Eşik Altı (4 µA)
+            </button>
+            <button
+              type="button"
+              data-hh-preset="single"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              Tek Darbe
+            </button>
+            <button
+              type="button"
+              data-hh-preset="tonic"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              Ritmik Ateşleme (12 µA)
+            </button>
+            <button
+              type="button"
+              data-hh-preset="ttx"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              TTX Na⁺ Blokajı
+            </button>
+            <button
+              type="button"
+              data-hh-preset="tea"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              TEA K⁺ Blokajı
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4 border-t border-[var(--rule-hairline)] pt-4">
+          <!-- I_ext -->
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="hh-slider-i" class="font-semibold text-[var(--ink-primary)]">
+                Uyarı Akımı (I_ext)
+              </label>
+              <span id="hh-val-i" class="tabular-nums text-[var(--accent-crimson)] font-bold">10.0 µA/cm²</span>
+            </div>
+            <input
+              id="hh-slider-i"
+              type="range"
+              min="0"
+              max="40"
+              step="0.5"
+              value="10"
+              class="mt-1.5 w-full accent-[var(--accent-crimson)] cursor-pointer"
+            />
+          </div>
+
+          <!-- g_Na -->
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="hh-slider-gna" class="font-semibold text-[var(--ink-primary)]">
+                Na⁺ İletkenliği (ḡ_Na)
+              </label>
+              <span id="hh-val-gna" class="tabular-nums text-[var(--ink-secondary)]">%100</span>
+            </div>
+            <input
+              id="hh-slider-gna"
+              type="range"
+              min="0"
+              max="150"
+              step="5"
+              value="100"
+              class="mt-1.5 w-full accent-[var(--accent-crimson)] cursor-pointer"
+            />
+          </div>
+
+          <!-- g_K -->
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="hh-slider-gk" class="font-semibold text-[var(--ink-primary)]">
+                K⁺ İletkenliği (ḡ_K)
+              </label>
+              <span id="hh-val-gk" class="tabular-nums text-[var(--ink-secondary)]">%100</span>
+            </div>
+            <input
+              id="hh-slider-gk"
+              type="range"
+              min="0"
+              max="150"
+              step="5"
+              value="100"
+              class="mt-1.5 w-full accent-[var(--accent-navy)] cursor-pointer"
+            />
+          </div>
+
+          <!-- Temperature -->
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="hh-slider-temp" class="font-semibold text-[var(--ink-primary)]">
+                Sıcaklık (Q₁₀ Ölçekleme)
+              </label>
+              <span id="hh-val-temp" class="tabular-nums text-[var(--ink-secondary)]">6.3 °C</span>
+            </div>
+            <input
+              id="hh-slider-temp"
+              type="range"
+              min="6.3"
+              max="37"
+              step="0.5"
+              value="6.3"
+              class="mt-1.5 w-full accent-[var(--ink-primary)] cursor-pointer"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-[var(--rule-hairline)] pt-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
+        <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-1">
+          Biyofiziksel Not
+        </p>
+        <p>
+          Klasik mürekkep balığı dev aksonu parametreleriyle (<span class="font-mono">C_m = 1 µF/cm²</span>)
+          sürekli eşik üstü akım (<span class="font-mono">~6.5+ µA/cm²</span>) ritmik ateşleme başlatır.
+          TTX seçerek sodyum kanallarını bloke edin veya sıcaklığı artırarak aksiyon potansiyeli darbe süresinin kısalmasını izleyin.
+        </p>
+        <a
+          href={withBase('/makaleler/2026-12-03-spiking-neural-networks-hodgkin-huxley')}
+          class="mt-2 inline-block font-mono text-[11px] font-semibold text-[var(--accent-crimson)] hover:underline"
+        >
+          Hodgkin–Huxley Makalesini Oku ›
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       PANEL 2: EEG BRAINWAVES & SLEEP SPINDLE SYNTHESIZER
+       ======================================================================= -->
+  <div id="lab-panel-eeg" class="hidden grid-cols-1 lg:grid-cols-12">
+    <!-- Left 8 Cols: Live EEG Canvas + Band Power Bars -->
+    <div class="flex flex-col border-b border-[var(--rule-hairline)] lg:col-span-8 lg:border-b-0 lg:border-r">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-hairline)] bg-[var(--surface-page)] px-4 py-2.5">
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-primary)]">
+          SENTETİK KORTİKAL EEG (Cz–Pz TÜREVİ)
+        </span>
+        <span id="eeg-state-label" class="font-mono text-[11px] font-semibold text-[var(--accent-navy)]">
+          Gözler Kapalı Alfa Baskınlığı
+        </span>
+      </div>
+
+      <div class="relative h-[300px] w-full bg-[#F5F2EB] dark:bg-[#0B0D10] sm:h-[360px]">
+        <canvas id="eeg-canvas" class="block h-full w-full"></canvas>
+      </div>
+
+      <!-- Normalized Band Power Bars -->
+      <div class="border-t border-[var(--rule-hairline)] bg-[var(--surface-page)] p-4 sm:p-5">
+        <p class="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] mb-3">
+          Normalize Spektral Bant Gücü Dağılımı
+        </p>
+        <div class="grid grid-cols-5 gap-3 font-mono text-[11px]">
+          <div>
+            <div class="flex justify-between text-[var(--ink-secondary)]"><span>δ Delta</span><span id="eeg-pwr-delta">10%</span></div>
+            <div class="mt-1 h-2 w-full bg-[var(--surface-subtle)]"><div id="eeg-bar-delta" class="h-full bg-[#1E3A8A]" style="width:10%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[var(--ink-secondary)]"><span>θ Teta</span><span id="eeg-pwr-theta">15%</span></div>
+            <div class="mt-1 h-2 w-full bg-[var(--surface-subtle)]"><div id="eeg-bar-theta" class="h-full bg-[#0F766E]" style="width:15%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[var(--ink-secondary)]"><span>α Alfa</span><span id="eeg-pwr-alpha">50%</span></div>
+            <div class="mt-1 h-2 w-full bg-[var(--surface-subtle)]"><div id="eeg-bar-alpha" class="h-full bg-[var(--accent-crimson)]" style="width:50%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[var(--ink-secondary)]"><span>β Beta</span><span id="eeg-pwr-beta">20%</span></div>
+            <div class="mt-1 h-2 w-full bg-[var(--surface-subtle)]"><div id="eeg-bar-beta" class="h-full bg-[#B45309]" style="width:20%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[var(--ink-secondary)]"><span>γ Gama</span><span id="eeg-pwr-gamma">5%</span></div>
+            <div class="mt-1 h-2 w-full bg-[var(--surface-subtle)]"><div id="eeg-bar-gamma" class="h-full bg-[#6D28D9]" style="width:5%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Band Sliders & Sleep Presets -->
+    <div class="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4 space-y-5">
+      <div class="space-y-4">
+        <div>
+          <p class="kicker">Bilişsel ve Uyku Durumu Önayarları</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <button type="button" data-eeg-preset="focus" class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer">
+              Uyanık Odaklanma
+            </button>
+            <button type="button" data-eeg-preset="alpha" class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer">
+              Gözler Kapalı Alfa
+            </button>
+            <button type="button" data-eeg-preset="nrem" class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer">
+              NREM N3 Derin Uyku
+            </button>
+            <button type="button" data-eeg-preset="rem" class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer">
+              REM Uykusu
+            </button>
+            <button type="button" data-eeg-preset="theta" class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer">
+              Meditatif Teta
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3 border-t border-[var(--rule-hairline)] pt-4 font-mono text-xs">
+          <div>
+            <div class="flex justify-between"><span>Delta (0.5–4 Hz)</span><span id="eeg-val-delta">15%</span></div>
+            <input id="eeg-slider-delta" type="range" min="0" max="100" value="15" class="mt-1 w-full accent-[#1E3A8A] cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Teta (4–8 Hz)</span><span id="eeg-val-theta">20%</span></div>
+            <input id="eeg-slider-theta" type="range" min="0" max="100" value="20" class="mt-1 w-full accent-[#0F766E] cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Alfa (8–12 Hz)</span><span id="eeg-val-alpha">75%</span></div>
+            <input id="eeg-slider-alpha" type="range" min="0" max="100" value="75" class="mt-1 w-full accent-[var(--accent-crimson)] cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Beta (13–30 Hz)</span><span id="eeg-val-beta">25%</span></div>
+            <input id="eeg-slider-beta" type="range" min="0" max="100" value="25" class="mt-1 w-full accent-[#B45309] cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Gama (30–60 Hz)</span><span id="eeg-val-gamma">10%</span></div>
+            <input id="eeg-slider-gamma" type="range" min="0" max="100" value="10" class="mt-1 w-full accent-[#6D28D9] cursor-pointer" />
+          </div>
+
+          <label class="mt-2 flex items-center gap-2.5 border-t border-[var(--rule-hairline)] pt-3 text-xs font-sans font-medium text-[var(--ink-primary)] cursor-pointer">
+            <input id="eeg-spindle-toggle" type="checkbox" class="h-4 w-4 accent-[var(--accent-crimson)]" />
+            <span>NREM Uyku İğciği (13 Hz) &amp; SWR Paketi Ekle</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="border-t border-[var(--rule-hairline)] pt-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
+        <p id="eeg-clinical-note">
+          Oksipital alfa ritmi (8–12 Hz), gözler kapalı rahat uyanıklıkta yükselir; görsel veya motor dikkatle birlikte baskılanır (ERD).
+        </p>
+        <div class="mt-2 flex flex-wrap gap-3 font-mono text-[11px]">
+          <a href={withBase('/makaleler/2026-11-05-beyin-bilgisayar-arayuzleri-ve-eeg-kod-cozme')} class="font-semibold text-[var(--accent-crimson)] hover:underline">
+            EEG-BCI Makalesi ›
+          </a>
+          <a href={withBase('/makaleler/2026-12-07-hipokampal-bellek-konsolidasyonu')} class="font-semibold text-[var(--accent-navy)] hover:underline">
+            Uyku İğcikleri ›
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initNeuronLab() {
+    const root = document.querySelector<HTMLElement>('[data-lab-root]');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    // Tabs
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
+    const panelHH = document.getElementById('lab-panel-hh');
+    const panelEEG = document.getElementById('lab-panel-eeg');
+    let activeTab: 'hh' | 'eeg' = 'hh';
+
+    function switchTab(next: 'hh' | 'eeg') {
+      activeTab = next;
+      for (const btn of tabBtns) {
+        const selected = btn.dataset.labTab === next;
+        btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+        btn.classList.toggle('bg-[var(--ink-primary)]', selected);
+        btn.classList.toggle('text-[var(--surface-page)]', selected);
+        btn.classList.toggle('font-semibold', selected);
+        btn.classList.toggle('text-[var(--ink-secondary)]', !selected);
+      }
+      if (panelHH && panelEEG) {
+        panelHH.classList.toggle('hidden', next !== 'hh');
+        panelHH.classList.toggle('grid', next === 'hh');
+        panelEEG.classList.toggle('hidden', next !== 'eeg');
+        panelEEG.classList.toggle('grid', next === 'eeg');
+      }
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.labTab === 'eeg' ? 'eeg' : 'hh';
+        switchTab(t);
+      });
+    });
+
+    // =========================================================================
+    // 1. HODGKIN-HUXLEY RK4 ENGINE
+    // =========================================================================
+    const hhCanvas = document.getElementById('hh-canvas') as HTMLCanvasElement | null;
+    const hhCtx = hhCanvas?.getContext('2d') ?? null;
+
+    const sliderI = document.getElementById('hh-slider-i') as HTMLInputElement | null;
+    const sliderGna = document.getElementById('hh-slider-gna') as HTMLInputElement | null;
+    const sliderGk = document.getElementById('hh-slider-gk') as HTMLInputElement | null;
+    const sliderTemp = document.getElementById('hh-slider-temp') as HTMLInputElement | null;
+
+    const valI = document.getElementById('hh-val-i');
+    const valGna = document.getElementById('hh-val-gna');
+    const valGk = document.getElementById('hh-val-gk');
+    const valTemp = document.getElementById('hh-val-temp');
+
+    const readVm = document.getElementById('hh-read-vm');
+    const readPeak = document.getElementById('hh-read-peak');
+    const readHz = document.getElementById('hh-read-hz');
+    const readState = document.getElementById('hh-read-state');
+
+    const pulseBtn = document.getElementById('hh-pulse-btn');
+    const pauseBtn = document.getElementById('hh-pause-btn');
+    const resetBtn = document.getElementById('hh-reset-btn');
+
+    const MAX_SAMPLES = 700;
+    const DT = 0.025; // ms
+    const Cm = 1.0;
+    const ENa = 50.0;
+    const EK = -77.0;
+    const EL = -54.387;
+    const gL = 0.3;
+
+    let iExt = 10.0;
+    let gNaScale = 1.0;
+    let gKScale = 1.0;
+    let tempC = 6.3;
+    let paused = false;
+    let pulseRemainingMs = 0;
+
+    let V = -65.0;
+    let m = 0.0529;
+    let h = 0.5961;
+    let n = 0.3177;
+    let simTimeMs = 0;
+    let peakV = -65.0;
+    let prevV = -65.0;
+    let risingAboveZero = false;
+    const spikeTimes: number[] = [];
+
+    const traceV: number[] = new Array(MAX_SAMPLES).fill(-65);
+    const traceM: number[] = new Array(MAX_SAMPLES).fill(0.0529);
+    const traceH: number[] = new Array(MAX_SAMPLES).fill(0.5961);
+    const traceN: number[] = new Array(MAX_SAMPLES).fill(0.3177);
+
+    function safeExp(x: number): number {
+      return Math.exp(Math.max(-50, Math.min(50, x)));
+    }
+
+    function rates(v: number, phi: number) {
+      const dm = v + 40;
+      const alphaM = Math.abs(dm) < 1e-5 ? 1.0 : (0.1 * dm) / (1 - safeExp(-dm / 10));
+      const betaM = 4.0 * safeExp(-(v + 65) / 18);
+      const alphaH = 0.07 * safeExp(-(v + 65) / 20);
+      const betaH = 1.0 / (1 + safeExp(-(v + 35) / 10));
+      const dn = v + 55;
+      const alphaN = Math.abs(dn) < 1e-5 ? 0.1 : (0.01 * dn) / (1 - safeExp(-dn / 10));
+      const betaN = 0.125 * safeExp(-(v + 65) / 80);
+
+      return {
+        alphaM: alphaM * phi,
+        betaM: betaM * phi,
+        alphaH: alphaH * phi,
+        betaH: betaH * phi,
+        alphaN: alphaN * phi,
+        betaN: betaN * phi,
+      };
+    }
+
+    function derivatives(v: number, mv: number, hv: number, nv: number, current: number, phi: number) {
+      const r = rates(v, phi);
+      const gNa = 120.0 * gNaScale;
+      const gK = 36.0 * gKScale;
+      const INa = gNa * Math.pow(mv, 3) * hv * (v - ENa);
+      const IK = gK * Math.pow(nv, 4) * (v - EK);
+      const IL = gL * (v - EL);
+
+      return {
+        dV: (current - INa - IK - IL) / Cm,
+        dm: r.alphaM * (1 - mv) - r.betaM * mv,
+        dh: r.alphaH * (1 - hv) - r.betaH * hv,
+        dn: r.alphaN * (1 - nv) - r.betaN * nv,
+      };
+    }
+
+    function stepRK4(current: number) {
+      const phi = Math.pow(3, (tempC - 6.3) / 10);
+      const k1 = derivatives(V, m, h, n, current, phi);
+      const k2 = derivatives(
+        V + 0.5 * DT * k1.dV,
+        m + 0.5 * DT * k1.dm,
+        h + 0.5 * DT * k1.dh,
+        n + 0.5 * DT * k1.dn,
+        current,
+        phi
+      );
+      const k3 = derivatives(
+        V + 0.5 * DT * k2.dV,
+        m + 0.5 * DT * k2.dm,
+        h + 0.5 * DT * k2.dh,
+        n + 0.5 * DT * k2.dn,
+        current,
+        phi
+      );
+      const k4 = derivatives(
+        V + DT * k3.dV,
+        m + DT * k3.dm,
+        h + DT * k3.dh,
+        n + DT * k3.dn,
+        current,
+        phi
+      );
+
+      V += (DT / 6) * (k1.dV + 2 * k2.dV + 2 * k3.dV + k4.dV);
+      m += (DT / 6) * (k1.dm + 2 * k2.dm + 2 * k3.dm + k4.dm);
+      h += (DT / 6) * (k1.dh + 2 * k2.dh + 2 * k3.dh + k4.dh);
+      n += (DT / 6) * (k1.dn + 2 * k2.dn + 2 * k3.dn + k4.dn);
+
+      if (!Number.isFinite(V) || !Number.isFinite(m) || !Number.isFinite(h) || !Number.isFinite(n)) {
+        resetHH();
+        return;
+      }
+
+      V = Math.max(-100, Math.min(70, V));
+      m = Math.max(0, Math.min(1, m));
+      h = Math.max(0, Math.min(1, h));
+      n = Math.max(0, Math.min(1, n));
+
+      simTimeMs += DT;
+
+      if (V > peakV) peakV = V;
+      if (prevV <= 0 && V > 0 && !risingAboveZero) {
+        risingAboveZero = true;
+        spikeTimes.push(simTimeMs);
+      } else if (V < -20) {
+        risingAboveZero = false;
+      }
+      prevV = V;
+
+      while (spikeTimes.length > 0 && simTimeMs - spikeTimes[0] > 1000) {
+        spikeTimes.shift();
+      }
+    }
+
+    function resetHH() {
+      V = -65.0;
+      m = 0.0529;
+      h = 0.5961;
+      n = 0.3177;
+      prevV = -65.0;
+      peakV = -65.0;
+      simTimeMs = 0;
+      pulseRemainingMs = 0;
+      risingAboveZero = false;
+      spikeTimes.length = 0;
+      traceV.fill(-65);
+      traceM.fill(0.0529);
+      traceH.fill(0.5961);
+      traceN.fill(0.3177);
+    }
+
+    function syncHHSliders() {
+      if (sliderI) sliderI.value = String(iExt);
+      if (sliderGna) sliderGna.value = String(Math.round(gNaScale * 100));
+      if (sliderGk) sliderGk.value = String(Math.round(gKScale * 100));
+      if (sliderTemp) sliderTemp.value = String(tempC);
+
+      if (valI) valI.textContent = `${iExt.toFixed(1)} µA/cm²`;
+      if (valGna) valGna.textContent = `%${Math.round(gNaScale * 100)}`;
+      if (valGk) valGk.textContent = `%${Math.round(gKScale * 100)}`;
+      if (valTemp) valTemp.textContent = `${tempC.toFixed(1)} °C`;
+    }
+
+    sliderI?.addEventListener('input', () => {
+      iExt = parseFloat(sliderI.value);
+      syncHHSliders();
+    });
+    sliderGna?.addEventListener('input', () => {
+      gNaScale = parseFloat(sliderGna.value) / 100;
+      syncHHSliders();
+    });
+    sliderGk?.addEventListener('input', () => {
+      gKScale = parseFloat(sliderGk.value) / 100;
+      syncHHSliders();
+    });
+    sliderTemp?.addEventListener('input', () => {
+      tempC = parseFloat(sliderTemp.value);
+      syncHHSliders();
+    });
+
+    pulseBtn?.addEventListener('click', () => {
+      pulseRemainingMs = 2.0;
+    });
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Devam Et' : 'Duraklat';
+    });
+    resetBtn?.addEventListener('click', () => {
+      resetHH();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-hh-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.hhPreset;
+        if (p === 'subthreshold') {
+          iExt = 4.0; gNaScale = 1.0; gKScale = 1.0; tempC = 6.3;
+        } else if (p === 'single') {
+          iExt = 0.0; gNaScale = 1.0; gKScale = 1.0; tempC = 6.3;
+          resetHH();
+          pulseRemainingMs = 2.0;
+        } else if (p === 'tonic') {
+          iExt = 12.0; gNaScale = 1.0; gKScale = 1.0; tempC = 6.3;
+        } else if (p === 'ttx') {
+          iExt = 14.0; gNaScale = 0.0; gKScale = 1.0; tempC = 6.3;
+        } else if (p === 'tea') {
+          iExt = 12.0; gNaScale = 1.0; gKScale = 0.15; tempC = 6.3;
+        }
+        syncHHSliders();
+      });
+    });
+
+    function drawHH() {
+      if (!hhCanvas || !hhCtx) return;
+      const rect = hhCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width * dpr);
+      const hPx = Math.round(rect.height * dpr);
+      if (hhCanvas.width !== w || hhCanvas.height !== hPx) {
+        hhCanvas.width = w;
+        hhCanvas.height = hPx;
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const bg = isDark ? '#0B0D10' : '#F5F2EB';
+      const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(20,19,18,0.07)';
+      const textCol = isDark ? '#A8A39B' : '#5E5952';
+      const vCol = isDark ? '#F87171' : '#8B0000';
+      const mCol = isDark ? '#60A5FA' : '#1E3A8A';
+      const hCol = isDark ? '#34D399' : '#0F766E';
+      const nCol = isDark ? '#FBBF24' : '#B45309';
+
+      hhCtx.save();
+      hhCtx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+
+      hhCtx.fillStyle = bg;
+      hhCtx.fillRect(0, 0, W, H);
+
+      const splitY = H * 0.64;
+      const padL = 44;
+      const padR = 14;
+      const plotW = W - padL - padR;
+
+      // Grid lines
+      hhCtx.strokeStyle = grid;
+      hhCtx.lineWidth = 1;
+      for (let i = 1; i <= 5; i += 1) {
+        const y = (splitY / 6) * i;
+        hhCtx.beginPath();
+        hhCtx.moveTo(padL, y);
+        hhCtx.lineTo(W - padR, y);
+        hhCtx.stroke();
+      }
+      for (let i = 1; i <= 8; i += 1) {
+        const x = padL + (plotW / 8) * i;
+        hhCtx.beginPath();
+        hhCtx.moveTo(x, 12);
+        hhCtx.lineTo(x, H - 14);
+        hhCtx.stroke();
+      }
+
+      // Divider between Vm and gating plots
+      hhCtx.strokeStyle = isDark ? '#272B33' : '#DED9CF';
+      hhCtx.beginPath();
+      hhCtx.moveTo(0, splitY);
+      hhCtx.lineTo(W, splitY);
+      hhCtx.stroke();
+
+      const mapVy = (val: number) => {
+        const top = 16;
+        const bot = splitY - 14;
+        const norm = (val - -95) / (55 - -95);
+        return bot - norm * (bot - top);
+      };
+
+      // Threshold dashed line (-55 mV)
+      hhCtx.save();
+      hhCtx.setLineDash([4, 4]);
+      hhCtx.strokeStyle = isDark ? 'rgba(248,113,113,0.35)' : 'rgba(139,0,0,0.3)';
+      const thY = mapVy(-55);
+      hhCtx.beginPath();
+      hhCtx.moveTo(padL, thY);
+      hhCtx.lineTo(W - padR, thY);
+      hhCtx.stroke();
+      hhCtx.restore();
+
+      // Y-axis labels (Vm)
+      hhCtx.fillStyle = textCol;
+      hhCtx.font = '10px "JetBrains Mono", monospace';
+      [-80, -55, 0, 40].forEach((mv) => {
+        hhCtx.fillText(`${mv}`, 8, mapVy(mv) + 3);
+      });
+
+      // Vm Trace
+      hhCtx.strokeStyle = vCol;
+      hhCtx.lineWidth = 2;
+      hhCtx.beginPath();
+      for (let i = 0; i < MAX_SAMPLES; i += 1) {
+        const x = padL + (i / (MAX_SAMPLES - 1)) * plotW;
+        const y = mapVy(traceV[i]);
+        if (i === 0) hhCtx.moveTo(x, y);
+        else hhCtx.lineTo(x, y);
+      }
+      hhCtx.stroke();
+
+      // Gating traces (bottom panel)
+      const gTop = splitY + 18;
+      const gBot = H - 16;
+      const mapGy = (val: number) => gBot - val * (gBot - gTop);
+
+      hhCtx.fillStyle = textCol;
+      hhCtx.fillText('1.0', 10, gTop + 4);
+      hhCtx.fillText('0.0', 10, gBot);
+
+      const drawGate = (arr: number[], color: string) => {
+        hhCtx.strokeStyle = color;
+        hhCtx.lineWidth = 1.6;
+        hhCtx.beginPath();
+        for (let i = 0; i < MAX_SAMPLES; i += 1) {
+          const x = padL + (i / (MAX_SAMPLES - 1)) * plotW;
+          const y = mapGy(arr[i]);
+          if (i === 0) hhCtx.moveTo(x, y);
+          else hhCtx.lineTo(x, y);
+        }
+        hhCtx.stroke();
+      };
+      drawGate(traceM, mCol);
+      drawGate(traceH, hCol);
+      drawGate(traceN, nCol);
+
+      // Gate legend
+      hhCtx.fillStyle = mCol;
+      hhCtx.fillText('m (Na akt.)', padL + 8, splitY + 13);
+      hhCtx.fillStyle = hCol;
+      hhCtx.fillText('h (Na inakt.)', padL + 92, splitY + 13);
+      hhCtx.fillStyle = nCol;
+      hhCtx.fillText('n (K akt.)', padL + 190, splitY + 13);
+
+      hhCtx.restore();
+    }
+
+    // =========================================================================
+    // 2. EEG SYNTHESIZER ENGINE
+    // =========================================================================
+    const eegCanvas = document.getElementById('eeg-canvas') as HTMLCanvasElement | null;
+    const eegCtx = eegCanvas?.getContext('2d') ?? null;
+
+    const eegSliders = {
+      delta: document.getElementById('eeg-slider-delta') as HTMLInputElement | null,
+      theta: document.getElementById('eeg-slider-theta') as HTMLInputElement | null,
+      alpha: document.getElementById('eeg-slider-alpha') as HTMLInputElement | null,
+      beta: document.getElementById('eeg-slider-beta') as HTMLInputElement | null,
+      gamma: document.getElementById('eeg-slider-gamma') as HTMLInputElement | null,
+    };
+    const spindleToggle = document.getElementById('eeg-spindle-toggle') as HTMLInputElement | null;
+    const eegStateLabel = document.getElementById('eeg-state-label');
+    const eegNote = document.getElementById('eeg-clinical-note');
+
+    const eegWeights = { delta: 15, theta: 20, alpha: 75, beta: 25, gamma: 10 };
+    const eegSamples = new Array(500).fill(0);
+    let eegT = 0;
+
+    function updateEEGBars() {
+      const sum = Math.max(1, eegWeights.delta + eegWeights.theta + eegWeights.alpha + eegWeights.beta + eegWeights.gamma);
+      (['delta', 'theta', 'alpha', 'beta', 'gamma'] as const).forEach((band) => {
+        const pct = Math.round((eegWeights[band] / sum) * 100);
+        const valEl = document.getElementById(`eeg-val-${band}`);
+        const pwrEl = document.getElementById(`eeg-pwr-${band}`);
+        const barEl = document.getElementById(`eeg-bar-${band}`);
+        const sl = eegSliders[band];
+        if (sl) sl.value = String(eegWeights[band]);
+        if (valEl) valEl.textContent = `${eegWeights[band]}%`;
+        if (pwrEl) pwrEl.textContent = `${pct}%`;
+        if (barEl) barEl.style.width = `${pct}%`;
+      });
+    }
+
+    (['delta', 'theta', 'alpha', 'beta', 'gamma'] as const).forEach((band) => {
+      eegSliders[band]?.addEventListener('input', () => {
+        eegWeights[band] = parseInt(eegSliders[band]?.value || '0', 10);
+        updateEEGBars();
+      });
+    });
+
+    const eegPresetMeta: Record<string, { w: typeof eegWeights; spindle: boolean; label: string; note: string }> = {
+      focus: {
+        w: { delta: 8, theta: 15, alpha: 20, beta: 85, gamma: 45 },
+        spindle: false,
+        label: 'Uyanık Bilişsel Odaklanma (Beta/Gama)',
+        note: 'Aktif problem çözme ve motor planlama sırasında düşük genlikli hızlı Beta (13–30 Hz) ve yerel Gama (40 Hz) senkronizasyonu baskındır.',
+      },
+      alpha: {
+        w: { delta: 12, theta: 18, alpha: 85, beta: 20, gamma: 8 },
+        spindle: false,
+        label: 'Gözler Kapalı Alfa Baskınlığı (8–12 Hz)',
+        note: 'Oksipital alfa ritmi (8–12 Hz), gözler kapalı rahat uyanıklıkta yükselir; görsel dikkatle hızla baskılanır.',
+      },
+      nrem: {
+        w: { delta: 95, theta: 35, alpha: 10, beta: 5, gamma: 2 },
+        spindle: true,
+        label: 'NREM Evre N3 Yavaş Dalga + Uyku İğciği',
+        note: 'Yavaş kortikal delta dalgaları (<4 Hz) üzerine binen 13 Hz talamokortikal uyku iğcikleri hipokampal bellek konsolidasyonunu tetikler.',
+      },
+      rem: {
+        w: { delta: 15, theta: 70, alpha: 25, beta: 55, gamma: 25 },
+        spindle: false,
+        label: 'REM Uykusu (Paradoksal Aktivasyon)',
+        note: 'Kas atonisine karşın korteks uyanıklığa benzer hızlı teta-beta desenkronizasyonu sergiler; canlı rüyalar bu evrede görülür.',
+      },
+      theta: {
+        w: { delta: 20, theta: 85, alpha: 55, beta: 15, gamma: 10 },
+        spindle: false,
+        label: 'Meditatif & Mekânsal Teta (4–8 Hz)',
+        note: 'Frontal orta hat teta ritmi derin odaklanma, içsel bellek taraması ve hipokampal mekânsal kodlamada güçlenir.',
+      },
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-eeg-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.eegPreset;
+        if (!key || !eegPresetMeta[key]) return;
+        const cfg = eegPresetMeta[key];
+        Object.assign(eegWeights, cfg.w);
+        if (spindleToggle) spindleToggle.checked = cfg.spindle;
+        if (eegStateLabel) eegStateLabel.textContent = cfg.label;
+        if (eegNote) eegNote.textContent = cfg.note;
+        updateEEGBars();
+      });
+    });
+
+    function stepEEG() {
+      eegT += 0.008; // ~8 ms per sample
+      const d = (eegWeights.delta / 100) * 1.15 * Math.sin(2 * Math.PI * 1.8 * eegT);
+      const th = (eegWeights.theta / 100) * 0.75 * Math.sin(2 * Math.PI * 6.0 * eegT + 0.7);
+      const al = (eegWeights.alpha / 100) * 0.65 * Math.sin(2 * Math.PI * 10.2 * eegT + 1.3);
+      const be = (eegWeights.beta / 100) * 0.35 * Math.sin(2 * Math.PI * 21.0 * eegT + 0.4);
+      const ga = (eegWeights.gamma / 100) * 0.18 * Math.sin(2 * Math.PI * 42.0 * eegT);
+
+      let spindle = 0;
+      if (spindleToggle?.checked) {
+        const cycle = eegT % 2.8;
+        if (cycle > 0.6 && cycle < 1.6) {
+          const env = Math.sin(Math.PI * (cycle - 0.6));
+          spindle = env * 0.55 * Math.sin(2 * Math.PI * 13.5 * eegT);
+        }
+      }
+
+      const val = d + th + al + be + ga + spindle;
+      eegSamples.push(val);
+      if (eegSamples.length > 500) eegSamples.shift();
+    }
+
+    function drawEEG() {
+      if (!eegCanvas || !eegCtx) return;
+      const rect = eegCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width * dpr);
+      const hPx = Math.round(rect.height * dpr);
+      if (eegCanvas.width !== w || eegCanvas.height !== hPx) {
+        eegCanvas.width = w;
+        eegCanvas.height = hPx;
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const bg = isDark ? '#0B0D10' : '#F5F2EB';
+      const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(20,19,18,0.07)';
+      const lineCol = isDark ? '#60A5FA' : '#1E3A8A';
+
+      eegCtx.save();
+      eegCtx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+
+      eegCtx.fillStyle = bg;
+      eegCtx.fillRect(0, 0, W, H);
+
+      eegCtx.strokeStyle = grid;
+      eegCtx.lineWidth = 1;
+      for (let i = 1; i <= 5; i += 1) {
+        const y = (H / 6) * i;
+        eegCtx.beginPath();
+        eegCtx.moveTo(0, y);
+        eegCtx.lineTo(W, y);
+        eegCtx.stroke();
+      }
+      for (let i = 1; i <= 8; i += 1) {
+        const x = (W / 8) * i;
+        eegCtx.beginPath();
+        eegCtx.moveTo(x, 0);
+        eegCtx.lineTo(x, H);
+        eegCtx.stroke();
+      }
+
+      eegCtx.strokeStyle = lineCol;
+      eegCtx.lineWidth = 2;
+      eegCtx.beginPath();
+      const midY = H / 2;
+      const amp = H * 0.22;
+      for (let i = 0; i < eegSamples.length; i += 1) {
+        const x = (i / (eegSamples.length - 1)) * W;
+        const y = midY - eegSamples[i] * amp;
+        if (i === 0) eegCtx.moveTo(x, y);
+        else eegCtx.lineTo(x, y);
+      }
+      eegCtx.stroke();
+
+      eegCtx.restore();
+    }
+
+    // Main Animation Loop
+    syncHHSliders();
+    updateEEGBars();
+
+    function tick() {
+      if (activeTab === 'hh') {
+        if (!paused) {
+          // 12 substeps = 0.3 ms simulated per animation frame (~60fps -> ~18 ms/s real time, crisp slow-mo spike visibility)
+          for (let s = 0; s < 12; s += 1) {
+            const pulseI = pulseRemainingMs > 0 ? 25.0 : 0.0;
+            if (pulseRemainingMs > 0) {
+              pulseRemainingMs = Math.max(0, pulseRemainingMs - DT);
+            }
+            stepRK4(iExt + pulseI);
+          }
+          traceV.push(V);
+          traceM.push(m);
+          traceH.push(h);
+          traceN.push(n);
+          if (traceV.length > MAX_SAMPLES) {
+            traceV.shift();
+            traceM.shift();
+            traceH.shift();
+            traceN.shift();
+          }
+
+          if (readVm) readVm.textContent = `${V.toFixed(1)} mV`;
+          if (readPeak) readPeak.textContent = `${peakV.toFixed(1)} mV`;
+          if (readHz) readHz.textContent = `${spikeTimes.length.toFixed(1)} Hz`;
+          if (readState) {
+            if (gNaScale < 0.15) readState.textContent = 'Na⁺ Kanal Blokajı (TTX)';
+            else if (V > 0) readState.textContent = 'Aksiyon Potansiyeli!';
+            else if (spikeTimes.length > 0) readState.textContent = 'Ritmik Ateşleme';
+            else if (iExt > 0.5) readState.textContent = 'Eşik Altı Depolarizasyon';
+            else readState.textContent = 'Dinlenim (-65 mV)';
+          }
+        }
+        drawHH();
+      } else {
+        for (let i = 0; i < 2; i += 1) stepEEG();
+        drawEEG();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  initNeuronLab();
+  document.addEventListener('astro:page-load', initNeuronLab);
+</script>
