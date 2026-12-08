@@ -1,0 +1,30 @@
+{
+  "name": "Doç. Dr. Tarık Demirci",
+  "title": "Bilgisayar Mühendisliği Bölümü Öğretim Üyesi",
+  "institution": "Hacettepe Üniversitesi Mühendislik Fakültesi, Bilgisayar Mühendisliği Bölümü",
+  "campus": "Beytepe",
+  "field": "Hesaplamalı Nörobilim, Spiking Nöral Ağlar ve BCI Kod Çözme",
+  "date": "2026-11-22",
+  "summary": "Beytepe’de biyolojik açıdan gerçekçi spiking nöral ağlar (SNN) ve beyin-bilgisayar arayüzü (BCI) kod çözme algoritmaları üzerine çalışan Doç. Dr. Tarık Demirci ile olay tabanlı hesaplama ve sinir sinyali işleme üzerine söyleşi.",
+  "coverImage": "/images/articles/spiking-neural-networks-kapak.png",
+  "favoriteRegion": "Primer Motor Korteks (M1) ve Serebellar İleri Beslemeli Modüller",
+  "advice": "Yapay zekâ modellerini yalnızca doğruluk yüzdesiyle değil, biyolojik enerji verimliliği ve zamansal kodlama sadakatiyle de değerlendirin; nörobiyolojiyi anlamadan nöromorfik sistem kurulamaz.",
+  "qa": [
+    {
+      "question": "Bilgisayar mühendisliği kökenli bir araştırmacı olarak Hodgkin-Huxley dinamiklerine ve Spiking Nöral Ağlara (SNN) yönelme süreciniz nasıl başladı?",
+      "answer": "Yüksek lisans yıllarımda klasik yapay sinir ağlarının yüksek enerji tüketimiyle biyolojik beynin yaklaşık 20 watt’lık güç bütçesi arasındaki uçurum ilgimi çekmişti. Geleneksel derin öğrenmede nöronlar sürekli kayan noktalı sayılarla senkronize işlem yaparken, kortikal nöronlar bilgiyi seyrek, olay tabanlı (event-driven) aksiyon potansiyellerinin kesin ateşleme zamanlamalarıyla (spike timing) kodluyor. Hodgkin-Huxley ve sızdıran entegre-et ve ateşle (LIF) modellerini inceledikçe, zamansal dinamiklerin yalnızca biyolojik bir ayrıntı değil, başlı başına güçlü bir hesaplama ilkesi olduğunu gördüm ve araştırmalarımı Beytepe’de nöromorfik algoritmalar üzerine odakladım."
+    },
+    {
+      "question": "Motor imgeleme EEG sinyallerinden kod çözmede klasik CSP/Riemannian yaklaşımlara kıyasla SNN mimarileri ne gibi avantajlar sunuyor?",
+      "answer": "Common Spatial Patterns (CSP) ve Riemannian manifold sınıflandırıcıları, özellikle küçük ve gürültülü EEG veri kümelerinde hâlâ çok güçlü ve yorumlanabilir referans noktalarıdır. Ancak EEG sinyali doğası gereği zamansal bir süreçtir; Mu ve Beta bantlarındaki olay ilişkili desenkronizasyonun (ERD) başlangıç eğimi ve geçici faz örüntüleri, sabit kovaryans pencerelerinde kısmen düzleşebilir. EEG sinyallerini önce olay tabanlı spike katarlarına dönüştürüp ardından SNN katmanlarından geçirdiğimizde, hem zamansal geçişleri doğrudan yakalayabiliyor hem de giyilebilir BCI cihazları için son derece düşük gecikmeli ve düşük güç tüketimli çıkarım (inference) elde edebiliyoruz."
+    },
+    {
+      "question": "Spiking ağların türevlenemeyen eşik fonksiyonu nedeniyle eğitimde karşılaşılan zorlukları laboratuvarınızda nasıl aşıyorsunuz?",
+      "answer": "Aksiyon potansiyeli oluşumu ikili (0 veya 1) bir Heaviside basamak fonksiyonudur; dolayısıyla geri yayılım sırasında gradyan her yerde sıfır, eşik noktasında ise tanımsızdır. Bu engeli aşmak için ileri beslemede kesin ikili spike’ları korurken, geri yayılımda bunları düzgün (smooth) sigmoid veya hızlı arctan türevleriyle yakınsayan vekil gradyan (surrogate gradient) yöntemlerini kullanıyoruz. Bunun yanında, denetimsiz özellik öğrenimi için biyolojiden esinlenen Spike Zamanlamasına Bağlı Plastisite (STDP) kurallarını hibrit mimarilerde başlangıç ağırlıklarının öz-örgütlenmesinde değerlendiriyoruz."
+    },
+    {
+      "question": "Beytepe’deki mühendislik öğrencileri ile Sıhhiye’deki nörobilim araştırmacıları arasında ortak BCI projeleri üretmek isteyen gençlere ne tavsiye edersiniz?",
+      "answer": "Mühendislik öğrencilerine ilk önerim, açık erişimli EEG veri kümelerini (örneğin BCI Competition ya da MOABB) yalnızca bir sınıflandırma yarışması gibi görmemeleri. Elektrot yerleşiminin anatomik anlamını, hacim iletimi (volume conduction) etkisini ve oküler/kas artefaktlarının fizyolojik kaynağını bilmeden kurulan derin ağlar çoğunlukla sahte korelasyonlara aşırı uyum (overfitting) gösterir. HÜNÖR okuma gruplarında Sıhhiye’den arkadaşlarla yan yana oturup aynı sinyale hem nörofizyolojik hem matematiksel gözlükle bakmak, bu alanda yetişmenin en sağlıklı yoludur."
+    }
+  ]
+}

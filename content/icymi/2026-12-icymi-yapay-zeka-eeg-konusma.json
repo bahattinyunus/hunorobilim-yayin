@@ -1,0 +1,18 @@
+{
+  "title": "İnvaziv Olmayan EEG ve MEG Kayıtlarından Derin Öğrenme ile Konuşma Algısının Kod Çözümü",
+  "originalTitle": "Decoding speech perception from non-invasive brain recordings",
+  "journal": "Nature Machine Intelligence",
+  "year": 2023,
+  "doi": "10.1038/s42256-023-00714-5",
+  "date": "2026-12-01",
+  "category": "Hesaplamalı Nörobilim ve Yapay Zeka",
+  "campus": "Beytepe",
+  "takeaway": "Kendi kendine denetimli (self-supervised) konuşma temsilleri ile kontrastif derin öğrenme mimarilerini birleştiren model, cerrahi implant gerektirmeden saçlı deri EEG/MEG kayıtlarından dinlenen konuşma segmentlerini yüksek doğrulukla ayırt edebilmiştir.",
+  "keyFindings": [
+    "Wav2Vec 2.0 ses temsilleri ile EEG/MEG beyin kayıtlarını kontrastif kayıp (CLIP-benzeri) fonksiyonuyla hizalayan derin ağ, 1000'den fazla aday ses segmenti arasından doğru konuşma parçasını sıfır-atış (zero-shot) düzeninde seçebilmiştir.",
+    "MEG kayıtlarında ilk 10 tahminde doğru segmenti bulma oranı %70'in üzerine çıkarken, daha düşük uzamsal çözünürlüklü standart EEG verilerinde dahi şans düzeyinin belirgin biçimde üzerinde kod çözme başarısı elde edilmiştir.",
+    "Model ağırlıklarının uzamsal-zamansal analizi, işitsel korteksten Broca ve Wernicke alanlarına uzanan dilsel işlemleme hiyerarşisini fizyolojik olarak doğrulamıştır."
+  ],
+  "whyItMatters": "Konuşma nöroprotezlerinin yalnızca invaziv elektrokortikografi (ECoG) ile sınırlı kalmayıp gelecekte giyilebilir, invaziv olmayan EEG tabanlı yardımcı iletişim arayüzlerine dönüştürülebileceğini göstermesi bakımından BCI alanında dönüm noktası niteliğindedir.",
+  "relatedSlug": "2026-11-05-beyin-bilgisayar-arayuzleri-ve-eeg-kod-cozme"
+}

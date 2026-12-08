@@ -1,0 +1,30 @@
+{
+  "name": "Arş. Gör. Onur Karahan",
+  "title": "Psikoloji Bölümü Araştırma Görevlisi ve Bilişsel Nörobilim Doktora Adayı",
+  "institution": "Hacettepe Üniversitesi Edebiyat Fakültesi, Psikoloji Bölümü",
+  "campus": "Beytepe",
+  "field": "Bilişsel Nörobilim, Dinlenim Durumu fMRI ve Bellek Yanılsamaları",
+  "date": "2026-10-25",
+  "summary": "Beytepe Psikoloji Bölümü’nde dinlenim durumu fMRI ile Varsayılan Mod Ağı (DMN) dinamiklerini ve epizodik bellek yanılsamalarının nöral temellerini araştıran Arş. Gör. Onur Karahan ile nörogörüntüleme söyleşisi.",
+  "coverImage": "/images/articles/fmr-goruntuleme-kapak.png",
+  "favoriteRegion": "Varsayılan Mod Ağı (DMN) — Posteriyor Singulat Korteks ve Prekuneus",
+  "advice": "Görüntüleme verisiyle çalışırken istatistiksel haritaların büyüsüne kapılıp davranışsal paradigmanın bilişsel geçerliliğini asla göz ardı etmeyin; iyi bir fMRI çalışması, kusursuz bir deneysel psikoloji tasarımıyla başlar.",
+  "qa": [
+    {
+      "question": "Dinlenim durumu fMRI çalışmalarınızda Varsayılan Mod Ağı (DMN) ile Merkezi Yürütücü Ağ (CEN) arasındaki etkileşim bize zihin hakkında ne anlatıyor?",
+      "answer": "Uzun süre beyin yalnızca dışsal bir görev verildiğinde çalışan bir organ gibi düşünüldü; oysa kişi tarayıcıda gözleri kapalı dinlenirken bile DMN—özellikle medial prefrontal korteks, posteriyor singulat korteks ve angüler girus—son derece düzenli, düşük frekanslı (< 0.1 Hz) BOLD dalgalanmaları sergiler. Dikkatimizi dış dünyadaki zorlu bir bilişsel göreve yönelttiğimizde ise Salience (Belirginlik) Ağı’nın anahtarı çevirmesiyle DMN baskılanır ve Merkezi Yürütücü Ağ devreye girer. Bu iki büyük ölçekli ağ arasındaki dinamik anti-korelasyonun esnekliği, sağlıklı bilişsel kontrolün ve içsel düşünceden dışsal odaklanmaya geçiş becerisinin en güçlü göstergelerinden biridir."
+    },
+    {
+      "question": "Epizodik bellek yanılsamaları ve sahte bellek (false memory) oluşumunu fMRI verileriyle incelerken hangi beyin ağları ön plana çıkıyor?",
+      "answer": "Bellek, video kaydı gibi pasif bir geri çağırma değil; mevcut ipuçları ve şemalar doğrultusunda aktif bir yeniden inşa sürecidir. Deese-Roediger-McDermott (DRM) gibi anlamsal çağrışım paradigmalarını tarayıcı içinde uyguladığımızda, katılımcılar hiç sunulmamış ama anlamsal olarak güçlü ilişkili bir çeldirici kelimeyi 'hatırladıklarından emin' olduklarında, hipokampus ve parahipokampal korteks gerçek anılardakine çok benzer bir aktivasyon gösterebiliyor. Buna karşılık, erken duyusal kortekslerdeki (örneğin primer görsel veya işitsel alanlardaki) ince taneli temsiller ve prefrontal kaynak izleme devrelerindeki aktivite örüntüleri, gerçek ile kurgulanan anı arasındaki farkı ele veriyor."
+    },
+    {
+      "question": "Nörogörüntüleme literatüründe tekrarlanabilirlik tartışmalarının arttığı bir dönemde fMRI ön işleme ve istatistiksel analizde nelere dikkat ediyorsunuz?",
+      "answer": "BOLD sinyali görece düşük sinyal-gürültü oranına sahip ve hareket artefaktlarına, solunum ile kalp atımından kaynaklanan fizyolojik dalgalanmalara karşı çok hassastır. Bu nedenle ekibimizde BIDS veri standardını ve fMRIPrep gibi şeffaf, konteynerize ön işleme hatlarını kullanıyoruz. Ayrıca çoklu karşılaştırma sorununda küme eşiği belirlerken küme düzeltmesi hatalarından kaçınmak için permütasyon tabanlı parametrik olmayan testleri ve önceden kayıtlı (preregistered) ilgi alanı (ROI) analizlerini tercih ediyoruz. Yanlış pozitif bir beyin haritası üretmekten kaçınmanın yolu sıkı metodolojik disiplinden geçiyor."
+    },
+    {
+      "question": "Psikoloji veya sosyal bilimler kökenli olup hesaplamalı nörogörüntüleme alanına girmek isteyen öğrencilere nasıl bir yol haritası çizersiniz?",
+      "answer": "Kodlama ve lineer cebir gözlerini korkutmasın; başlangıçta her şeyi sıfırdan yazmak zorunda değiller. Python ekosisteminde Nilearn ve Nipype gibi araçları öğrenerek açık veri tabanlarından (örneğin OpenNeuro) indirdikleri bir dinlenim durumu veri seti üzerinde korelasyon matrisi çıkarmak harika bir ilk adımdır. Aynı zamanda Beytepe’deki teorik dersleri Sıhhiye’deki MR çekim süreçleriyle birleştiren öğrenci toplulukları büyük fırsat sunuyor. Davranışsal kuram bilgisi güçlü bir psikoloji öğrencisi, temel analiz araçlarını da edindiğinde alanda çok aranan bir araştırmacı profiline dönüşüyor."
+    }
+  ]
+}

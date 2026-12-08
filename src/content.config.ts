@@ -16,6 +16,23 @@ export const ARTICLE_TYPES = [
   'Etkinlik / Okuma Grubu Özeti',
 ] as const;
 
+export const ARTICLE_SERIES = [
+  'Beynin Perde Arkası',
+  'Nöropsikolojik Hastalıklar',
+  'Nöromitler',
+  'Filmler ve Kitaplardan Vakalar',
+  'Beyin Bölgeleri ve Duyu Sistemleri',
+  'Akademik Derlemeler',
+] as const;
+
+export const BRAINFACTS_PILLARS = [
+  'Düşünme, Algı ve Davranış',
+  'Hastalıklar ve Bozukluklar',
+  'Beyin Anatomisi ve İşlevi',
+  'Toplumda Nörobilim',
+  'Laboratuvarda',
+] as const;
+
 export const CAMPUSES = ['Beytepe', 'Sıhhiye', 'Ortak'] as const;
 
 const articles = defineCollection({
@@ -29,6 +46,8 @@ const articles = defineCollection({
     campus: z.enum(CAMPUSES),
     category: z.enum(ARTICLE_CATEGORIES),
     articleType: z.enum(ARTICLE_TYPES),
+    series: z.enum(ARTICLE_SERIES).optional(),
+    brainFactsPillar: z.enum(BRAINFACTS_PILLARS).optional(),
     tags: z.array(z.string()).default([]),
     summary: z.string().min(20),
     coverImage: z.string(),
@@ -75,4 +94,44 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { articles, authors, events };
+const interviews = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './content/interviews' }),
+  schema: z.object({
+    name: z.string(),
+    title: z.string(),
+    institution: z.string(),
+    campus: z.enum(CAMPUSES),
+    field: z.string(),
+    date: z.coerce.date(),
+    summary: z.string(),
+    coverImage: z.string(),
+    favoriteRegion: z.string(),
+    advice: z.string(),
+    qa: z.array(
+      z.object({
+        question: z.string(),
+        answer: z.string(),
+      })
+    ),
+  }),
+});
+
+const icymi = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './content/icymi' }),
+  schema: z.object({
+    title: z.string(),
+    originalTitle: z.string(),
+    journal: z.string(),
+    year: z.number(),
+    doi: z.string(),
+    date: z.coerce.date(),
+    category: z.enum(ARTICLE_CATEGORIES),
+    campus: z.enum(CAMPUSES),
+    takeaway: z.string(),
+    keyFindings: z.array(z.string()).min(1),
+    whyItMatters: z.string(),
+    relatedSlug: z.string().optional(),
+  }),
+});
+
+export const collections = { articles, authors, events, interviews, icymi };

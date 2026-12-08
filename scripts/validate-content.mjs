@@ -6,6 +6,8 @@ const CONTENT_DIR = path.join(ROOT_DIR, 'content');
 const ARTICLES_DIR = path.join(CONTENT_DIR, 'articles');
 const AUTHORS_DIR = path.join(CONTENT_DIR, 'authors');
 const EVENTS_DIR = path.join(CONTENT_DIR, 'events');
+const INTERVIEWS_DIR = path.join(CONTENT_DIR, 'interviews');
+const ICYMI_DIR = path.join(CONTENT_DIR, 'icymi');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
 const ARTICLE_FILENAME_REGEX = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.mdx$/;
@@ -25,6 +27,23 @@ const ARTICLE_TYPES = [
   'Makale Analizi',
   'Popüler Bilim Yazısı',
   'Etkinlik / Okuma Grubu Özeti',
+];
+
+const ARTICLE_SERIES = [
+  'Beynin Perde Arkası',
+  'Nöropsikolojik Hastalıklar',
+  'Nöromitler',
+  'Filmler ve Kitaplardan Vakalar',
+  'Beyin Bölgeleri ve Duyu Sistemleri',
+  'Akademik Derlemeler',
+];
+
+const BRAINFACTS_PILLARS = [
+  'Düşünme, Algı ve Davranış',
+  'Hastalıklar ve Bozukluklar',
+  'Beyin Anatomisi ve İşlevi',
+  'Toplumda Nörobilim',
+  'Laboratuvarda',
 ];
 
 const EVENT_TYPES = ['Sempozyum', 'Seminer', 'Okuma Grubu', 'Atölye'];
@@ -58,6 +77,31 @@ const REQUIRED_EVENT_KEYS = [
   'location',
   'campus',
   'coverImage',
+];
+
+const REQUIRED_INTERVIEW_KEYS = [
+  'name',
+  'title',
+  'institution',
+  'campus',
+  'field',
+  'date',
+  'summary',
+  'coverImage',
+  'favoriteRegion',
+  'advice',
+];
+
+const REQUIRED_ICYMI_STRING_KEYS = [
+  'title',
+  'originalTitle',
+  'journal',
+  'doi',
+  'date',
+  'category',
+  'campus',
+  'takeaway',
+  'whyItMatters',
 ];
 
 const errors = [];
@@ -424,9 +468,11 @@ function validateEvents() {
 }
 
 function validateArticles(authorIds) {
+  const articleStems = new Set();
+
   if (!fs.existsSync(ARTICLES_DIR)) {
     addError('content/articles', 'Makale dizini bulunamadı.');
-    return 0;
+    return { count: 0, articleStems };
   }
 
   const files = fs.readdirSync(ARTICLES_DIR).filter((f) => f.endsWith('.mdx'));
@@ -434,6 +480,7 @@ function validateArticles(authorIds) {
   for (const file of files) {
     const relPath = `content/articles/${file}`;
     const fullPath = path.join(ARTICLES_DIR, file);
+    articleStems.add(file.replace(/\.mdx$/, ''));
 
     if (!ARTICLE_FILENAME_REGEX.test(file)) {
       addError(
@@ -508,6 +555,27 @@ function validateArticles(authorIds) {
       );
     }
 
+    if (frontmatter.series !== undefined && frontmatter.series !== null) {
+      if (!isNonEmptyString(frontmatter.series) || !ARTICLE_SERIES.includes(frontmatter.series)) {
+        addError(
+          relPath,
+          `Geçersiz series değeri "${frontmatter.series}". İzin verilenler: ${ARTICLE_SERIES.join(', ')}.`
+        );
+      }
+    }
+
+    if (frontmatter.brainFactsPillar !== undefined && frontmatter.brainFactsPillar !== null) {
+      if (
+        !isNonEmptyString(frontmatter.brainFactsPillar) ||
+        !BRAINFACTS_PILLARS.includes(frontmatter.brainFactsPillar)
+      ) {
+        addError(
+          relPath,
+          `Geçersiz brainFactsPillar değeri "${frontmatter.brainFactsPillar}". İzin verilenler: ${BRAINFACTS_PILLARS.join(', ')}.`
+        );
+      }
+    }
+
     if (frontmatter.authors !== undefined && frontmatter.authors !== null) {
       if (!Array.isArray(frontmatter.authors) || frontmatter.authors.length === 0) {
         addError(relPath, '"authors" alanı en az bir yazar kimliği içeren bir liste olmalıdır.');
@@ -550,13 +618,172 @@ function validateArticles(authorIds) {
     }
   }
 
+  return { count: files.length, articleStems };
+}
+
+function validateInterviews() {
+  if (!fs.existsSync(INTERVIEWS_DIR)) {
+    return 0;
+  }
+
+  const files = fs.readdirSync(INTERVIEWS_DIR).filter((f) => f.endsWith('.json'));
+
+  for (const file of files) {
+    const relPath = `content/interviews/${file}`;
+    const fullPath = path.join(INTERVIEWS_DIR, file);
+
+    let parsed;
+    try {
+      const raw = fs.readFileSync(fullPath, 'utf8');
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      addError(relPath, `Geçersiz JSON sözdizimi: ${err.message}`);
+      continue;
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      addError(relPath, 'Söyleşi dosyası bir JSON nesnesi olmalıdır.');
+      continue;
+    }
+
+    for (const key of REQUIRED_INTERVIEW_KEYS) {
+      if (!isNonEmptyString(parsed[key])) {
+        addError(relPath, `Zorunlu alan eksik veya boş: "${key}".`);
+      }
+    }
+
+    if (isNonEmptyString(parsed.campus) && !CAMPUSES.includes(parsed.campus)) {
+      addError(
+        relPath,
+        `Geçersiz campus değeri "${parsed.campus}". İzin verilenler: ${CAMPUSES.join(', ')}.`
+      );
+    }
+
+    if (isNonEmptyString(parsed.date) && !isValidDateValue(parsed.date)) {
+      addError(relPath, `Geçersiz tarih biçimi: "${parsed.date}".`);
+    }
+
+    if (isNonEmptyString(parsed.coverImage) && !publicAssetExists(parsed.coverImage)) {
+      addError(
+        relPath,
+        `coverImage dosyası public/ altında bulunamadı: "${parsed.coverImage}".`
+      );
+    }
+
+    if (!Array.isArray(parsed.qa) || parsed.qa.length === 0) {
+      addError(relPath, '"qa" alanı en az bir soru-cevap öğesi içeren bir dizi olmalıdır.');
+    } else {
+      parsed.qa.forEach((item, idx) => {
+        if (
+          typeof item !== 'object' ||
+          item === null ||
+          !isNonEmptyString(item.question) ||
+          !isNonEmptyString(item.answer)
+        ) {
+          addError(
+            relPath,
+            `"qa[${idx}]" öğesi boş olmayan "question" ve "answer" alanlarına sahip olmalıdır.`
+          );
+        }
+      });
+    }
+  }
+
+  return files.length;
+}
+
+function validateIcymi(articleStems) {
+  if (!fs.existsSync(ICYMI_DIR)) {
+    return 0;
+  }
+
+  const files = fs.readdirSync(ICYMI_DIR).filter((f) => f.endsWith('.json'));
+
+  for (const file of files) {
+    const relPath = `content/icymi/${file}`;
+    const fullPath = path.join(ICYMI_DIR, file);
+
+    let parsed;
+    try {
+      const raw = fs.readFileSync(fullPath, 'utf8');
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      addError(relPath, `Geçersiz JSON sözdizimi: ${err.message}`);
+      continue;
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      addError(relPath, 'ICYMI dosyası bir JSON nesnesi olmalıdır.');
+      continue;
+    }
+
+    for (const key of REQUIRED_ICYMI_STRING_KEYS) {
+      if (!isNonEmptyString(parsed[key])) {
+        addError(relPath, `Zorunlu alan eksik veya boş: "${key}".`);
+      }
+    }
+
+    if (
+      typeof parsed.year !== 'number' ||
+      !Number.isInteger(parsed.year) ||
+      parsed.year < 1900 ||
+      parsed.year > 2100
+    ) {
+      addError(relPath, '"year" alanı geçerli bir tam sayı (yıl) olmalıdır.');
+    }
+
+    if (isNonEmptyString(parsed.category) && !ARTICLE_CATEGORIES.includes(parsed.category)) {
+      addError(
+        relPath,
+        `Geçersiz category değeri "${parsed.category}". İzin verilenler: ${ARTICLE_CATEGORIES.join(', ')}.`
+      );
+    }
+
+    if (isNonEmptyString(parsed.campus) && !CAMPUSES.includes(parsed.campus)) {
+      addError(
+        relPath,
+        `Geçersiz campus değeri "${parsed.campus}". İzin verilenler: ${CAMPUSES.join(', ')}.`
+      );
+    }
+
+    if (isNonEmptyString(parsed.date) && !isValidDateValue(parsed.date)) {
+      addError(relPath, `Geçersiz tarih biçimi: "${parsed.date}".`);
+    }
+
+    if (!Array.isArray(parsed.keyFindings) || parsed.keyFindings.length === 0) {
+      addError(
+        relPath,
+        '"keyFindings" alanı en az bir bulgu içeren boş olmayan bir dizi olmalıdır.'
+      );
+    } else {
+      parsed.keyFindings.forEach((finding, idx) => {
+        if (!isNonEmptyString(finding)) {
+          addError(relPath, `"keyFindings[${idx}]" boş olmayan bir metin olmalıdır.`);
+        }
+      });
+    }
+
+    if (parsed.relatedSlug !== undefined && parsed.relatedSlug !== null) {
+      if (!isNonEmptyString(parsed.relatedSlug)) {
+        addError(relPath, '"relatedSlug" alanı tanımlandığında boş olmayan bir metin olmalıdır.');
+      } else if (!articleStems.has(parsed.relatedSlug)) {
+        addError(
+          relPath,
+          `relatedSlug "${parsed.relatedSlug}" için content/articles/${parsed.relatedSlug}.mdx makalesi bulunamadı.`
+        );
+      }
+    }
+  }
+
   return files.length;
 }
 
 function main() {
   const authorIds = validateAuthors();
   const eventCount = validateEvents();
-  const articleCount = validateArticles(authorIds);
+  const { count: articleCount, articleStems } = validateArticles(authorIds);
+  const interviewCount = validateInterviews();
+  const icymiCount = validateIcymi(articleStems);
 
   if (errors.length > 0) {
     console.error(`\n❌ İçerik doğrulama başarısız oldu (${errors.length} hata bulundu):\n`);
@@ -568,7 +795,7 @@ function main() {
   }
 
   console.log(
-    `\n✅ Tüm içerikler doğrulandı: ${articleCount} makale, ${authorIds.size} yazar, ${eventCount} etkinlik sorunsuz.\n`
+    `\n✅ Tüm içerikler doğrulandı: ${articleCount} makale, ${authorIds.size} yazar, ${eventCount} etkinlik, ${interviewCount} söyleşi, ${icymiCount} ICYMI özeti sorunsuz.\n`
   );
   process.exit(0);
 }

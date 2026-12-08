@@ -18,6 +18,8 @@ export const GET: APIRoute = async () => {
     summary: entry.data.summary,
     category: entry.data.category,
     articleType: entry.data.articleType,
+    series: entry.data.series ?? '',
+    brainFactsPillar: entry.data.brainFactsPillar ?? '',
     campus: entry.data.campus,
     tags: entry.data.tags,
     authorNames: entry.data.authors.map((authorId) => authorMap.get(authorId) ?? authorId),

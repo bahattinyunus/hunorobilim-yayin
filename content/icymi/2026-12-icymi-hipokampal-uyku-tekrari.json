@@ -1,0 +1,18 @@
+{
+  "title": "İnsanda Uyku Sırasında Bellek Yeniden Aktivasyonu Yavaş Salınım–İğcik Kompleksleriyle Zamanlanıyor",
+  "originalTitle": "Endogenous memory reactivation during sleep in humans is clocked by slow oscillation-spindle complexes",
+  "journal": "Nature Communications",
+  "year": 2021,
+  "doi": "10.1038/s41467-021-23520-2",
+  "date": "2026-12-05",
+  "category": "Bilişsel Nörobilim",
+  "campus": "Sıhhiye",
+  "takeaway": "NREM uykusu sırasında hipokampal bellek içeriğinin kortekste yeniden oynatılması rastgele gerçekleşmez; kortikal yavaş salınımlar (< 1 Hz) ile talamokortikal uyku iğciklerinin (11–16 Hz) faz kenetlenmesi tarafından milisaniye hassasiyetinde zamanlanır.",
+  "keyFindings": [
+    "Çok değişkenli EEG örüntü sınıflandırması, öğrenme sonrası NREM uykusunda yavaş salınım–iğcik kompleksleri sırasında kategoriye özgü bellek temsillerinin endojen olarak yeniden aktive edildiğini göstermiştir.",
+    "Yeniden aktivasyon sinyalinin gücü, uyku iğciklerinin yavaş salınımın yukarı durumuna (up-state) kenetlenme derecesi ile doğrudan korelasyon göstermiştir.",
+    "Yavaş salınım–iğcik penceresindeki bellek yeniden aktivasyonu yoğunluğu, ertesi günkü epizodik hatırlama performansını anlamlı biçimde yordamıştır."
+  ],
+  "whyItMatters": "Hayvan modellerinde uzun süredir bilinen hipokampal tekrar (replay) mekanizmasının insanlarda dışsal bir işitsel ipucu olmaksızın da yavaş salınım–iğcik eşleşmesiyle senkronize çalıştığını kanıtlayarak, uyku bozukluklarında bellek kaybını hedefleyen faz-kilitli nöromodülasyon tedavilerine zemin hazırlamaktadır.",
+  "relatedSlug": "2026-12-07-hipokampal-bellek-konsolidasyonu"
+}

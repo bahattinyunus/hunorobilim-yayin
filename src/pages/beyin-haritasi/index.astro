@@ -1,0 +1,345 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrainMap3D from '../../components/interactive/BrainMap3D.astro';
+import { BRAIN_REGIONS } from '../../data/brainAtlas';
+import { withBase } from '../../utils/url';
+
+const publishedArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const articleTitleMap: Record<string, string> = Object.fromEntries(
+  publishedArticles.map((article) => [article.id, article.data.title])
+);
+
+const corticalCount = BRAIN_REGIONS.filter((r) => r.layer === 'cortical').length;
+const subcorticalCount = BRAIN_REGIONS.filter((r) => r.layer === 'subcortical').length;
+const totalSyndromesCount = BRAIN_REGIONS.reduce((acc, r) => acc + r.syndromes.length, 0);
+
+function formatFallbackTitle(slug: string): string {
+  const withoutDate = slug.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+  return withoutDate
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toLocaleUpperCase('tr-TR') + word.slice(1))
+    .join(' ');
+}
+---
+
+<BaseLayout
+  title="3D Beyin Haritası & Nöroanatomi Atlası | HÜNÖR Yayın"
+  description="Hacettepe Üniversitesi Nörobilim Topluluğu etkileşimli 3 boyutlu beyin atlası: kortikal loblar, subkortikal çekirdekler, nöropsikolojik sendromlar ve ilgili HÜNÖR makaleleri."
+  canonicalPath="/beyin-haritasi"
+>
+  <!-- Editorial Hero -->
+  <section
+    class="relative overflow-hidden border-b border-zinc-200/80 bg-neural-grid py-10 dark:border-zinc-800/80 sm:py-14"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumb -->
+      <nav
+        aria-label="Sayfa konumu"
+        class="mb-5 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+      >
+        <a
+          href={withBase('/')}
+          class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400"
+        >
+          Ana Sayfa
+        </a>
+        <span aria-hidden="true">›</span>
+        <span class="font-medium text-zinc-800 dark:text-zinc-200">3D Beyin Haritası</span>
+      </nav>
+
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl space-y-3">
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-[#8B0000]/25 bg-[#8B0000]/10 px-3 py-1 text-xs font-semibold tracking-wide text-[#8B0000] dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-[#8B0000] dark:bg-red-400"></span>
+            Etkileşimli Nöroanatomi Laboratuvarı
+          </span>
+
+          <h1
+            class="font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-4xl lg:text-5xl"
+          >
+            3D Beyin Haritası ve Fonksiyonel Atlas
+          </h1>
+
+          <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-base">
+            Kortikal loblardan derin limbik ve diensefalik yapılara kadar 12 temel nöroanatomik
+            bölgeyi üç boyutlu uzayda döndürün; kesit modunu açarak subkortikal ağları inceleyin ve
+            ilgili klinik sendromlar ile HÜNÖR yayınlarına doğrudan ulaşın.
+          </p>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-3 gap-2.5 self-start sm:gap-3 lg:self-end">
+          <div
+            class="rounded-xl border border-zinc-200/90 bg-white/85 px-3.5 py-2.5 text-center shadow-2xs backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-900/80"
+          >
+            <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+              {corticalCount}
+            </p>
+            <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Kortikal</p>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200/90 bg-white/85 px-3.5 py-2.5 text-center shadow-2xs backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-900/80"
+          >
+            <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+              {subcorticalCount}
+            </p>
+            <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Subkortikal</p>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200/90 bg-white/85 px-3.5 py-2.5 text-center shadow-2xs backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-900/80"
+          >
+            <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+              {totalSyndromesCount}
+            </p>
+            <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Klinik Vaka</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive 3D Brain Explorer -->
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <BrainMap3D titleMap={articleTitleMap} />
+  </section>
+
+  <!-- 12 Region Quick Directory Grid -->
+  <section
+    aria-labelledby="atlas-directory-heading"
+    class="border-t border-zinc-200/80 bg-zinc-50/60 py-12 dark:border-zinc-800/80 dark:bg-zinc-950/30 sm:py-16"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#8B0000] dark:text-red-400">
+            Anatomik Dizin
+          </p>
+          <h2
+            id="atlas-directory-heading"
+            class="mt-1 font-serif text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-3xl"
+          >
+            12 Bölge Hızlı Dizin Kartları
+          </h2>
+          <p class="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+            Kortikal ve subkortikal yapıları filtreleyin; herhangi bir karttan bölgeyi doğrudan 3D
+            atlasta odaklayın.
+          </p>
+        </div>
+
+        <!-- Directory Layer Filter -->
+        <div
+          class="inline-flex self-start rounded-xl border border-zinc-200 bg-white p-1 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 sm:self-end"
+          role="tablist"
+          aria-label="Dizin katman filtresi"
+        >
+          <button
+            type="button"
+            data-dir-filter="all"
+            aria-selected="true"
+            class="cursor-pointer rounded-lg bg-[#8B0000] px-3 py-1.5 text-xs font-semibold text-white transition-colors dark:bg-red-600"
+          >
+            Tümü ({BRAIN_REGIONS.length})
+          </button>
+          <button
+            type="button"
+            data-dir-filter="cortical"
+            aria-selected="false"
+            class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            Kortikal ({corticalCount})
+          </button>
+          <button
+            type="button"
+            data-dir-filter="subcortical"
+            aria-selected="false"
+            class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            Subkortikal ({subcorticalCount})
+          </button>
+        </div>
+      </div>
+
+      <div data-dir-grid class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          BRAIN_REGIONS.map((region) => {
+            const isCortical = region.layer === 'cortical';
+            const firstSlug = region.relatedArticleSlugs[0];
+            const firstArticleTitle = firstSlug
+              ? (articleTitleMap[firstSlug] ?? formatFallbackTitle(firstSlug))
+              : null;
+
+            return (
+              <article
+                data-dir-card
+                data-dir-layer={region.layer}
+                class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8B0000]/35 hover:shadow-md dark:border-zinc-800/90 dark:bg-zinc-900/80 dark:hover:border-red-500/40"
+              >
+                <div>
+                  <!-- Card Badges -->
+                  <div class="mb-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-zinc-100 dark:ring-zinc-800"
+                        style={`background-color: ${region.color}`}
+                      ></span>
+                      <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                        {region.lobeLabel}
+                      </span>
+                    </div>
+
+                    <span
+                      class:list={[
+                        'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                        isCortical
+                          ? 'border border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/15 dark:text-blue-300'
+                          : 'border border-amber-500/25 bg-amber-500/10 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-300',
+                      ]}
+                    >
+                      {isCortical ? 'Kortikal' : 'Subkortikal'}
+                    </span>
+                  </div>
+
+                  <!-- Title & Latin -->
+                  <h3 class="font-serif text-xl font-bold text-zinc-950 dark:text-zinc-50">
+                    {region.name}
+                  </h3>
+                  <p class="mt-0.5 font-mono text-xs italic text-zinc-500 dark:text-zinc-400">
+                    {region.latinName}
+                  </p>
+
+                  <!-- Summary -->
+                  <p class="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    {region.summary}
+                  </p>
+
+                  <!-- Syndrome Pills -->
+                  <div class="mt-3.5 flex flex-wrap gap-1.5">
+                    {region.syndromes.map((syn) => (
+                      <span class="rounded-md border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300">
+                        {syn.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Card Footer Actions -->
+                <div class="mt-5 space-y-2.5 border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
+                  {firstSlug && firstArticleTitle && (
+                    <a
+                      href={withBase(`/makaleler/${firstSlug}`)}
+                      class="block truncate text-xs font-medium text-zinc-600 transition-colors hover:text-[#8B0000] dark:text-zinc-400 dark:hover:text-red-300"
+                      title={firstArticleTitle}
+                    >
+                      Makale: <span class="underline decoration-zinc-300 underline-offset-2 dark:decoration-zinc-700">{firstArticleTitle}</span>
+                    </a>
+                  )}
+
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                      {region.relatedArticleSlugs.length} ilgili yayın
+                    </span>
+
+                    <button
+                      type="button"
+                      data-focus-region={region.id}
+                      class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8B0000]/30 bg-[#8B0000]/10 px-3 py-1.5 text-xs font-semibold text-[#8B0000] transition-all hover:bg-[#8B0000] hover:text-white dark:border-red-500/35 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white"
+                    >
+                      <span>3D Atlas'ta Odakla</span>
+                      <span aria-hidden="true">↑</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA Banner -->
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div
+      class="relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-gradient-to-br from-white via-[#FAF9F6] to-zinc-100/80 p-6 shadow-xs dark:border-zinc-800 dark:from-zinc-900 dark:via-[#0D0F12] dark:to-zinc-900/90 sm:p-8"
+    >
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl space-y-2">
+          <p class="text-xs font-bold uppercase tracking-widest text-[#8B0000] dark:text-red-400">
+            Öğrenme Ekosistemi
+          </p>
+          <h2 class="font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+            Nöroanatomi Bilginizi Pekiştirin ve Tematik Serileri Keşfedin
+          </h2>
+          <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Atlasta incelediğiniz bölgeleri aralıklı tekrar bilgi kartlarıyla test edin ya da
+            HÜNÖR’ün tematik yazı dizileri üzerinden derinlemesine okumalar yapın.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href={withBase('/flashcards')}
+            class="inline-flex items-center gap-2 rounded-xl bg-[#8B0000] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#6D0000] dark:bg-red-600 dark:hover:bg-red-500"
+          >
+            <span>Nörobilim Bilgi Kartları</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={withBase('/seriler')}
+            class="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-2xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-700"
+          >
+            <span>Yayın Serileri</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const dirFilterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-dir-filter]')
+  );
+  const dirCards = Array.from(document.querySelectorAll<HTMLElement>('[data-dir-card]'));
+  const focusButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-focus-region]')
+  );
+
+  for (const btn of dirFilterButtons) {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.dirFilter || 'all';
+      for (const other of dirFilterButtons) {
+        const active = other === btn;
+        other.setAttribute('aria-selected', active ? 'true' : 'false');
+        other.className = active
+          ? 'cursor-pointer rounded-lg bg-[#8B0000] px-3 py-1.5 text-xs font-semibold text-white transition-colors dark:bg-red-600'
+          : 'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100';
+      }
+
+      for (const card of dirCards) {
+        const layer = card.dataset.dirLayer;
+        card.hidden = filter !== 'all' && layer !== filter;
+      }
+    });
+  }
+
+  for (const btn of focusButtons) {
+    btn.addEventListener('click', () => {
+      const regionId = btn.dataset.focusRegion;
+      if (!regionId) return;
+      window.dispatchEvent(
+        new CustomEvent('hunor:select-brain-region', { detail: { id: regionId } })
+      );
+      const explorer = document.getElementById('brain-atlas-explorer');
+      if (explorer) {
+        explorer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+</script>

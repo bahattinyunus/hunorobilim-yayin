@@ -1,0 +1,91 @@
+---
+title: "Duyudan Algıya: Beynin Duyusal İşleme Yolları ve Öngörücü Kodlama"
+subtitle: "Fotonlardan ve ses dalgalarından öznel deneyime: transdüksiyon, talamik kapılama, koku istisnası ve algısal çıkarsama"
+authors: ["can-aydindag", "emre-arslan"]
+date: "2026-12-01"
+updatedDate: "2026-12-01"
+campus: "Ortak"
+category: "Bilişsel Nörobilim"
+articleType: "Literatür Derlemesi"
+series: "Beyin Bölgeleri ve Duyu Sistemleri"
+brainFactsPillar: "Düşünme, Algı ve Davranış"
+tags: ["duyusal-isleme", "talamus", "gorme-yollari", "ongorucu-kodlama", "algi"]
+summary: "Fiziksel enerji biçimlerinin reseptörlerde elektriksel aksiyon potansiyellerine dönüştürülmesinden talamik kapılamaya, görme, işitme, somatosensöriyel sistem, tat ve koku yolaklarının nöroanatomisine, buradan da algı yanılsamalarını açıklayan öngörücü kodlama kuramına uzanan derleme."
+coverImage: "/images/articles/duyu-organlari-algi-kapak.png"
+coverAlt: "Görme, işitme, dokunma, tat ve koku duyusal yolaklarının talamus ve kortikal merkezlere uzanışını gösteren bilimsel illüstrasyon"
+references:
+  - "Goodale, M. A., & Milner, A. D. (1992). Separate visual pathways for perception and action. Trends in Neurosciences, 15(1), 20–25. https://doi.org/10.1016/0166-2236(92)90344-8"
+  - "Sherman, S. M., & Guillery, R. W. (2002). The role of the thalamus in the flow of information to the cortex. Philosophical Transactions of the Royal Society B, 357(1428), 1695–1708. https://doi.org/10.1098/rstb.2002.1161"
+  - "Rao, R. P. N., & Ballard, D. H. (1999). Predictive coding in the visual cortex: A functional interpretation of some extra-classical receptive-field effects. Nature Neuroscience, 2(1), 79–87. https://doi.org/10.1038/4580"
+  - "Friston, K. (2010). The free-energy principle: A unified brain theory? Nature Reviews Neuroscience, 11(2), 127–138. https://doi.org/10.1038/nrn2787"
+  - "Gottfried, J. A. (2010). Central mechanisms of odour object perception. Nature Reviews Neuroscience, 11(9), 628–641. https://doi.org/10.1038/nrn2883"
+featured: false
+draft: false
+---
+
+import Callout from '../../src/components/article/Callout.astro';
+import Figure from '../../src/components/article/Figure.astro';
+
+Dış dünyada renkler, notalar ya da kokular yoktur; yalnızca farklı dalga boylarında elektromanyetik radyasyon, hava basıncındaki mekanik sıkışmalar, termal hareketler ve havada asılı kimyasal moleküller vardır. Karanlık ve sessiz kafatası kutusunun içinde hapsolmuş olan beynin tüm bu fiziksel çeşitliliği tutarlı bir dünyaya dönüştürebilmesi, iki aşamalı bir mucizeye dayanır: **duyum (*sensation*)**, yani dış enerjinin nöral sinyallere çevrilmesi; ve **algı (*perception*)**, yani bu ham sinyallerin bellek, bağlam ve beklentilerle yorumlanarak anlamlandırılması.
+
+## Duyusal Transdüksiyon ve Talamik Kapılama
+
+Her duyu sisteminin ortak başlangıç noktası **duyusal transdüksiyondur**: özelleşmiş reseptör hücreleri, özgül bir fiziksel veya kimyasal uyaranı zar potansiyeli değişikliğine (**reseptör potansiyeli**) çevirir. Uyaran şiddeti arttıkça algılanan yoğunluk doğrusal değil, logaritmik veya güç yasasına göre artar (**Weber–Fechner yasası**):
+
+$$
+S = k \ln \left( \frac{I}{I_0} \right)
+$$
+
+Burada $S$ öznel duyum şiddetini, $I$ fiziksel uyaran yoğunluğunu, $I_0$ ise mutlak duyusal eşiği temsil eder. Bu logaritmik sıkıştırma sayesinde insan kulağı fısıltıdan jet motoruna kadar trilyon kat değişen ses basıncı aralığını tek bir nöral ateşleme bandına sığdırabilir.
+
+Çevrilen sinyallerin kortekse ulaşmadan önce uğradığı ana kavşak **talamustur**. Talamus pasif bir aktarma istasyonu değil, **talamik retiküler çekirdek (TRN)** ile birlikte çalışan dinamik bir kapı bekçisidir (Sherman & Guillery, 2002). Uyku sırasında duyusal girdileri baskılayan ve uyanıklıkta seçici dikkati yöneten bu kapılamanın tek çarpıcı istisnası **koku duyusudur**. Koku sinyalleri talamik zorunlu duraktan geçmeden doğrudan korteks ve limbik sisteme ulaşır; bu anatomik ayrıcalık, kokuların neden bilinçli analizden önce doğrudan duygu ve anı patlamalarını tetiklediğini açıklar.
+
+<Callout type="info" title="Beş Büyük Duyunun Nöroanatomik Özeti">
+Her duyu modalitesi kendi etiketli hattı (*labeled line*) boyunca ilerler; aynı aksiyon potansiyelinin ışık mı yoksa ses mi olarak deneyimlendiğini belirleyen şey sinyalin taşıdığı voltaj değil, vardığı kortikal hedeftir.
+</Callout>
+
+## Duyu Modalitelerinin Yolak Haritası
+
+| Duyu Sistemi | Fiziksel Uyaran ve Reseptör | Talamik Röle Çekirdeği | Primer Kortikal Hedef ve Organizasyon |
+| :--- | :--- | :--- | :--- |
+| **Görme** | Fotonlar; retina basil ve koni fotoreseptörleri | Lateral Genikulat Çekirdek (**LGN**) | **V1** (Kalkarin sulkus); retinotopik harita |
+| **İşitme** | Ses basıncı; koklea Corti organı tüy hücreleri | Medial Genikulat Çekirdek (**MGN**) | **A1** (Heschl girusu); tonotopik harita |
+| **Dokunma / Propriyosepsiyon** | Mekanik deformasyon; Meissner, Pacini, Merkel, kas iğcikleri | Ventral Posterolateral (**VPL**) | **S1** (Postsantral girus); somatotopik homunkulus |
+| **Tat** | Çözünmüş kimyasallar; dil tat tomurcukları | Ventral Posteromedial (**VPMpc**) | Anterior **insula** ve frontal operkulum |
+| **Koku** | Uçucu moleküller; olfaktör epitel bipolar nöronları | **Doğrudan kortekse (talamik istisna)** | **Piriform korteks**, amigdala ve entorinal korteks |
+
+### Görme: Retina'dan İki Görsel Akıma
+
+Işık, retinanın arka katmanındaki **basil** (loş ışık ve yüksek duyarlılık) ve **koni** (renk ve yüksek keskinlik) fotoreseptörlerinde hiperpolarizasyon başlatır. Bipolar hücreler üzerinden **retinal ganglion hücrelerine** aktarılan sinyal, optik sinir aracılığıyla **optik kiazmada** kısmi çaprazlanma yapar ve talamustaki **LGN** çekirdeğine ulaşır. LGN'den çıkan optik radyasyon lifleri oksipital lobdaki **V1**'e (primer görme korteksi) varır; burada kenar yönelimi, uzamsal frekans ve binoküler derinlik çözülür.
+
+V1 sonrasında görsel bilgi iki işlevsel otoyola ayrılır (Goodale & Milner, 1992):
+- **Ventral ("Ne") Yolağı:** V1'den temporal lobun alt kısmına (inferotemporal korteks) uzanır; nesne tanıma, renk sabitliği ve yüz işleme (fuziform yüz alanı) gibi bilinçli algıdan sorumludur.
+- **Dorsal ("Nerede / Nasıl") Yolağı:** V1'den posterior parietal kortekse çıkar; nesnenin uzamsal konumunu ve elin ona uzanırken alacağı kavrama açısını gerçek zamanlı hesaplar.
+
+### İşitme: Koklear Frekans Analizinden A1'e
+
+Kulak zarı ve orta kulak kemikçikleriyle mekanik olarak yükseltilen ses dalgaları, iç kulaktaki **kokleanın** baziler zarında ilerleyen dalgalar yaratır. Baziler zarın tabanı yüksek frekanslara, tepesi ise alçak frekanslara rezonans gösterdiği için frekans bilgisi doğrudan mekânsal bir koda (**tonotopi**) dönüşür. **Corti organındaki** iç tüy hücrelerinin stereosilyaları büküldüğünde mekanosensitif kanallar açılır ve işitsel sinir lifleri ateşlenir.
+
+Sinyal işitsel beyin sapında **koklear çekirdekler**, iki kulak arasındaki zaman ve şiddet farkını hesaplayarak sesin yönünü bulan **superior olivary kompleks** ve **inferior kollikulustan** geçer; talamustaki **MGN** üzerinden temporal lobdaki **A1**'e (primer işitsel korteks) ulaşır.
+
+### Dokunma ve Propriyosepsiyon: Dorsal Kolon Yolağı
+
+Deri yüzeyindeki hızlı adapte olan **Meissner** (hafif dokunma) ve **Pacini** (yüksek frekanslı titreşim) cisimcikleri ile yavaş adapte olan **Merkel** diskleri ve **Ruffini** uçları, kas içindeki **kas iğcikleriyle** birlikte mekanik gerilimi kodlar. İnce dokunma ve eklem pozisyonu (**propriyosepsiyon**) bilgileri kalın miyelinli $A\beta$ lifleriyle omuriliğin arka kordonundan (**Dorsal Kolon–Medial Lemniskus yolağı**) hızla yükselir, medullada çaprazlanır ve talamustaki **VPL** üzerinden parietal lobdaki **S1**'e ulaşır. Vücut yüzeyinin duyarlılığına göre orantısız büyütülmüş olan **duyusal homunkulus** haritasında dudaklar ve parmak uçları dev bir kortikal alan kaplar.
+
+### Tat ve Koku: Kimyasal Duyuların Asimetrisi
+
+Dil üzerindeki tat tomurcuklarında çözünen moleküller (tatlı, tuzlu, ekşi, acı, umami) **VII, IX ve X. kraniyal sinirler** yoluyla beyin sapındaki *nucleus tractus solitarius*'a (NTS) taşınır; buradan talamik **VPM** üzerinden anterior insulaya ulaşır. Buna karşılık burun tavanındaki **olfaktör epitelden** çıkan aksonlar doğrudan kafatası tabanındaki **olfaktör bulbus** glomerüllerinde sinaps yapar. Buradan çıkan projeksiyonlar talamusa uğramadan doğrudan **piriform kortekse**, **amigdalaya** ve hipokampusla bağlantılı entorinal kortekse yayılır (Gottfried, 2010). Lezzet dediğimiz zengin deneyim ise aslında tat korteksi, olfaktör sistem (retronazal koku) ve trigeminal doku hissinin orbitofrontal kortekste birleşmesidir.
+
+## Algı Yanılsamaları ve Öngörücü Kodlama Kuramı
+
+Eğer algı yalnızca dış dünyadan kortekse doğru tek yönlü bir kamera kaydı olsaydı, optik yanılsamalar ya da belirsiz cümleleri bağlamdan tamamlama becerimiz açıklanamazdı. Çağdaş hesaplamalı nörobilimin en güçlü modellerinden **öngörücü kodlama (*predictive coding*)** kuramı, beynin pasif bir alıcı değil, sürekli hipotez üreten bir **çıkarım makinesi** olduğunu öne sürer (Rao & Ballard, 1999; Friston, 2010).
+
+Bu mimaride üst düzey kortikal alanlar, alt düzey duyusal alanlara aşağıdan yukarıya (*bottom-up*) gelen sinyali beklemeden önce **yukarıdan aşağıya (*top-down*) tahminler** gönderir. Alt katmanlardaki nöronlar ise yalnızca bu tahmin ile gerçek duyusal girdi arasındaki farkı, yani **tahmin hatasını (*prediction error*)** yukarı taşır. Dolayısıyla beynin tüm çabası serbest enerjiyi ve tahmin hatasını en aza indirmektir.
+
+<Callout type="note" title="Yanılsamalar Beynin Hatası Değil, İstatistiksel Başarısıdır">
+Gölgede kalan bir satranç karesinin aydınlıktaki bir başka kareyle fiziksel olarak aynı gri tonunda olmasına rağmen farklı renkte algılanması (Adelson dama tahtası yanılsaması), beynin foton sayımını değil, ışık ve gölge fiziğine dair güçlü Bayesyen öncüllerini (*priors*) temel almasından kaynaklanır. Normal koşullarda hayatta kalmamızı sağlayan bu akıllı kestirimler, yapay olarak tasarlanmış laboratuvar uyaranlarında "algı yanılsaması" olarak görünür hale gelir.
+</Callout>
+
+## Sonuç
+
+Fotonun koni hücresinde yarattığı kimyasal değişimden V1'in kenar dedektörlerine, kokleanın tonotopik basamaklarından talamik kapının seçici süzgecine ve korteksin sürekli çalışan öngörücü modellerine kadar algı, dış gerçekliğin kopyası değil; dış sinyallerle içsel modellerin sürekli güncellenen ortak yapımıdır.

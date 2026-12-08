@@ -1,0 +1,820 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { FLASHCARD_DECKS, FLASHCARDS } from '../../data/flashcards';
+import { getCampusStyle } from '../../utils/categories';
+import { withBase } from '../../utils/url';
+
+const deckCounts: Record<string, number> = {
+  all: FLASHCARDS.length,
+};
+
+for (const card of FLASHCARDS) {
+  deckCounts[card.deck] = (deckCounts[card.deck] ?? 0) + 1;
+}
+
+const quizCardCount = FLASHCARDS.filter((c) => typeof c.isMyth === 'boolean').length;
+
+const clientCards = FLASHCARDS.map((card) => {
+  const campus = getCampusStyle(card.campusTag);
+  return {
+    id: card.id,
+    deck: card.deck,
+    categoryLabel: card.categoryLabel,
+    front: card.front,
+    back: card.back,
+    detail: card.detail,
+    campusTag: card.campusTag,
+    campusBadgeClass: campus.badgeClass,
+    campusDotClass: campus.dotClass,
+    isMyth: typeof card.isMyth === 'boolean' ? card.isMyth : null,
+    relatedUrl: card.relatedSlug ? withBase(`/makaleler/${card.relatedSlug}`) : null,
+  };
+});
+
+const serializedCards = JSON.stringify(clientCards).replace(/</g, '\\u003c');
+const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  title="Nörobilim Bilgi Kartları ve Nöromit Sınavı | HÜNÖR Yayın"
+  description="Beyin anatomisi, nadir nöropsikolojik sendromlar, popüler nöromitler, beynin perde arkası ve sinema vakaları üzerine etkileşimli 3D çalışma kartları."
+  canonicalPath="/flashcards"
+>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-zinc-200/80 bg-neural-grid py-12 dark:border-zinc-800/80 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <nav
+        aria-label="Sayfa konumu"
+        class="mb-5 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+      >
+        <a href={withBase('/')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+          Ana Sayfa
+        </a>
+        <span aria-hidden="true">›</span>
+        <span class="font-medium text-zinc-800 dark:text-zinc-200">Bilgi Kartları (Flashcards)</span>
+      </nav>
+
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 text-xs font-semibold tracking-wide text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-crimson dark:bg-red-400"></span>
+            Aktif Geri Çağırma &amp; Kanıta Dayalı Sınav
+          </span>
+          <h1 class="mt-4 font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
+            Nörobilim Bilgi Kartları
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
+            5 tematik destede toplam <strong class="text-zinc-950 dark:text-zinc-100">{FLASHCARDS.length}</strong> etkileşimli kart ile bilginizi pekiştirin veya
+            <strong class="text-zinc-950 dark:text-zinc-100">Nöromit Sınav Modu</strong>’nda popüler beyin efsanelerini test edin.
+          </p>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div
+          role="group"
+          aria-label="Etkileşim modu seçimi"
+          class="inline-flex self-start rounded-2xl border border-zinc-200 bg-white/90 p-1.5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+        >
+          <button
+            type="button"
+            id="mode-study-btn"
+            aria-pressed="true"
+            class="cursor-pointer rounded-xl bg-crimson px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all dark:bg-red-600 sm:text-sm"
+          >
+            Çalışma Modu
+          </button>
+          <button
+            type="button"
+            id="mode-quiz-btn"
+            aria-pressed="false"
+            class="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-zinc-700 transition-all hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50 sm:text-sm"
+          >
+            Nöromit Sınav Modu ({quizCardCount})
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Deck Area -->
+  <section class="py-10 sm:py-14">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <!-- Deck Selector Pills -->
+      <div class="mb-6">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Deste Seçimi
+          </h2>
+          <p id="deck-description" class="hidden text-xs text-zinc-500 dark:text-zinc-400 sm:block">
+            {FLASHCARD_DECKS[0].description}
+          </p>
+        </div>
+
+        <div id="deck-pills" class="flex flex-wrap gap-2" role="tablist" aria-label="Bilgi kartı desteleri">
+          {
+            FLASHCARD_DECKS.map((deck, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-deck-id={deck.id}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'deck-pill cursor-pointer inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all',
+                  idx === 0
+                    ? 'border-crimson bg-crimson text-white shadow-xs dark:border-red-500 dark:bg-red-600'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800',
+                ]}
+              >
+                <span>{deck.label}</span>
+                <span class="rounded-full bg-black/10 px-1.5 py-0.5 font-mono text-[10px] dark:bg-white/10">
+                  {deckCounts[deck.id] ?? 0}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Status & Progress Strip -->
+      <div class="mb-6 rounded-2xl border border-zinc-200/90 bg-white/90 p-4 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900/80">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span class="font-medium text-zinc-600 dark:text-zinc-400">
+              Kart: <strong id="card-counter" class="font-mono text-zinc-950 dark:text-zinc-50">1 / {FLASHCARDS.length}</strong>
+            </span>
+            <span class="font-medium text-zinc-600 dark:text-zinc-400">
+              Öğrenilen: <strong id="mastered-counter" class="font-mono text-emerald-700 dark:text-emerald-400">0 / {FLASHCARDS.length}</strong>
+            </span>
+            <span
+              id="quiz-score-badge"
+              class="hidden rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200"
+            >
+              Sınav Skoru: 0 / 0
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="shuffle-btn"
+              class="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+                <path d="m18 2 4 4-4 4" />
+                <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+                <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+                <path d="m18 14 4 4-4 4" />
+              </svg>
+              Karıştır
+            </button>
+
+            <button
+              type="button"
+              id="reset-progress-btn"
+              class="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:border-red-300 hover:text-crimson dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-red-700 dark:hover:text-red-400"
+            >
+              İlerlemeyi Sıfırla
+            </button>
+          </div>
+        </div>
+
+        <!-- Dual Progress Bar -->
+        <div class="mt-3 space-y-1.5">
+          <div class="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-label="Deste konumu">
+            <div
+              id="position-progress-bar"
+              class="h-full rounded-full bg-crimson transition-all duration-300 dark:bg-red-500"
+              style={`width: ${(1 / FLASHCARDS.length) * 100}%`}
+            ></div>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-label="Öğrenme ilerlemesi">
+            <div
+              id="mastery-progress-bar"
+              class="h-full rounded-full bg-emerald-600 transition-all duration-300 dark:bg-emerald-500"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Perspective Flip Card -->
+      <div class="flashcard-stage">
+        <div
+          id="flashcard-inner"
+          role="button"
+          tabindex="0"
+          aria-label="Bilgi kartını çevirmek için tıklayın veya Space tuşuna basın"
+          class="flashcard-inner cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson dark:focus-visible:outline-red-400"
+        >
+          <!-- FRONT FACE -->
+          <div class="flashcard-face flashcard-front flex min-h-[360px] flex-col justify-between rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-md dark:border-zinc-800 dark:bg-zinc-900/95 sm:min-h-[400px] sm:p-9">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  id="front-category"
+                  class="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                >
+                  {FLASHCARDS[0].categoryLabel}
+                </span>
+                <span
+                  id="front-campus"
+                  class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${getCampusStyle(FLASHCARDS[0].campusTag).badgeClass}`}
+                >
+                  <span id="front-campus-dot" class={`h-1.5 w-1.5 rounded-full ${getCampusStyle(FLASHCARDS[0].campusTag).dotClass}`}></span>
+                  <span id="front-campus-text">{FLASHCARDS[0].campusTag}</span>
+                </span>
+              </div>
+
+              <span
+                id="front-mastered-badge"
+                class="hidden items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+              >
+                ✓ Öğrenildi
+              </span>
+            </div>
+
+            <div class="my-auto py-8 text-center">
+              <p class="mb-3 text-[11px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+                Soru / Kavram
+              </p>
+              <h3
+                id="front-text"
+                class="mx-auto max-w-2xl font-serif text-xl font-semibold leading-snug text-zinc-950 dark:text-zinc-50 sm:text-3xl"
+              >
+                {FLASHCARDS[0].front}
+              </h3>
+
+              <!-- Quiz Mode Action Buttons (shown in Nöromit Sınav Modu before flip) -->
+              <div id="quiz-controls" class="mt-8 hidden flex-col items-center gap-3">
+                <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  Cevabı görmeden önce bilimsel tahminini seç:
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    id="quiz-btn-fact"
+                    class="cursor-pointer rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-2.5 text-sm font-semibold text-emerald-900 transition-all hover:bg-emerald-100 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/70"
+                  >
+                    Bilimsel Gerçek
+                  </button>
+                  <button
+                    type="button"
+                    id="quiz-btn-myth"
+                    class="cursor-pointer rounded-xl border border-red-300 bg-red-50 px-5 py-2.5 text-sm font-semibold text-red-900 transition-all hover:bg-red-100 dark:border-red-700/70 dark:bg-red-950/60 dark:text-red-200 dark:hover:bg-red-900/70"
+                  >
+                    Nöromit (Yanlış)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-zinc-100 pt-4 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+              <span>Cevabı görmek için karta tıkla</span>
+              <span class="hidden items-center gap-1.5 font-mono text-[11px] sm:inline-flex">
+                <kbd class="rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 dark:border-zinc-700 dark:bg-zinc-800">Space</kbd>
+                çevir
+              </span>
+            </div>
+          </div>
+
+          <!-- BACK FACE -->
+          <div class="flashcard-face flashcard-back flex min-h-[360px] flex-col justify-between rounded-3xl border border-crimson/30 bg-gradient-to-br from-white via-[#FAF9F6] to-red-50/40 p-6 shadow-md dark:border-red-500/35 dark:from-zinc-900 dark:via-[#12151B] dark:to-red-950/20 sm:min-h-[400px] sm:p-9">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 text-xs font-semibold text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
+                Yanıt &amp; Mekanizma
+              </span>
+              <span id="back-quiz-feedback" class="hidden rounded-full px-3 py-1 text-xs font-bold"></span>
+            </div>
+
+            <div class="my-auto py-6">
+              <h3
+                id="back-text"
+                class="font-serif text-xl font-bold leading-snug text-zinc-950 dark:text-zinc-50 sm:text-2xl"
+              >
+                {FLASHCARDS[0].back}
+              </h3>
+              <p
+                id="back-detail"
+                class="mt-4 rounded-2xl border border-zinc-200/80 bg-white/85 p-4 text-sm leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 sm:text-[0.95rem]"
+              >
+                {FLASHCARDS[0].detail}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
+              <a
+                id="back-article-link"
+                href={FLASHCARDS[0].relatedSlug ? withBase(`/makaleler/${FLASHCARDS[0].relatedSlug}`) : '#'}
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-crimson transition-colors hover:underline dark:text-red-400"
+              >
+                <span>İlgili Makaleyi Oku</span>
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Ön yüze dönmek için tekrar tıkla
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation & Mastery Action Controls -->
+      <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            id="prev-btn"
+            class="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-2xs transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Önceki</span>
+          </button>
+
+          <button
+            type="button"
+            id="flip-btn"
+            class="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+          >
+            Kartı Çevir
+          </button>
+
+          <button
+            type="button"
+            id="next-btn"
+            class="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-2xs transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <span>Sonraki</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            id="repeat-btn"
+            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:bg-amber-900/70 sm:flex-initial"
+          >
+            Tekrar Et ↻
+          </button>
+          <button
+            type="button"
+            id="master-btn"
+            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:flex-initial"
+          >
+            Biliyorum ✓
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts Footer -->
+      <p class="mt-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+        Klavye kısayolları:
+        <kbd class="mx-1 rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-zinc-700 dark:bg-zinc-900">Space</kbd>
+        kartı çevirir,
+        <kbd class="mx-1 rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-zinc-700 dark:bg-zinc-900">←</kbd>
+        ve
+        <kbd class="mx-1 rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-zinc-700 dark:bg-zinc-900">→</kbd>
+        kartlar arasında geçiş yapar. İlerlemeniz tarayıcınızda saklanır.
+      </p>
+    </div>
+  </section>
+
+  <script type="application/json" id="flashcards-payload" set:html={serializedCards}></script>
+  <script type="application/json" id="flashdecks-payload" set:html={serializedDecks}></script>
+
+  <style>
+    .flashcard-stage {
+      perspective: 1200px;
+    }
+
+    .flashcard-inner {
+      display: grid;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      grid-column: 1 / 1;
+      grid-row: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flashcard-front {
+      transform: rotateY(0deg);
+      pointer-events: auto;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+      pointer-events: none;
+    }
+
+    .flashcard-inner.is-flipped .flashcard-front {
+      pointer-events: none;
+    }
+
+    .flashcard-inner.is-flipped .flashcard-back {
+      pointer-events: auto;
+    }
+  </style>
+
+  <script>
+    interface ClientCard {
+      id: string;
+      deck: string;
+      categoryLabel: string;
+      front: string;
+      back: string;
+      detail: string;
+      campusTag: string;
+      campusBadgeClass: string;
+      campusDotClass: string;
+      isMyth: boolean | null;
+      relatedUrl: string | null;
+    }
+
+    interface ClientDeck {
+      id: string;
+      label: string;
+      description: string;
+    }
+
+    (function () {
+      const STORAGE_KEY = 'hunor-flashcards-mastered';
+      const cardsEl = document.getElementById('flashcards-payload');
+      const decksEl = document.getElementById('flashdecks-payload');
+      if (!cardsEl || !decksEl) return;
+
+      const allCards: ClientCard[] = JSON.parse(cardsEl.textContent || '[]');
+      const allDecks: ClientDeck[] = JSON.parse(decksEl.textContent || '[]');
+      if (allCards.length === 0) return;
+
+      // DOM elements
+      const modeStudyBtn = document.getElementById('mode-study-btn') as HTMLButtonElement | null;
+      const modeQuizBtn = document.getElementById('mode-quiz-btn') as HTMLButtonElement | null;
+      const deckDescriptionEl = document.getElementById('deck-description');
+      const deckPills = Array.from(document.querySelectorAll<HTMLButtonElement>('.deck-pill'));
+
+      const cardCounterEl = document.getElementById('card-counter');
+      const masteredCounterEl = document.getElementById('mastered-counter');
+      const quizScoreBadgeEl = document.getElementById('quiz-score-badge');
+      const positionBarEl = document.getElementById('position-progress-bar') as HTMLElement | null;
+      const masteryBarEl = document.getElementById('mastery-progress-bar') as HTMLElement | null;
+
+      const flashcardInner = document.getElementById('flashcard-inner');
+      const frontCategoryEl = document.getElementById('front-category');
+      const frontCampusEl = document.getElementById('front-campus');
+      const frontCampusDotEl = document.getElementById('front-campus-dot');
+      const frontCampusTextEl = document.getElementById('front-campus-text');
+      const frontMasteredBadgeEl = document.getElementById('front-mastered-badge');
+      const frontTextEl = document.getElementById('front-text');
+
+      const quizControlsEl = document.getElementById('quiz-controls');
+      const quizBtnFact = document.getElementById('quiz-btn-fact') as HTMLButtonElement | null;
+      const quizBtnMyth = document.getElementById('quiz-btn-myth') as HTMLButtonElement | null;
+      const backQuizFeedbackEl = document.getElementById('back-quiz-feedback');
+
+      const backTextEl = document.getElementById('back-text');
+      const backDetailEl = document.getElementById('back-detail');
+      const backArticleLink = document.getElementById('back-article-link') as HTMLAnchorElement | null;
+
+      const prevBtn = document.getElementById('prev-btn') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('next-btn') as HTMLButtonElement | null;
+      const flipBtn = document.getElementById('flip-btn') as HTMLButtonElement | null;
+      const shuffleBtn = document.getElementById('shuffle-btn') as HTMLButtonElement | null;
+      const repeatBtn = document.getElementById('repeat-btn') as HTMLButtonElement | null;
+      const masterBtn = document.getElementById('master-btn') as HTMLButtonElement | null;
+      const resetProgressBtn = document.getElementById('reset-progress-btn') as HTMLButtonElement | null;
+
+      let activeDeckId = 'all';
+      let mode: 'study' | 'quiz' = 'study';
+      let currentCards: ClientCard[] = [...allCards];
+      let currentIndex = 0;
+      let isFlipped = false;
+
+      let quizAnswered = new Map<string, { guessMyth: boolean; correct: boolean }>();
+
+      function loadMastered(): Set<string> {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? new Set(parsed.filter((x) => typeof x === 'string')) : new Set();
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveMastered(set: Set<string>) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+        } catch {
+          // Ignore storage quota / private mode issues
+        }
+      }
+
+      const masteredIds = loadMastered();
+
+      function updateModeButtons() {
+        const isQuiz = mode === 'quiz';
+        if (modeStudyBtn && modeQuizBtn) {
+          modeStudyBtn.setAttribute('aria-pressed', isQuiz ? 'false' : 'true');
+          modeQuizBtn.setAttribute('aria-pressed', isQuiz ? 'true' : 'false');
+
+          if (isQuiz) {
+            modeStudyBtn.className =
+              'cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-zinc-700 transition-all hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50 sm:text-sm';
+            modeQuizBtn.className =
+              'cursor-pointer rounded-xl bg-crimson px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all dark:bg-red-600 sm:text-sm';
+          } else {
+            modeStudyBtn.className =
+              'cursor-pointer rounded-xl bg-crimson px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all dark:bg-red-600 sm:text-sm';
+            modeQuizBtn.className =
+              'cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-zinc-700 transition-all hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50 sm:text-sm';
+          }
+        }
+
+        if (quizScoreBadgeEl) {
+          quizScoreBadgeEl.classList.toggle(
+            'hidden',
+            !(mode === 'quiz' || activeDeckId === 'noromitler')
+          );
+        }
+      }
+
+      function updateDeckPills() {
+        deckPills.forEach((pill) => {
+          const id = pill.getAttribute('data-deck-id');
+          const active = id === activeDeckId;
+          pill.setAttribute('aria-selected', active ? 'true' : 'false');
+          pill.className = active
+            ? 'deck-pill cursor-pointer inline-flex items-center gap-2 rounded-full border border-crimson bg-crimson px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all dark:border-red-500 dark:bg-red-600'
+            : 'deck-pill cursor-pointer inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-all hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800';
+        });
+
+        const deckMeta = allDecks.find((d) => d.id === activeDeckId);
+        if (deckDescriptionEl && deckMeta) {
+          deckDescriptionEl.textContent = deckMeta.description;
+        }
+      }
+
+      function rebuildDeck(shuffle = false) {
+        if (mode === 'quiz') {
+          currentCards = allCards.filter((c) => c.isMyth !== null);
+        } else if (activeDeckId === 'all') {
+          currentCards = [...allCards];
+        } else {
+          currentCards = allCards.filter((c) => c.deck === activeDeckId);
+        }
+
+        if (shuffle) {
+          for (let i = currentCards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = currentCards[i];
+            currentCards[i] = currentCards[j];
+            currentCards[j] = tmp;
+          }
+        }
+
+        currentIndex = 0;
+        setFlipped(false);
+        renderCard();
+      }
+
+      function setFlipped(next: boolean) {
+        isFlipped = next;
+        if (flashcardInner) {
+          flashcardInner.classList.toggle('is-flipped', isFlipped);
+        }
+      }
+
+      function updateQuizScoreUI() {
+        if (!quizScoreBadgeEl) return;
+        const totalAnswered = quizAnswered.size;
+        let correctCount = 0;
+        quizAnswered.forEach((entry) => {
+          if (entry.correct) correctCount++;
+        });
+        quizScoreBadgeEl.textContent = `Sınav Skoru: ${correctCount} / ${totalAnswered}`;
+      }
+
+      function renderCard() {
+        const card = currentCards[currentIndex];
+        if (!card) return;
+
+        const total = currentCards.length;
+        const masteredInDeck = currentCards.filter((c) => masteredIds.has(c.id)).length;
+        const isMastered = masteredIds.has(card.id);
+
+        if (cardCounterEl) {
+          cardCounterEl.textContent = `${currentIndex + 1} / ${total}`;
+        }
+        if (masteredCounterEl) {
+          masteredCounterEl.textContent = `${masteredInDeck} / ${total}`;
+        }
+        if (positionBarEl) {
+          positionBarEl.style.width = `${((currentIndex + 1) / total) * 100}%`;
+        }
+        if (masteryBarEl) {
+          masteryBarEl.style.width = `${(masteredInDeck / total) * 100}%`;
+        }
+
+        if (frontCategoryEl) frontCategoryEl.textContent = card.categoryLabel;
+        if (frontCampusEl) {
+          frontCampusEl.className = `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${card.campusBadgeClass}`;
+        }
+        if (frontCampusDotEl) {
+          frontCampusDotEl.className = `h-1.5 w-1.5 rounded-full ${card.campusDotClass}`;
+        }
+        if (frontCampusTextEl) frontCampusTextEl.textContent = card.campusTag;
+
+        if (frontMasteredBadgeEl) {
+          frontMasteredBadgeEl.classList.toggle('hidden', !isMastered);
+          frontMasteredBadgeEl.classList.toggle('inline-flex', isMastered);
+        }
+
+        if (frontTextEl) frontTextEl.textContent = card.front;
+        if (backTextEl) backTextEl.textContent = card.back;
+        if (backDetailEl) backDetailEl.textContent = card.detail;
+
+        if (backArticleLink) {
+          if (card.relatedUrl) {
+            backArticleLink.href = card.relatedUrl;
+            backArticleLink.classList.remove('hidden');
+            backArticleLink.classList.add('inline-flex');
+          } else {
+            backArticleLink.classList.add('hidden');
+            backArticleLink.classList.remove('inline-flex');
+          }
+        }
+
+        // Quiz controls visibility: show whenever card supports myth/fact AND (mode === 'quiz' || activeDeckId === 'noromitler')
+        const showQuizControls = card.isMyth !== null && (mode === 'quiz' || activeDeckId === 'noromitler');
+        if (quizControlsEl) {
+          quizControlsEl.classList.toggle('hidden', !showQuizControls);
+          quizControlsEl.classList.toggle('flex', showQuizControls);
+        }
+
+        // Quiz feedback on back
+        const result = quizAnswered.get(card.id);
+        if (backQuizFeedbackEl) {
+          if (showQuizControls && result) {
+            backQuizFeedbackEl.classList.remove('hidden');
+            if (result.correct) {
+              backQuizFeedbackEl.textContent = '✓ Doğru Tahmin!';
+              backQuizFeedbackEl.className =
+                'rounded-full border border-emerald-300 bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200';
+            } else {
+              backQuizFeedbackEl.textContent = '✕ Yanlış Tahmin';
+              backQuizFeedbackEl.className =
+                'rounded-full border border-red-300 bg-red-100 px-3 py-1 text-xs font-bold text-red-900 dark:border-red-700 dark:bg-red-950/70 dark:text-red-200';
+            }
+          } else {
+            backQuizFeedbackEl.classList.add('hidden');
+          }
+        }
+
+        updateQuizScoreUI();
+      }
+
+      function goNext() {
+        if (currentCards.length === 0) return;
+        currentIndex = (currentIndex + 1) % currentCards.length;
+        setFlipped(false);
+        renderCard();
+      }
+
+      function goPrev() {
+        if (currentCards.length === 0) return;
+        currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+        setFlipped(false);
+        renderCard();
+      }
+
+      function answerQuiz(guessMyth: boolean, event: MouseEvent) {
+        event.stopPropagation();
+        const card = currentCards[currentIndex];
+        if (!card || card.isMyth === null) return;
+
+        const correct = card.isMyth === guessMyth;
+        quizAnswered.set(card.id, { guessMyth, correct });
+        if (correct) {
+          masteredIds.add(card.id);
+          saveMastered(masteredIds);
+        }
+        renderCard();
+        setFlipped(true);
+      }
+
+      // Event Listeners
+      deckPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const deckId = pill.getAttribute('data-deck-id') || 'all';
+          activeDeckId = deckId;
+          if (mode === 'quiz' && deckId !== 'noromitler') {
+            mode = 'study';
+          }
+          updateModeButtons();
+          updateDeckPills();
+          rebuildDeck(false);
+        });
+      });
+
+      modeStudyBtn?.addEventListener('click', () => {
+        mode = 'study';
+        updateModeButtons();
+        updateDeckPills();
+        rebuildDeck(false);
+      });
+
+      modeQuizBtn?.addEventListener('click', () => {
+        mode = 'quiz';
+        activeDeckId = 'noromitler';
+        updateModeButtons();
+        updateDeckPills();
+        rebuildDeck(false);
+      });
+
+      flashcardInner?.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        if (target && target.closest('a, button')) return;
+        setFlipped(!isFlipped);
+      });
+
+      flashcardInner?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          setFlipped(!isFlipped);
+        }
+      });
+
+      backArticleLink?.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      quizBtnFact?.addEventListener('click', (e) => answerQuiz(false, e));
+      quizBtnMyth?.addEventListener('click', (e) => answerQuiz(true, e));
+
+      prevBtn?.addEventListener('click', goPrev);
+      nextBtn?.addEventListener('click', goNext);
+      flipBtn?.addEventListener('click', () => setFlipped(!isFlipped));
+
+      shuffleBtn?.addEventListener('click', () => rebuildDeck(true));
+
+      masterBtn?.addEventListener('click', () => {
+        const card = currentCards[currentIndex];
+        if (!card) return;
+        masteredIds.add(card.id);
+        saveMastered(masteredIds);
+        goNext();
+      });
+
+      repeatBtn?.addEventListener('click', () => {
+        const card = currentCards[currentIndex];
+        if (!card) return;
+        masteredIds.delete(card.id);
+        saveMastered(masteredIds);
+        goNext();
+      });
+
+      resetProgressBtn?.addEventListener('click', () => {
+        masteredIds.clear();
+        quizAnswered.clear();
+        saveMastered(masteredIds);
+        setFlipped(false);
+        renderCard();
+      });
+
+      // Global Keyboard Shortcuts (Space, ArrowLeft, ArrowRight)
+      document.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement?.tagName?.toLowerCase();
+        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+        // Ignore if search modal or another dialog is open
+        if (document.querySelector('[role="dialog"]:not([hidden])')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setFlipped(!isFlipped);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goNext();
+        }
+      });
+
+      updateModeButtons();
+      updateDeckPills();
+      renderCard();
+    })();
+  </script>
+</BaseLayout>

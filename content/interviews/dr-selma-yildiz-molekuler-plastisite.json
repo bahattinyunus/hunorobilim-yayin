@@ -1,0 +1,30 @@
+{
+  "name": "Dr. Öğr. Üyesi Selma Yıldız",
+  "title": "Moleküler Biyoloji ve Genetik Bölümü Öğretim Üyesi",
+  "institution": "Hacettepe Üniversitesi Fen Fakültesi, Moleküler Biyoloji ve Genetik Bölümü",
+  "campus": "Beytepe",
+  "field": "Hücresel Nörobiyoloji, Sinaptik Plastisite ve Optogenetik",
+  "date": "2026-11-10",
+  "summary": "Beytepe Fen Fakültesi’nde sinaptik plastisitenin moleküler anahtarlarını, CaMKII sinyalizasyonunu ve optogenetik devre manipülasyonlarını inceleyen Dr. Öğr. Üyesi Selma Yıldız ile hücresel bellek izleri üzerine söyleşi.",
+  "coverImage": "/images/articles/sinaptik-plastisite-ltp-kapak.png",
+  "favoriteRegion": "Hipokampal Schaffer Kollateral–CA1 Sinapsları ve Dentat Girus",
+  "advice": "Deneysel protokolleriniz başarısız olduğunda veriyi zorlamak yerine mekanizmayı sorgulayın; bir sinapsın neden LTP'ye direndiğini anlamak, bazen beklenen sonucu almaktan çok daha öğreticidir.",
+  "qa": [
+    {
+      "question": "Hipokampal CA1 sinapslarında NMDA reseptör alt birimleri ve CaMKII otonom aktivasyonu, belleğin hücresel kodlanmasında nasıl bir hassasiyet sağlar?",
+      "answer": "NMDA reseptörü, hem presinaptik glutamat bağlanmasını hem de postsinaptik depolarizasyonu (Mg²⁺ blokajının kalkmasını) aynı anda gerektiren mükemmel bir moleküler çakışma dedektörüdür. Ancak hikâye yalnızca kalsiyum girişiyle bitmez; reseptörün GluN2A ve GluN2B alt birim oranı, içeri giren Ca²⁺ akımının kinetiğini ve dolayısıyla sinapsın plastisite eşiğini belirler. İçeri giren kalsiyum kalmodüline bağlanıp CaMKII holoenziminin Thr286 kalıntısında otofosforilasyonu tetiklediğinde, enzim kalsiyum düzeyi normale dönse bile aktif kalmaya devam eder. Bu biyokimyasal hafıza, AMPA reseptörlerinin sinaptik membrana yerleştirilmesini ve dendritik dikenin yapısal büyümesini koordine eder."
+    },
+    {
+      "question": "Laboratuvarınızda optogenetik yaklaşımları sinaptik plastisite ve engram hücre araştırmalarına nasıl entegre ediyorsunuz?",
+      "answer": "Geleneksel elektriksel tetanik uyarım, elektrot çevresindeki tüm akson demetini ayrım gözetmeksizin aktive eder. Oysa c-Fos gibi erken yanıt genlerinin promotörleri altında Channelrhodopsin-2 (ChR2) ifade ettirdiğimizde, yalnızca belirli bir öğrenme penceresi sırasında aktif olan nöron topluluklarını—yani bellek engramı adaylarını—seçici olarak etiketleyebiliyoruz. Ardından mavi ışık darbeleriyle yalnızca bu etiketli Schaffer kollaterallerini milisaniye hassasiyetinde uyararak, öğrenme sonrası o spesifik sinaps alt kümesinde AMPA/NMDA akım oranının nasıl değiştiğini doğrudan ölçebiliyoruz."
+    },
+    {
+      "question": "Erken faz LTP’den saatler süren geç faz LTP’ye (L-LTP) geçişte lokal dendritik protein sentezi neden bu kadar kritik?",
+      "answer": "Bir piramidal nöronun binlerce sinapsı vardır ve öğrenme sırasında bunların yalnızca belirli bir alt kümesi güçlenir. Eğer yeni proteinler yalnızca hücre gövdesinde sentezlenseydi, aksonal veya dendritik taşınım hem çok yavaş kalır hem de sinaptik özgüllük risk altına girerdi. Dendritlerin içinde hazır bekleyen mRNA’lar ve lokal ribozomlar, mTORC1 ve ERK/MAPK yolakları üzerinden hızla aktive edilerek tam olarak uyarılan dikenin tabanında Arc, PKMζ veya aktin düzenleyici proteinlerin sentezini sağlar. Böylece sinaptik etiketleme ve yakalama (synaptic tagging and capture) mekanizmasıyla hücre, hem hızlı hem de son derece hedefe yönelik bir yapısal yeniden modellenme gerçekleştirir."
+    },
+    {
+      "question": "Hücresel ve moleküler nörobiyoloji alanında laboratuvara ilk kez adım atacak lisans öğrencilerine hangi temel alışkanlıkları edinmelerini önerirsiniz?",
+      "answer": "Öncelikle sabırlı ve dürüst bir laboratuvar defteri tutma disiplini kazanmalılar; çünkü tekrarlanabilirlik moleküler biyolojinin omurgasıdır. Pipet kalibrasyonundan tampon çözelti pH’ına kadar küçük görünen her ayrıntı, yama-kenetleme (patch-clamp) veya immünofloresan sonuçlarını baştan sona değiştirebilir. İkinci olarak, yalnızca protokol adımlarını ezberlemek yerine her reaktifin hücre zarında veya protein kompleksinde neden kullanıldığını sorgulamalarını öneririm. Mekanizmayı kavrayan bir öğrenci, sorun çıktığında çözümü de kendisi üretir."
+    }
+  ]
+}

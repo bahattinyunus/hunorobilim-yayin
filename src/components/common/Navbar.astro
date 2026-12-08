@@ -7,6 +7,22 @@ const currentPath = stripBase(Astro.url.pathname);
 const navLinks = [
   { label: 'Ana Sayfa', href: '/' },
   { label: 'Makaleler', href: '/makaleler' },
+  { label: '3D Beyin', href: '/beyin-haritasi' },
+  { label: 'Seriler', href: '/seriler' },
+  { label: 'Flashcards', href: '/flashcards' },
+  { label: 'ICYMI', href: '/icymi' },
+  { label: 'Söyleşiler', href: '/soylesiler' },
+  { label: 'Hakkında', href: '/hakkinda' },
+];
+
+const mobileNavLinks = [
+  { label: 'Ana Sayfa', href: '/' },
+  { label: 'Makaleler', href: '/makaleler' },
+  { label: '3D Beyin', href: '/beyin-haritasi' },
+  { label: 'Seriler', href: '/seriler' },
+  { label: 'Flashcards', href: '/flashcards' },
+  { label: 'ICYMI', href: '/icymi' },
+  { label: 'Söyleşiler', href: '/soylesiler' },
   { label: 'Disiplinler', href: '/kategoriler' },
   { label: 'Yazarlar', href: '/yazarlar' },
   { label: 'Etkinlikler', href: '/etkinlikler' },
@@ -28,7 +44,7 @@ function isActive(href: string): boolean {
     <!-- Brand -->
     <a
       href={withBase('/')}
-      class="group flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] dark:focus-visible:outline-red-400"
+      class="group flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] dark:focus-visible:outline-red-400"
     >
       <img
         src={withBase('/assets/hunor-logo.png')}
@@ -48,7 +64,7 @@ function isActive(href: string): boolean {
     </a>
 
     <!-- Desktop Navigation -->
-    <nav aria-label="Ana gezinme" class="hidden items-center gap-1 lg:flex">
+    <nav aria-label="Ana gezinme" class="hidden items-center gap-0.5 lg:flex xl:gap-1">
       {
         navLinks.map((item) => {
           const active = isActive(item.href);
@@ -57,7 +73,7 @@ function isActive(href: string): boolean {
               href={withBase(item.href)}
               aria-current={active ? 'page' : undefined}
               class:list={[
-                'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] dark:focus-visible:outline-red-400',
+                'whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] dark:focus-visible:outline-red-400 xl:px-3 xl:text-sm',
                 active
                   ? 'bg-[#8B0000]/10 text-[#8B0000] font-semibold dark:bg-red-500/15 dark:text-red-300'
                   : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-50',
@@ -71,7 +87,7 @@ function isActive(href: string): boolean {
     </nav>
 
     <!-- Right Actions -->
-    <div class="flex items-center gap-2">
+    <div class="flex shrink-0 items-center gap-2">
       <button
         type="button"
         data-search-open
@@ -154,7 +170,7 @@ function isActive(href: string): boolean {
   >
     <nav aria-label="Mobil gezinme" class="flex flex-col gap-1">
       {
-        navLinks.map((item) => {
+        mobileNavLinks.map((item) => {
           const active = isActive(item.href);
           return (
             <a

@@ -1,0 +1,17 @@
+{
+  "title": "Bağırsaktan Beyne Milisaniyelik İletişim: Nöropod Hücreleri ve Vagus Siniri Üzerinden Besin Algılama",
+  "originalTitle": "A gut-brain neural circuit for nutrient sensory transduction",
+  "journal": "Science",
+  "year": 2018,
+  "doi": "10.1126/science.aat5236",
+  "date": "2026-10-28",
+  "category": "Hücresel ve Moleküler Nörobiyoloji",
+  "campus": "Sıhhiye",
+  "takeaway": "Bağırsak epitelindeki enteroendokrin nöropod hücreleri, yalnızca yavaş hormon salınımıyla değil, vagal afferent nöronlarla doğrudan glutamaterjik sinaps kurarak milisaniyeler içinde beyne besin sinyali iletmektedir.",
+  "keyFindings": [
+    "Rabies virüs izleme ve elektrofizyolojik kayıtlar, bağırsak nöropod hücrelerinin nodose gangliondaki vagus siniri nöronlarıyla monosinaptik bağlantı kurduğunu kanıtlamıştır.",
+    "Luminal şeker uyarımı karşısında nöropod hücreleri, CCK veya GLP-1 gibi peptit hormonlardan bağımsız olarak hızlı glutamat salınımıyla vagal aksiyon potansiyellerini tetiklemiştir.",
+    "Glutamat reseptör antagonistleri bu hızlı vagal sinyali tamamen bloke ederken, optogenetik nöropod susturulması besin kaynaklı beyin sapı aktivasyonunu ortadan kaldırmıştır."
+  ],
+  "whyItMatters": "Bağırsak-beyin ekseninin sadece yavaş endokrin veya mikrobiyal metabolitlerle değil, gerçek bir duyu organı gibi hızlı sinaptik iletimle çalıştığını göstererek metabolik hastalıklar, yeme davranışları ve vagus siniri stimülasyonu araştırmalarına yeni bir kapı açmıştır."
+}

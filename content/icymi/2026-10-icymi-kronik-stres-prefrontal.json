@@ -1,0 +1,17 @@
+{
+  "title": "Kronik Stres Sinyal Yolakları Prefrontal Korteksin Sinaptik Mimarisini ve Yürütücü İşlevlerini Nasıl Bozar?",
+  "originalTitle": "Stress signalling pathways that impair prefrontal cortex structure and function",
+  "journal": "Nature Reviews Neuroscience",
+  "year": 2009,
+  "doi": "10.1038/nrn2648",
+  "date": "2026-10-12",
+  "category": "Bilişsel Nörobilim",
+  "campus": "Ortak",
+  "takeaway": "Kontrol edilemeyen stres altında artan katekolamin (noradrenalin/dopamin) ve glukokortikoid salınımı, prefrontal korteksteki iyon kanallarını açarak çalışma belleği ağlarını saniyeler içinde sustururken kronik dönemde dendritik diken kaybına yol açar.",
+  "keyFindings": [
+    "Akut stres sırasında yüksek düzeyde salınan noradrenalin ve dopamin, α1-adrenerjik ve D1 reseptörleri üzerinden cAMP–PKC sinyal kaskadını aşırı aktive ederek HCN potasyum/katyon kanallarını açar ve prefrontal nöron ateşlemesini söndürür.",
+    "Prefrontal kontrol devreleri baskılanırken aynı nörokimyasal ortam amigdala ve bazal gangliyonlardaki alışkanlık ve korku devrelerini tersine güçlendirir.",
+    "Kronik stres maruziyeti, prefrontal piramidal nöronların apikal dendritlerinde geri dönüşümlü ancak belirgin bir diken yoğunluğu ve dallanma kaybı oluşturur."
+  ],
+  "whyItMatters": "Sınav stresi, tükenmişlik, majör depresyon ve travma sonrası stres bozukluğunda neden düşünme esnekliğinin hızla düştüğünü hücresel reseptör ve kanal düzeyinde açıklayarak hem farmakolojik (ör. α2A agonisti guanfasin) hem de bilişsel stres müdahalelerine temel oluşturmaktadır."
+}

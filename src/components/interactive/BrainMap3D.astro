@@ -1,0 +1,1662 @@
+---
+import { BRAIN_REGIONS, type BrainRegion } from '../../data/brainAtlas';
+import { withBase } from '../../utils/url';
+
+interface RelatedArticleMeta {
+  slug: string;
+  title: string;
+  url: string;
+}
+
+export interface ResolvedBrainRegion extends BrainRegion {
+  relatedArticles: RelatedArticleMeta[];
+}
+
+interface Props {
+  titleMap?: Record<string, string>;
+  initialRegionId?: string;
+}
+
+const { titleMap = {}, initialRegionId = 'prefrontal-korteks' } = Astro.props;
+
+function formatFallbackTitle(slug: string): string {
+  const withoutDate = slug.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+  return withoutDate
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toLocaleUpperCase('tr-TR') + word.slice(1))
+    .join(' ');
+}
+
+const resolvedRegions: ResolvedBrainRegion[] = BRAIN_REGIONS.map((region) => ({
+  ...region,
+  relatedArticles: region.relatedArticleSlugs.map((slug) => ({
+    slug,
+    title: titleMap[slug] ?? formatFallbackTitle(slug),
+    url: withBase(`/makaleler/${slug}`),
+  })),
+}));
+
+const initialRegion =
+  resolvedRegions.find((region) => region.id === initialRegionId) ?? resolvedRegions[0];
+
+const corticalRegions = resolvedRegions.filter((r) => r.layer === 'cortical');
+const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortical');
+---
+
+<section
+  id="brain-atlas-explorer"
+  data-brain-atlas-root
+  data-initial-region={initialRegion.id}
+  class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
+>
+  <!-- Left: 3D Interactive Canvas Viewport (8/12) -->
+  <div
+    class="relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm dark:border-zinc-800/90 dark:bg-[#0D0F12] lg:col-span-8"
+  >
+    <!-- Top Viewport Telemetry Header -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-zinc-50/80 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/60"
+    >
+      <div class="flex items-center gap-2.5">
+        <span class="relative flex h-2.5 w-2.5">
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+          ></span>
+          <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+        </span>
+        <span class="font-mono text-xs font-semibold tracking-wide text-zinc-800 dark:text-zinc-200">
+          HÜNÖR 3D NÖROANATOMİ MOTORU
+        </span>
+        <span
+          data-mode-badge
+          class="hidden rounded-full border border-zinc-300/80 bg-white px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:inline-flex"
+        >
+          Kortikal Yüzey Modu
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+        <span class="hidden sm:inline">Sürükle: Döndür</span>
+        <span class="hidden sm:inline" aria-hidden="true">•</span>
+        <span class="hidden sm:inline">Tekerlek: Yakınlaştır</span>
+        <span class="hidden md:inline" aria-hidden="true">•</span>
+        <span class="hidden md:inline">Noktaya Tıkla: İncele</span>
+      </div>
+    </div>
+
+    <!-- Canvas Stage -->
+    <div
+      data-canvas-stage
+      class="relative h-[430px] w-full select-none overflow-hidden bg-gradient-to-br from-[#F4F1EA] via-[#F9F7F2] to-[#ECE7DC] dark:from-[#0A0C10] dark:via-[#0F131A] dark:to-[#141925] sm:h-[520px] lg:h-[600px]"
+    >
+      <canvas
+        data-brain-canvas
+        class="block h-full w-full touch-none cursor-grab active:cursor-grabbing"
+        aria-label="Etkileşimli 3 boyutlu beyin atlası"
+      ></canvas>
+
+      <!-- Active Region HUD Chip (Top-Left inside Canvas) -->
+      <div
+        class="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/85 px-3 py-1.5 backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/80"
+      >
+        <span
+          data-hud-dot
+          class="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-zinc-900"
+          style={`background-color: ${initialRegion.color}`}
+        ></span>
+        <div class="min-w-0">
+          <p
+            data-hud-name
+            class="truncate text-xs font-bold text-zinc-900 dark:text-zinc-100"
+          >
+            {initialRegion.name}
+          </p>
+          <p
+            data-hud-latin
+            class="truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400"
+          >
+            {initialRegion.latinName} · {initialRegion.lobeLabel}
+          </p>
+        </div>
+      </div>
+
+      <!-- Legend (Top-Right inside Canvas) -->
+      <div
+        class="pointer-events-none absolute right-3 top-3 hidden flex-col gap-1.5 rounded-xl border border-zinc-200/80 bg-white/80 px-3 py-2 text-[11px] backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/75 sm:flex"
+      >
+        <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
+          <span class="h-2 w-2 rounded-full bg-red-500 ring-2 ring-red-500/25"></span>
+          <span>Kortikal Düğüm ({corticalRegions.length})</span>
+        </div>
+        <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
+          <span class="h-2 w-2 rotate-45 rounded-[2px] bg-amber-400 ring-2 ring-amber-400/30"></span>
+          <span>Derin / Subkortikal ({subcorticalRegions.length})</span>
+        </div>
+        <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
+          <span class="h-0.5 w-3 rounded-full bg-cyan-500"></span>
+          <span>Sinaptik Bağlantı Ağı</span>
+        </div>
+      </div>
+
+      <!-- Hover Tooltip -->
+      <div
+        data-hover-tooltip
+        hidden
+        class="pointer-events-none absolute z-20 max-w-[230px] -translate-x-1/2 -translate-y-full rounded-xl border border-zinc-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95"
+      >
+        <div class="flex items-center gap-2">
+          <span data-tooltip-dot class="h-2.5 w-2.5 shrink-0 rounded-full"></span>
+          <span data-tooltip-title class="text-xs font-bold text-zinc-950 dark:text-zinc-50"></span>
+        </div>
+        <p data-tooltip-sub class="mt-0.5 text-[11px] italic text-zinc-500 dark:text-zinc-400"></p>
+        <p class="mt-1 font-mono text-[10px] font-semibold text-[#8B0000] dark:text-red-400">
+          İncelemek için tıklayın →
+        </p>
+      </div>
+
+      <!-- Bottom HUD Control Dock -->
+      <div
+        class="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2"
+      >
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-btn-cutaway
+            aria-pressed="false"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-xs backdrop-blur-md transition-all hover:border-[#8B0000]/50 hover:text-[#8B0000] dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:text-red-300"
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span data-cutaway-label>Kortikal / Derin Yapılar (Kesit)</span>
+          </button>
+
+          <button
+            type="button"
+            data-btn-autorotate
+            aria-pressed="true"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#8B0000]/30 bg-[#8B0000]/10 px-3 py-1.5 text-xs font-semibold text-[#8B0000] shadow-xs backdrop-blur-md transition-all dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300"
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span>Otomatik Döndür</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <div
+            class="inline-flex items-center overflow-hidden rounded-xl border border-zinc-300/90 bg-white/90 shadow-xs backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/90"
+          >
+            <button
+              type="button"
+              data-btn-zoom-out
+              aria-label="Uzaklaştır"
+              class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              −
+            </button>
+            <span
+              data-zoom-readout
+              class="border-x border-zinc-200/80 px-2 py-1.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-700/80 dark:text-zinc-300"
+            >
+              100%
+            </span>
+            <button
+              type="button"
+              data-btn-zoom-in
+              aria-label="Yakınlaştır"
+              class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-btn-reset
+            class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs backdrop-blur-md transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+          >
+            Sıfırla
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Region Inspector Sidebar (4/12) -->
+  <aside
+    aria-label="Seçili beyin bölgesi ayrıntıları"
+    class="flex flex-col gap-4 lg:col-span-4"
+  >
+    <!-- Quick-Select Region Selector Card -->
+    <div
+      class="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-zinc-800/90 dark:bg-zinc-900/80"
+    >
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Hızlı Bölge Seçimi
+        </h2>
+        <div
+          class="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-0.5 text-[11px] dark:border-zinc-700 dark:bg-zinc-800/80"
+          role="tablist"
+          aria-label="Bölge katmanı filtresi"
+        >
+          <button
+            type="button"
+            data-layer-filter="all"
+            aria-selected="true"
+            class="cursor-pointer rounded-md bg-white px-2 py-0.5 font-semibold text-zinc-900 shadow-2xs transition-colors dark:bg-zinc-700 dark:text-zinc-50"
+          >
+            Tümü
+          </button>
+          <button
+            type="button"
+            data-layer-filter="cortical"
+            aria-selected="false"
+            class="cursor-pointer rounded-md px-2 py-0.5 font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            Kortikal
+          </button>
+          <button
+            type="button"
+            data-layer-filter="subcortical"
+            aria-selected="false"
+            class="cursor-pointer rounded-md px-2 py-0.5 font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            Derin
+          </button>
+        </div>
+      </div>
+
+      <div data-pill-container class="flex flex-wrap gap-1.5">
+        {
+          resolvedRegions.map((region) => {
+            const isSelected = region.id === initialRegion.id;
+            return (
+              <button
+                type="button"
+                data-region-pill={region.id}
+                data-region-layer={region.layer}
+                aria-pressed={isSelected ? 'true' : 'false'}
+                class:list={[
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-left text-xs font-medium transition-all',
+                  isSelected
+                    ? 'border-[#8B0000]/60 bg-[#8B0000]/10 font-semibold text-[#8B0000] dark:border-red-500/60 dark:bg-red-500/15 dark:text-red-300'
+                    : 'border-zinc-200 bg-zinc-50/80 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800',
+                ]}
+              >
+                <span
+                  class="h-2 w-2 shrink-0 rounded-full"
+                  style={`background-color: ${region.color}`}
+                ></span>
+                <span class="truncate">{region.name}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- Selected Region Inspector Card -->
+    <div
+      data-inspector-card
+      class="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs dark:border-zinc-800/90 dark:bg-zinc-900/80"
+    >
+      <div
+        data-inspector-accent
+        class="h-1.5 w-full transition-colors duration-300"
+        style={`background-color: ${initialRegion.color}`}
+      ></div>
+
+      <div class="space-y-5 p-5">
+        <!-- Header & Badges -->
+        <div>
+          <div class="mb-2.5 flex flex-wrap items-center gap-2">
+            <span
+              data-inspector-lobe
+              class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+            >
+              {initialRegion.lobeLabel}
+            </span>
+            <span
+              data-inspector-layer
+              class="inline-flex items-center rounded-full border border-[#8B0000]/25 bg-[#8B0000]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#8B0000] dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
+            >
+              {initialRegion.layer === 'cortical' ? 'Kortikal Yapı' : 'Subkortikal / Derin Yapı'}
+            </span>
+          </div>
+
+          <h3
+            data-inspector-name
+            class="font-serif text-2xl font-bold leading-tight text-zinc-950 dark:text-zinc-50"
+          >
+            {initialRegion.name}
+          </h3>
+          <p
+            data-inspector-latin
+            class="mt-0.5 font-mono text-xs italic text-zinc-500 dark:text-zinc-400"
+          >
+            {initialRegion.latinName}
+          </p>
+        </div>
+
+        <!-- Summary -->
+        <p
+          data-inspector-summary
+          class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"
+        >
+          {initialRegion.summary}
+        </p>
+
+        <!-- Temel İşlevler -->
+        <div>
+          <h4 class="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Temel İşlevler
+          </h4>
+          <ul data-inspector-functions class="space-y-1.5">
+            {
+              initialRegion.functions.map((fn) => (
+                <li class="flex items-start gap-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
+                  <span>{fn}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- İlişkili Nöropsikolojik Sendromlar & Vakalar -->
+        <div>
+          <h4 class="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+            İlişkili Nöropsikolojik Sendromlar &amp; Vakalar
+          </h4>
+          <div data-inspector-syndromes class="space-y-2">
+            {
+              initialRegion.syndromes.map((syn) => (
+                <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/50">
+                  <p class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{syn.name}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    {syn.note}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- HÜNÖR İlgili Makaleler -->
+        <div class="border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
+          <h4 class="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8B0000] dark:text-red-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#8B0000] dark:bg-red-400"></span>
+            HÜNÖR İlgili Makaleler
+          </h4>
+          <div data-inspector-articles class="space-y-2">
+            {
+              initialRegion.relatedArticles.map((article) => (
+                <a
+                  href={article.url}
+                  class="group flex items-center justify-between gap-3 rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-3 py-2.5 transition-all hover:border-[#8B0000]/40 hover:bg-[#8B0000]/5 dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-red-500/40 dark:hover:bg-red-500/10"
+                >
+                  <span class="line-clamp-2 text-xs font-semibold leading-snug text-zinc-800 transition-colors group-hover:text-[#8B0000] dark:text-zinc-200 dark:group-hover:text-red-300">
+                    {article.title}
+                  </span>
+                  <span
+                    class="shrink-0 font-mono text-xs text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#8B0000] dark:group-hover:text-red-300"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Serialized Pre-Resolved Atlas Data -->
+  <script
+    type="application/json"
+    data-brain-atlas-payload
+    set:html={JSON.stringify(resolvedRegions)}
+  ></script>
+</section>
+
+<script>
+  interface RelatedArticleMeta {
+    slug: string;
+    title: string;
+    url: string;
+  }
+
+  interface SyndromeItem {
+    name: string;
+    note: string;
+  }
+
+  interface ResolvedBrainRegion {
+    id: string;
+    name: string;
+    latinName: string;
+    layer: 'cortical' | 'subcortical';
+    lobeLabel: string;
+    coordinates: [number, number, number];
+    color: string;
+    summary: string;
+    functions: string[];
+    syndromes: SyndromeItem[];
+    relatedArticleSlugs: string[];
+    relatedArticles: RelatedArticleMeta[];
+  }
+
+  interface Point3D {
+    x: number;
+    y: number;
+    z: number;
+  }
+
+  interface SurfacePoint extends Point3D {
+    kind: 'cortex' | 'cerebellum' | 'brainstem' | 'callosum' | 'hippocampus' | 'thalamus' | 'amygdala';
+    size: number;
+    tone: number;
+  }
+
+  interface Curve3D {
+    points: Point3D[];
+    kind: 'cortex' | 'cerebellum' | 'callosum' | 'brainstem' | 'hippocampus';
+  }
+
+  interface ProjectedHotspot {
+    region: ResolvedBrainRegion;
+    sx: number;
+    sy: number;
+    rz: number;
+    scale: number;
+    radius: number;
+  }
+
+  function clamp(val: number, min: number, max: number): number {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function drawRoundedRectPath(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number
+  ): void {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function hexToRgba(hex: string, alpha: number): string {
+    const clean = hex.replace('#', '');
+    const num = parseInt(clean, 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  // Deterministic pseudo-random generator for reproducible anatomical geometry
+  function mulberry32(seed: number): () => number {
+    let a = seed;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /**
+   * Maps unit sphere coordinates (ux, uy, uz) for a given hemisphere (-1 left, +1 right)
+   * onto a sculpted human cerebral hemisphere matching brainAtlas.ts normalized coordinates:
+   * X: lateral [-0.74 .. +0.74], Y: inferior/superior [-0.45 .. +0.68], Z: posterior/anterior [-0.84 .. +0.80]
+   */
+  function sculptCerebralPoint(ux: number, uy: number, uz: number, side: -1 | 1): Point3D {
+    // Keep medial wall separated across the longitudinal fissure
+    const medialX = Math.abs(ux);
+    const latSign = side;
+
+    // Base hemisphere proportions
+    let x = medialX * 0.64 + 0.045;
+    let y = uy * 0.56 + 0.14;
+    let z = uz * 0.80;
+
+    // Flatten medial wall smoothly near midline
+    if (medialX < 0.25) {
+      x = 0.042 + medialX * 0.22;
+    }
+
+    // Frontal pole gentle taper (z > 0.25) & orbital floor flatten
+    if (z > 0.15) {
+      const f = (z - 0.15) / 0.68;
+      x *= 1 - 0.22 * f * f;
+      if (y < 0.05) {
+        y = y * 0.62 + 0.04 * f;
+      }
+    }
+
+    // Occipital pole taper (z < -0.35) & clearance above cerebellum
+    if (z < -0.25) {
+      const o = Math.min(1, (-0.25 - z) / 0.60);
+      x *= 1 - 0.34 * o * o;
+      if (y < 0.0) {
+        y += 0.19 * o;
+      }
+    }
+
+    // Parietal crown lift
+    if (y > 0.1 && z > -0.45 && z < 0.35) {
+      y += 0.06 * Math.cos((z + 0.05) * 2.1);
+    }
+
+    // Temporal lobe lateral-inferior bulge (mid-anterior/lateral)
+    const tempWeight =
+      Math.exp(-Math.pow((z + 0.03) / 0.34, 2)) *
+      Math.exp(-Math.pow((uy + 0.42) / 0.48, 2)) *
+      Math.pow(medialX, 0.7);
+    x += tempWeight * 0.14;
+    y -= tempWeight * 0.13;
+
+    // Subtle Sylvian fissure indentation above temporal lobe
+    const sylvian =
+      Math.exp(-Math.pow((uy + 0.08) / 0.14, 2)) *
+      Math.exp(-Math.pow((z - 0.08) / 0.34, 2)) *
+      medialX;
+    x -= sylvian * 0.05;
+
+    // Cortical gyri/sulci folding relief
+    const gyri =
+      Math.sin(x * 18 + z * 11) * Math.cos(y * 16 - z * 9) * 0.016 +
+      Math.sin(z * 21 - x * 13) * 0.009;
+    x += gyri * medialX;
+    y += gyri * 0.8;
+    z += gyri * 0.7;
+
+    return {
+      x: x * latSign,
+      y,
+      z,
+    };
+  }
+
+  function buildAnatomyGeometry(): {
+    surfacePoints: SurfacePoint[];
+    curves: Curve3D[];
+  } {
+    const rand = mulberry32(20261207);
+    const surfacePoints: SurfacePoint[] = [];
+    const curves: Curve3D[] = [];
+
+    // 1. Sculpted Cerebral Hemispheres: cortical surface point cloud + wireframe ribs
+    const sides: (-1 | 1)[] = [-1, 1];
+    for (const side of sides) {
+      // Surface point cloud (~360 per hemisphere)
+      for (let i = 0; i < 360; i++) {
+        const u = rand();
+        const v = rand();
+        const theta = u * Math.PI * 0.96 + 0.02; // [0..pi] from medial-to-lateral half-sphere
+        const phi = v * Math.PI * 2;
+        const ux = Math.sin(theta) * 0.98;
+        const uy = Math.cos(phi) * Math.sin(theta * 0.92 + 0.15);
+        const uz = Math.sin(phi);
+        // Normalize direction onto half-sphere (ux >= 0)
+        const len = Math.hypot(ux, uy, uz) || 1;
+        const pt = sculptCerebralPoint(ux / len, uy / len, uz / len, side);
+        surfacePoints.push({
+          ...pt,
+          kind: 'cortex',
+          size: 1.0 + rand() * 0.9,
+          tone: 0.55 + rand() * 0.45,
+        });
+      }
+
+      // Coronal / Sagittal cortical gyri contour curves
+      const latSlices = [0.22, 0.45, 0.68, 0.88];
+      for (const latFrac of latSlices) {
+        const pts: Point3D[] = [];
+        const steps = 40;
+        for (let s = 0; s <= steps; s++) {
+          const angle = (s / steps) * Math.PI * 2;
+          const uy = Math.sin(angle) * Math.sqrt(Math.max(0.05, 1 - latFrac * latFrac * 0.65));
+          const uz = Math.cos(angle) * Math.sqrt(Math.max(0.05, 1 - latFrac * latFrac * 0.65));
+          const len = Math.hypot(latFrac, uy, uz) || 1;
+          pts.push(sculptCerebralPoint(latFrac / len, uy / len, uz / len, side));
+        }
+        curves.push({ points: pts, kind: 'cortex' });
+      }
+
+      // Coronal arc ribs (front to back)
+      const zAngles = [-1.1, -0.65, -0.2, 0.25, 0.7, 1.1];
+      for (const zBase of zAngles) {
+        const pts: Point3D[] = [];
+        const steps = 24;
+        for (let s = 0; s <= steps; s++) {
+          const t = (s / steps) * Math.PI; // medial top -> lateral -> medial bottom
+          const ux = Math.sin(t);
+          const uy = Math.cos(t);
+          const uz = zBase * 0.75;
+          const len = Math.hypot(ux, uy, uz) || 1;
+          pts.push(sculptCerebralPoint(ux / len, uy / len, uz / len, side));
+        }
+        curves.push({ points: pts, kind: 'cortex' });
+      }
+    }
+
+    // 2. Cerebellum (Arka Fossa: y ~ -0.45, z ~ -0.58)
+    for (const side of sides) {
+      for (let f = -3; f <= 3; f++) {
+        const pts: Point3D[] = [];
+        const latCenter = side * 0.23;
+        const yOff = f * 0.042;
+        for (let s = 0; s <= 22; s++) {
+          const a = (s / 22) * Math.PI * 2;
+          const rx = 0.21 * Math.cos(a);
+          const rz = 0.19 * Math.sin(a);
+          const arch = 1 - Math.min(0.7, (yOff * yOff) / 0.025);
+          pts.push({
+            x: latCenter + rx * (0.65 + 0.35 * arch),
+            y: -0.45 + yOff - Math.abs(rx) * 0.12,
+            z: -0.58 + rz * (0.65 + 0.35 * arch),
+          });
+        }
+        curves.push({ points: pts, kind: 'cerebellum' });
+      }
+      for (let i = 0; i < 65; i++) {
+        const a = rand() * Math.PI * 2;
+        const b = (rand() - 0.5) * Math.PI;
+        surfacePoints.push({
+          x: side * (0.22 + Math.cos(a) * Math.cos(b) * 0.21),
+          y: -0.45 + Math.sin(b) * 0.16,
+          z: -0.58 + Math.sin(a) * Math.cos(b) * 0.19,
+          kind: 'cerebellum',
+          size: 1.1,
+          tone: 0.75,
+        });
+      }
+    }
+
+    // 3. Brainstem Column (Midbrain -> Pons bulge -> Medulla)
+    const stemHeights = [0.02, -0.14, -0.30, -0.44, -0.58, -0.72, -0.84];
+    for (const yVal of stemHeights) {
+      const pts: Point3D[] = [];
+      const isPons = Math.exp(-Math.pow((yVal + 0.42) / 0.14, 2));
+      const radiusX = 0.085 + isPons * 0.055;
+      const radiusZ = 0.085 + isPons * 0.065;
+      const zCenter = -0.05 + yVal * 0.19 + isPons * 0.035;
+      for (let s = 0; s <= 18; s++) {
+        const a = (s / 18) * Math.PI * 2;
+        pts.push({
+          x: Math.cos(a) * radiusX,
+          y: yVal,
+          z: zCenter + Math.sin(a) * radiusZ,
+        });
+      }
+      curves.push({ points: pts, kind: 'brainstem' });
+    }
+    for (let i = 0; i < 45; i++) {
+      const yVal = -0.82 + rand() * 0.84;
+      const isPons = Math.exp(-Math.pow((yVal + 0.42) / 0.14, 2));
+      const a = rand() * Math.PI * 2;
+      surfacePoints.push({
+        x: Math.cos(a) * (0.08 + isPons * 0.055),
+        y: yVal,
+        z: -0.05 + yVal * 0.19 + Math.sin(a) * (0.08 + isPons * 0.06),
+        kind: 'brainstem',
+        size: 1.2,
+        tone: 0.85,
+      });
+    }
+
+    // 4. Corpus Callosum C-Arch (Midline commissural bridge)
+    const callosumX = [-0.10, -0.04, 0, 0.04, 0.10];
+    for (const cx of callosumX) {
+      const pts: Point3D[] = [];
+      for (let s = 0; s <= 24; s++) {
+        const t = s / 24; // 0 (rostrum/genu front) -> 1 (splenium back)
+        const angle = (1 - t) * Math.PI * 0.88 + 0.12;
+        pts.push({
+          x: cx,
+          y: 0.08 + Math.sin(angle) * 0.18,
+          z: Math.cos(angle) * 0.34,
+        });
+      }
+      curves.push({ points: pts, kind: 'callosum' });
+    }
+
+    // 5. Bilateral Hippocampus (Curved C-shaped seahorse arcs in medial temporal lobes)
+    for (const side of sides) {
+      const pts: Point3D[] = [];
+      for (let s = 0; s <= 20; s++) {
+        const t = s / 20; // 0 anterior head -> 1 posterior tail
+        const x = side * (0.31 + Math.sin(t * Math.PI) * 0.07);
+        const y = -0.25 + t * 0.21 - Math.sin(t * Math.PI) * 0.04;
+        const z = 0.15 - t * 0.46;
+        pts.push({ x, y, z });
+        if (s % 2 === 0) {
+          surfacePoints.push({
+            x,
+            y,
+            z,
+            kind: 'hippocampus',
+            size: 1.8,
+            tone: 0.95,
+          });
+        }
+      }
+      curves.push({ points: pts, kind: 'hippocampus' });
+
+      // Bilateral Thalamus cluster
+      for (let i = 0; i < 24; i++) {
+        const a = rand() * Math.PI * 2;
+        const b = (rand() - 0.5) * Math.PI;
+        surfacePoints.push({
+          x: side * (0.14 + Math.cos(a) * Math.cos(b) * 0.08),
+          y: 0.04 + Math.sin(b) * 0.07,
+          z: -0.02 + Math.sin(a) * Math.cos(b) * 0.12,
+          kind: 'thalamus',
+          size: 1.5,
+          tone: 0.9,
+        });
+      }
+
+      // Bilateral Amygdala almond cluster
+      for (let i = 0; i < 14; i++) {
+        const a = rand() * Math.PI * 2;
+        const b = (rand() - 0.5) * Math.PI;
+        surfacePoints.push({
+          x: side * (0.34 + Math.cos(a) * Math.cos(b) * 0.045),
+          y: -0.22 + Math.sin(b) * 0.04,
+          z: 0.16 + Math.sin(a) * Math.cos(b) * 0.045,
+          kind: 'amygdala',
+          size: 1.6,
+          tone: 0.95,
+        });
+      }
+    }
+
+    return { surfacePoints, curves };
+  }
+
+  const SYNAPTIC_PATHS: [string, string][] = [
+    ['hipokampus', 'prefrontal-korteks'],
+    ['temporal-lob', 'amigdala'],
+    ['hipokampus', 'amigdala'],
+    ['talamus', 'somatosensoriyel-korteks'],
+    ['talamus', 'prefrontal-korteks'],
+    ['motor-korteks', 'serebellum'],
+    ['prefrontal-korteks', 'parietal-lob'],
+    ['oksipital-lob', 'temporal-lob'],
+    ['oksipital-lob', 'parietal-lob'],
+    ['beyin-sapi', 'prefrontal-korteks'],
+    ['korpus-kallozum', 'motor-korteks'],
+    ['korpus-kallozum', 'parietal-lob'],
+  ];
+
+  function initBrainAtlas(root: HTMLElement): void {
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-brain-atlas-payload]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-brain-canvas]');
+    const stage = root.querySelector<HTMLElement>('[data-canvas-stage]');
+    if (!payloadEl?.textContent || !canvas || !stage) return;
+
+    const regions: ResolvedBrainRegion[] = JSON.parse(payloadEl.textContent);
+    const regionMap = new Map<string, ResolvedBrainRegion>(regions.map((r) => [r.id, r]));
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // UI Elements
+    const tooltip = root.querySelector<HTMLElement>('[data-hover-tooltip]');
+    const tooltipDot = root.querySelector<HTMLElement>('[data-tooltip-dot]');
+    const tooltipTitle = root.querySelector<HTMLElement>('[data-tooltip-title]');
+    const tooltipSub = root.querySelector<HTMLElement>('[data-tooltip-sub]');
+
+    const modeBadge = root.querySelector<HTMLElement>('[data-mode-badge]');
+    const hudDot = root.querySelector<HTMLElement>('[data-hud-dot]');
+    const hudName = root.querySelector<HTMLElement>('[data-hud-name]');
+    const hudLatin = root.querySelector<HTMLElement>('[data-hud-latin]');
+    const zoomReadout = root.querySelector<HTMLElement>('[data-zoom-readout]');
+
+    const btnCutaway = root.querySelector<HTMLButtonElement>('[data-btn-cutaway]');
+    const cutawayLabel = root.querySelector<HTMLElement>('[data-cutaway-label]');
+    const btnAutoRotate = root.querySelector<HTMLButtonElement>('[data-btn-autorotate]');
+    const btnZoomIn = root.querySelector<HTMLButtonElement>('[data-btn-zoom-in]');
+    const btnZoomOut = root.querySelector<HTMLButtonElement>('[data-btn-zoom-out]');
+    const btnReset = root.querySelector<HTMLButtonElement>('[data-btn-reset]');
+
+    const layerFilterButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-layer-filter]')
+    );
+    const regionPills = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-region-pill]'));
+
+    const inspectorAccent = root.querySelector<HTMLElement>('[data-inspector-accent]');
+    const inspectorLobe = root.querySelector<HTMLElement>('[data-inspector-lobe]');
+    const inspectorLayer = root.querySelector<HTMLElement>('[data-inspector-layer]');
+    const inspectorName = root.querySelector<HTMLElement>('[data-inspector-name]');
+    const inspectorLatin = root.querySelector<HTMLElement>('[data-inspector-latin]');
+    const inspectorSummary = root.querySelector<HTMLElement>('[data-inspector-summary]');
+    const inspectorFunctions = root.querySelector<HTMLElement>('[data-inspector-functions]');
+    const inspectorSyndromes = root.querySelector<HTMLElement>('[data-inspector-syndromes]');
+    const inspectorArticles = root.querySelector<HTMLElement>('[data-inspector-articles]');
+
+    // State
+    let selectedId = root.dataset.initialRegion || regions[0]?.id || 'prefrontal-korteks';
+    let hoveredId: string | null = null;
+    let isCutaway = false;
+    let cutawayBlend = 0; // smooth lerp 0..1
+    let autoRotate = true;
+
+    const DEFAULT_ROT_Y = -0.58;
+    const DEFAULT_ROT_X = 0.18;
+    const DEFAULT_ZOOM = 1.0;
+
+    let rotY = DEFAULT_ROT_Y;
+    let rotX = DEFAULT_ROT_X;
+    let zoom = DEFAULT_ZOOM;
+    let targetRotY: number | null = null;
+    let targetRotX: number | null = null;
+
+    let isDragging = false;
+    let dragMoved = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let pinchDistance: number | null = null;
+
+    let width = 800;
+    let height = 560;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const { surfacePoints, curves } = buildAnatomyGeometry();
+    let projectedHotspots: ProjectedHotspot[] = [];
+
+    function resizeCanvas(): void {
+      if (!stage || !canvas) return;
+      const rect = stage.getBoundingClientRect();
+      width = Math.max(300, rect.width);
+      height = Math.max(300, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
+
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(stage);
+    resizeCanvas();
+
+    function rotatePoint(p: Point3D): { rx: number; ry: number; rz: number } {
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+
+      // Yaw around Y axis
+      const x1 = p.x * cosY + p.z * sinY;
+      const z1 = -p.x * sinY + p.z * cosY;
+      const y1 = p.y;
+
+      // Pitch around X axis
+      const y2 = y1 * cosX - z1 * sinX;
+      const z2 = y1 * sinX + z1 * cosX;
+
+      return { rx: x1, ry: y2, rz: z2 };
+    }
+
+    function projectPoint(rx: number, ry: number, rz: number): {
+      sx: number;
+      sy: number;
+      scale: number;
+    } {
+      const focal = 3.2;
+      const baseScale = Math.min(width, height) * 0.44 * zoom;
+      const persp = focal / (focal - rz);
+      return {
+        sx: width * 0.5 + rx * baseScale * persp,
+        sy: height * 0.49 - ry * baseScale * persp,
+        scale: persp,
+      };
+    }
+
+    function updateCutawayUI(): void {
+      if (btnCutaway) {
+        btnCutaway.setAttribute('aria-pressed', isCutaway ? 'true' : 'false');
+        btnCutaway.className = isCutaway
+          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-xs backdrop-blur-md transition-all dark:border-amber-400/50 dark:bg-amber-400/15 dark:text-amber-300'
+          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-xs backdrop-blur-md transition-all hover:border-[#8B0000]/50 hover:text-[#8B0000] dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:text-red-300';
+      }
+      if (cutawayLabel) {
+        cutawayLabel.textContent = isCutaway
+          ? 'Derin Yapılar (Kesit Açık)'
+          : 'Kortikal / Derin Yapılar (Kesit)';
+      }
+      if (modeBadge) {
+        modeBadge.textContent = isCutaway ? 'Kesit Modu (Derin Yapılar)' : 'Kortikal Yüzey Modu';
+      }
+    }
+
+    function updateAutoRotateUI(): void {
+      if (!btnAutoRotate) return;
+      btnAutoRotate.setAttribute('aria-pressed', autoRotate ? 'true' : 'false');
+      btnAutoRotate.className = autoRotate
+        ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#8B0000]/30 bg-[#8B0000]/10 px-3 py-1.5 text-xs font-semibold text-[#8B0000] shadow-xs backdrop-blur-md transition-all dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
+        : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs backdrop-blur-md transition-all hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-800';
+    }
+
+    function updateZoomReadout(): void {
+      if (zoomReadout) {
+        zoomReadout.textContent = `${Math.round(zoom * 100)}%`;
+      }
+    }
+
+    function renderInspector(region: ResolvedBrainRegion): void {
+      if (hudDot) hudDot.style.backgroundColor = region.color;
+      if (hudName) hudName.textContent = region.name;
+      if (hudLatin) hudLatin.textContent = `${region.latinName} · ${region.lobeLabel}`;
+
+      if (inspectorAccent) inspectorAccent.style.backgroundColor = region.color;
+      if (inspectorLobe) inspectorLobe.textContent = region.lobeLabel;
+      if (inspectorLayer) {
+        inspectorLayer.textContent =
+          region.layer === 'cortical' ? 'Kortikal Yapı' : 'Subkortikal / Derin Yapı';
+      }
+      if (inspectorName) inspectorName.textContent = region.name;
+      if (inspectorLatin) inspectorLatin.textContent = region.latinName;
+      if (inspectorSummary) inspectorSummary.textContent = region.summary;
+
+      if (inspectorFunctions) {
+        inspectorFunctions.replaceChildren(
+          ...region.functions.map((fn) => {
+            const li = document.createElement('li');
+            li.className =
+              'flex items-start gap-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300';
+            const bullet = document.createElement('span');
+            bullet.className = 'mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-500';
+            const span = document.createElement('span');
+            span.textContent = fn;
+            li.append(bullet, span);
+            return li;
+          })
+        );
+      }
+
+      if (inspectorSyndromes) {
+        inspectorSyndromes.replaceChildren(
+          ...region.syndromes.map((syn) => {
+            const card = document.createElement('div');
+            card.className =
+              'rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/50';
+            const title = document.createElement('p');
+            title.className = 'text-xs font-bold text-zinc-900 dark:text-zinc-100';
+            title.textContent = syn.name;
+            const note = document.createElement('p');
+            note.className = 'mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400';
+            note.textContent = syn.note;
+            card.append(title, note);
+            return card;
+          })
+        );
+      }
+
+      if (inspectorArticles) {
+        inspectorArticles.replaceChildren(
+          ...region.relatedArticles.map((article) => {
+            const link = document.createElement('a');
+            link.href = article.url;
+            link.className =
+              'group flex items-center justify-between gap-3 rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-3 py-2.5 transition-all hover:border-[#8B0000]/40 hover:bg-[#8B0000]/5 dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-red-500/40 dark:hover:bg-red-500/10';
+
+            const label = document.createElement('span');
+            label.className =
+              'line-clamp-2 text-xs font-semibold leading-snug text-zinc-800 transition-colors group-hover:text-[#8B0000] dark:text-zinc-200 dark:group-hover:text-red-300';
+            label.textContent = article.title;
+
+            const arrow = document.createElement('span');
+            arrow.className =
+              'shrink-0 font-mono text-xs text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#8B0000] dark:group-hover:text-red-300';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '→';
+
+            link.append(label, arrow);
+            return link;
+          })
+        );
+      }
+
+      for (const pill of regionPills) {
+        const active = pill.dataset.regionPill === region.id;
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+        pill.className = active
+          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8B0000]/60 bg-[#8B0000]/10 px-2.5 py-1 text-left text-xs font-semibold text-[#8B0000] transition-all dark:border-red-500/60 dark:bg-red-500/15 dark:text-red-300'
+          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/80 px-2.5 py-1 text-left text-xs font-medium text-zinc-700 transition-all hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800';
+      }
+    }
+
+    function selectRegion(regionId: string, focusCamera = true): void {
+      const region = regionMap.get(regionId);
+      if (!region) return;
+      selectedId = region.id;
+      renderInspector(region);
+
+      // Automatically reveal subcortical structures when a deep region is selected
+      if (region.layer === 'subcortical' && !isCutaway) {
+        isCutaway = true;
+        updateCutawayUI();
+      }
+
+      if (focusCamera) {
+        const [x, y, z] = region.coordinates;
+        if (Math.hypot(x, z) > 0.08) {
+          targetRotY = Math.atan2(-x, z);
+        }
+        targetRotX = clamp(y * 0.35 + 0.1, -0.55, 0.55);
+      }
+    }
+
+    // Event bindings
+    btnCutaway?.addEventListener('click', () => {
+      isCutaway = !isCutaway;
+      updateCutawayUI();
+    });
+
+    btnAutoRotate?.addEventListener('click', () => {
+      autoRotate = !autoRotate;
+      updateAutoRotateUI();
+    });
+
+    btnZoomIn?.addEventListener('click', () => {
+      zoom = clamp(zoom + 0.18, 0.65, 2.2);
+      updateZoomReadout();
+    });
+
+    btnZoomOut?.addEventListener('click', () => {
+      zoom = clamp(zoom - 0.18, 0.65, 2.2);
+      updateZoomReadout();
+    });
+
+    btnReset?.addEventListener('click', () => {
+      targetRotY = DEFAULT_ROT_Y;
+      targetRotX = DEFAULT_ROT_X;
+      zoom = DEFAULT_ZOOM;
+      isCutaway = false;
+      autoRotate = true;
+      updateCutawayUI();
+      updateAutoRotateUI();
+      updateZoomReadout();
+    });
+
+    for (const btn of layerFilterButtons) {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.layerFilter || 'all';
+        for (const other of layerFilterButtons) {
+          const active = other === btn;
+          other.setAttribute('aria-selected', active ? 'true' : 'false');
+          other.className = active
+            ? 'cursor-pointer rounded-md bg-white px-2 py-0.5 font-semibold text-zinc-900 shadow-2xs transition-colors dark:bg-zinc-700 dark:text-zinc-50'
+            : 'cursor-pointer rounded-md px-2 py-0.5 font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100';
+        }
+        for (const pill of regionPills) {
+          const layer = pill.dataset.regionLayer;
+          pill.hidden = filter !== 'all' && layer !== filter;
+        }
+      });
+    }
+
+    for (const pill of regionPills) {
+      pill.addEventListener('click', () => {
+        const id = pill.dataset.regionPill;
+        if (id) selectRegion(id, true);
+      });
+    }
+
+    // External selection event (e.g., from directory cards below on /beyin-haritasi)
+    window.addEventListener('hunor:select-brain-region', ((event: CustomEvent<{ id?: string }>) => {
+      const id = event.detail?.id;
+      if (id) {
+        selectRegion(id, true);
+      }
+    }) as EventListener);
+
+    // Hit-testing helper
+    function findHotspotAt(clientX: number, clientY: number): ProjectedHotspot | null {
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      let best: ProjectedHotspot | null = null;
+      let bestScore = Infinity;
+
+      for (const h of projectedHotspots) {
+        const dist = Math.hypot(h.sx - x, h.sy - y);
+        const hitRadius = Math.max(18, h.radius + 10);
+        if (dist <= hitRadius) {
+          // Prefer closer to pointer and closer to camera
+          const score = dist - h.rz * 6;
+          if (score < bestScore) {
+            bestScore = score;
+            best = h;
+          }
+        }
+      }
+      return best;
+    }
+
+    function updateTooltip(hit: ProjectedHotspot | null): void {
+      if (!tooltip || !tooltipDot || !tooltipTitle || !tooltipSub) return;
+      if (!hit) {
+        tooltip.hidden = true;
+        return;
+      }
+      tooltip.hidden = false;
+      tooltipDot.style.backgroundColor = hit.region.color;
+      tooltipTitle.textContent = hit.region.name;
+      tooltipSub.textContent = `${hit.region.latinName} · ${hit.region.lobeLabel}`;
+
+      const clampedX = clamp(hit.sx, 120, width - 120);
+      const clampedY = clamp(hit.sy - 16, 76, height - 16);
+      tooltip.style.left = `${clampedX}px`;
+      tooltip.style.top = `${clampedY}px`;
+    }
+
+    // Mouse / Pointer Interactions
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragMoved = false;
+      targetRotY = null;
+      targetRotX = null;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+          dragMoved = true;
+        }
+        rotY += dx * 0.008;
+        rotX = clamp(rotX + dy * 0.008, -1.15, 1.15);
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        hoveredId = null;
+        updateTooltip(null);
+        return;
+      }
+
+      const hit = findHotspotAt(e.clientX, e.clientY);
+      hoveredId = hit?.region.id ?? null;
+      canvas.style.cursor = hit ? 'pointer' : 'grab';
+      updateTooltip(hit);
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!dragMoved) {
+        const hit = findHotspotAt(e.clientX, e.clientY);
+        if (hit) {
+          selectRegion(hit.region.id, false);
+        }
+      }
+      isDragging = false;
+      if (canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      hoveredId = null;
+      updateTooltip(null);
+    });
+
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const delta = -e.deltaY * 0.0011;
+        zoom = clamp(zoom + delta, 0.65, 2.2);
+        updateZoomReadout();
+      },
+      { passive: false }
+    );
+
+    // Pinch-to-zoom touch support
+    canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2) {
+          const t0 = e.touches.item(0);
+          const t1 = e.touches.item(1);
+          if (!t0 || !t1) return;
+          e.preventDefault();
+          const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+          if (pinchDistance !== null) {
+            zoom = clamp(zoom + (dist - pinchDistance) * 0.004, 0.65, 2.2);
+            updateZoomReadout();
+          }
+          pinchDistance = dist;
+        }
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener('touchend', () => {
+      pinchDistance = null;
+    });
+
+    // Main Render Loop
+    let lastTime = performance.now();
+    let animFrameId = 0;
+
+    function renderFrame(now: number): void {
+      if (!ctx) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Smooth cutaway transition
+      const cutawayTarget = isCutaway ? 1 : 0;
+      cutawayBlend += (cutawayTarget - cutawayBlend) * Math.min(1, dt * 8);
+
+      // Smooth camera target interpolation or auto-rotation
+      if (targetRotY !== null && targetRotX !== null && !isDragging) {
+        let diffY = targetRotY - rotY;
+        while (diffY > Math.PI) diffY -= Math.PI * 2;
+        while (diffY < -Math.PI) diffY += Math.PI * 2;
+        rotY += diffY * Math.min(1, dt * 6);
+        rotX += (targetRotX - rotX) * Math.min(1, dt * 6);
+        if (Math.abs(diffY) < 0.01 && Math.abs(targetRotX - rotX) < 0.01) {
+          targetRotY = null;
+          targetRotX = null;
+        }
+      } else if (autoRotate && !isDragging && !hoveredId) {
+        rotY += dt * 0.22;
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle atmospheric neuro-halo behind the brain
+      const cx = width * 0.5;
+      const cy = height * 0.49;
+      const haloRadius = Math.min(width, height) * 0.48 * zoom;
+      const bgGrad = ctx.createRadialGradient(cx, cy, haloRadius * 0.08, cx, cy, haloRadius);
+      if (isDark) {
+        bgGrad.addColorStop(0, 'rgba(30, 58, 138, 0.22)');
+        bgGrad.addColorStop(0.55, 'rgba(139, 0, 0, 0.08)');
+        bgGrad.addColorStop(1, 'rgba(13, 15, 18, 0)');
+      } else {
+        bgGrad.addColorStop(0, 'rgba(30, 58, 138, 0.08)');
+        bgGrad.addColorStop(0.55, 'rgba(139, 0, 0, 0.04)');
+        bgGrad.addColorStop(1, 'rgba(249, 247, 242, 0)');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Cortical opacity drops sharply in Kesit mode
+      const cortexOpacity = 1 - cutawayBlend * 0.82;
+      const subcorticalBoost = 0.45 + cutawayBlend * 0.55;
+
+      // 1. Project & Depth-Sort Wireframe Curves
+      const projectedCurves = curves.map((curve) => {
+        let sumZ = 0;
+        const pts = curve.points.map((p) => {
+          const r = rotatePoint(p);
+          sumZ += r.rz;
+          return { ...projectPoint(r.rx, r.ry, r.rz), rz: r.rz };
+        });
+        return {
+          kind: curve.kind,
+          avgZ: sumZ / Math.max(1, pts.length),
+          pts,
+        };
+      });
+      projectedCurves.sort((a, b) => a.avgZ - b.avgZ);
+
+      for (const c of projectedCurves) {
+        if (c.pts.length < 2) continue;
+        const depthNorm = clamp((c.avgZ + 1) * 0.5, 0.15, 1);
+
+        ctx.beginPath();
+        ctx.moveTo(c.pts[0].sx, c.pts[0].sy);
+        for (let i = 1; i < c.pts.length; i++) {
+          ctx.lineTo(c.pts[i].sx, c.pts[i].sy);
+        }
+
+        if (c.kind === 'cortex') {
+          const alpha = (0.08 + depthNorm * 0.18) * cortexOpacity;
+          ctx.strokeStyle = isDark
+            ? `rgba(148, 163, 184, ${alpha})`
+            : `rgba(51, 65, 85, ${alpha * 1.1})`;
+          ctx.lineWidth = 0.85;
+        } else if (c.kind === 'cerebellum') {
+          const alpha = (0.14 + depthNorm * 0.24) * (0.4 + 0.6 * cortexOpacity);
+          ctx.strokeStyle = isDark
+            ? `rgba(167, 139, 250, ${alpha})`
+            : `rgba(109, 40, 217, ${alpha})`;
+          ctx.lineWidth = 1.0;
+        } else if (c.kind === 'brainstem') {
+          const alpha = (0.2 + depthNorm * 0.35) * subcorticalBoost;
+          ctx.strokeStyle = isDark
+            ? `rgba(192, 132, 252, ${alpha})`
+            : `rgba(126, 34, 206, ${alpha})`;
+          ctx.lineWidth = 1.25;
+        } else if (c.kind === 'callosum') {
+          const alpha = (0.24 + depthNorm * 0.45) * subcorticalBoost;
+          ctx.strokeStyle = isDark
+            ? `rgba(244, 114, 182, ${alpha})`
+            : `rgba(219, 39, 119, ${alpha})`;
+          ctx.lineWidth = 1.35;
+        } else {
+          // hippocampus
+          const alpha = (0.28 + depthNorm * 0.52) * subcorticalBoost;
+          ctx.strokeStyle = isDark
+            ? `rgba(250, 204, 21, ${alpha})`
+            : `rgba(202, 138, 4, ${alpha})`;
+          ctx.lineWidth = 2.0;
+        }
+        ctx.stroke();
+      }
+
+      // 2. Project & Depth-Sort Surface Point Cloud
+      const projectedDots = surfacePoints.map((pt) => {
+        const r = rotatePoint(pt);
+        const proj = projectPoint(r.rx, r.ry, r.rz);
+        return { ...proj, rz: r.rz, kind: pt.kind, size: pt.size, tone: pt.tone };
+      });
+      projectedDots.sort((a, b) => a.rz - b.rz);
+
+      for (const dot of projectedDots) {
+        const depthNorm = clamp((dot.rz + 0.9) / 1.8, 0.12, 1);
+        let alpha = 0;
+        let fill = '';
+
+        if (dot.kind === 'cortex') {
+          alpha = (0.12 + depthNorm * 0.42) * dot.tone * cortexOpacity;
+          fill = isDark
+            ? `rgba(186, 230, 253, ${alpha})`
+            : `rgba(30, 58, 138, ${alpha * 0.72})`;
+        } else if (dot.kind === 'cerebellum') {
+          alpha = (0.18 + depthNorm * 0.44) * (0.42 + 0.58 * cortexOpacity);
+          fill = isDark
+            ? `rgba(167, 139, 250, ${alpha})`
+            : `rgba(109, 40, 217, ${alpha})`;
+        } else if (dot.kind === 'brainstem') {
+          alpha = (0.25 + depthNorm * 0.5) * subcorticalBoost;
+          fill = isDark
+            ? `rgba(192, 132, 252, ${alpha})`
+            : `rgba(126, 34, 206, ${alpha})`;
+        } else if (dot.kind === 'hippocampus') {
+          alpha = (0.35 + depthNorm * 0.55) * subcorticalBoost;
+          fill = isDark
+            ? `rgba(250, 204, 21, ${alpha})`
+            : `rgba(202, 138, 4, ${alpha})`;
+        } else if (dot.kind === 'thalamus') {
+          alpha = (0.3 + depthNorm * 0.52) * subcorticalBoost;
+          fill = isDark
+            ? `rgba(45, 212, 191, ${alpha})`
+            : `rgba(13, 148, 136, ${alpha})`;
+        } else if (dot.kind === 'amygdala') {
+          alpha = (0.35 + depthNorm * 0.55) * subcorticalBoost;
+          fill = isDark
+            ? `rgba(251, 113, 133, ${alpha})`
+            : `rgba(225, 29, 72, ${alpha})`;
+        }
+
+        if (alpha <= 0.02) continue;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.arc(dot.sx, dot.sy, dot.size * dot.scale * (0.7 + zoom * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Draw Animated Synaptic Arcs Between Connected Regions
+      const activeFocusId = hoveredId ?? selectedId;
+      const timeSec = now * 0.001;
+
+      SYNAPTIC_PATHS.forEach(([fromId, toId], idx) => {
+        const regA = regionMap.get(fromId);
+        const regB = regionMap.get(toId);
+        if (!regA || !regB) return;
+
+        const isFocusedArc = fromId === activeFocusId || toId === activeFocusId;
+        const pA: Point3D = {
+          x: regA.coordinates[0],
+          y: regA.coordinates[1],
+          z: regA.coordinates[2],
+        };
+        const pB: Point3D = {
+          x: regB.coordinates[0],
+          y: regB.coordinates[1],
+          z: regB.coordinates[2],
+        };
+
+        // Curve control point pulled slightly inward toward diencephalon for anatomical realism
+        const ctrl: Point3D = {
+          x: (pA.x + pB.x) * 0.34,
+          y: (pA.y + pB.y) * 0.34 + 0.14,
+          z: (pA.z + pB.z) * 0.34,
+        };
+
+        const rA = rotatePoint(pA);
+        const rB = rotatePoint(pB);
+        const rC = rotatePoint(ctrl);
+
+        const projA = projectPoint(rA.rx, rA.ry, rA.rz);
+        const projB = projectPoint(rB.rx, rB.ry, rB.rz);
+        const projC = projectPoint(rC.rx, rC.ry, rC.rz);
+
+        const arcAlpha = isFocusedArc ? 0.72 : 0.14 + cutawayBlend * 0.12;
+        const arcColor = isFocusedArc
+          ? regA.id === activeFocusId
+            ? regA.color
+            : regB.color
+          : isDark
+            ? '#38BDF8'
+            : '#1E3A8A';
+
+        ctx.beginPath();
+        ctx.moveTo(projA.sx, projA.sy);
+        ctx.quadraticCurveTo(projC.sx, projC.sy, projB.sx, projB.sy);
+        ctx.strokeStyle = hexToRgba(arcColor, arcAlpha);
+        ctx.lineWidth = isFocusedArc ? 2.1 : 1.0;
+        ctx.stroke();
+
+        // Traveling synaptic action-potential pulse along the quadratic Bézier
+        if (isFocusedArc || idx % 2 === 0) {
+          const speed = isFocusedArc ? 0.55 : 0.32;
+          const t = (timeSec * speed + idx * 0.27) % 1;
+          const inv = 1 - t;
+          const px = inv * inv * projA.sx + 2 * inv * t * projC.sx + t * t * projB.sx;
+          const py = inv * inv * projA.sy + 2 * inv * t * projC.sy + t * t * projB.sy;
+
+          ctx.beginPath();
+          ctx.arc(px, py, isFocusedArc ? 3.6 : 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = isFocusedArc ? '#FFFFFF' : hexToRgba(arcColor, 0.75);
+          ctx.fill();
+
+          if (isFocusedArc) {
+            ctx.beginPath();
+            ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(arcColor, 0.28);
+            ctx.fill();
+          }
+        }
+      });
+
+      // 4. Project & Depth-Sort All 12 Interactive Brain Region Hotspots
+      projectedHotspots = regions
+        .map((region) => {
+          const [x, y, z] = region.coordinates;
+          const r = rotatePoint({ x, y, z });
+          const proj = projectPoint(r.rx, r.ry, r.rz);
+          const isSelected = region.id === selectedId;
+          const isHovered = region.id === hoveredId;
+          const baseRadius = isSelected ? 9.5 : isHovered ? 8.5 : 6.2;
+          return {
+            region,
+            sx: proj.sx,
+            sy: proj.sy,
+            rz: r.rz,
+            scale: proj.scale,
+            radius: baseRadius * (0.75 + proj.scale * 0.25),
+          };
+        })
+        .sort((a, b) => a.rz - b.rz);
+
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3.8);
+
+      for (const h of projectedHotspots) {
+        const isSelected = h.region.id === selectedId;
+        const isHovered = h.region.id === hoveredId;
+        const isSubcortical = h.region.layer === 'subcortical';
+        const depthOpacity = isSubcortical
+          ? clamp(0.58 + h.rz * 0.22 + cutawayBlend * 0.35, 0.35, 1)
+          : clamp(0.48 + (h.rz + 0.8) * 0.38, 0.32, 1);
+
+        // Outer animated ring for selected/hovered node
+        if (isSelected || isHovered) {
+          const ringR = h.radius + (isSelected ? 7 + pulse * 5 : 6);
+          ctx.beginPath();
+          ctx.arc(h.sx, h.sy, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = hexToRgba(h.region.color, isSelected ? 0.55 - pulse * 0.2 : 0.45);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Glow halo
+        const haloR = h.radius * (isSelected ? 2.4 : 1.8);
+        const halo = ctx.createRadialGradient(h.sx, h.sy, 1, h.sx, h.sy, haloR);
+        halo.addColorStop(0, hexToRgba(h.region.color, 0.45 * depthOpacity));
+        halo.addColorStop(1, hexToRgba(h.region.color, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(h.sx, h.sy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Core marker (diamond for subcortical, circle for cortical)
+        ctx.save();
+        ctx.translate(h.sx, h.sy);
+        if (isSubcortical) {
+          ctx.rotate(Math.PI / 4);
+          const s = h.radius * 1.45;
+          ctx.fillStyle = hexToRgba(h.region.color, depthOpacity);
+          ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.95)';
+          ctx.lineWidth = isSelected ? 2.2 : 1.5;
+          drawRoundedRectPath(ctx, -s / 2, -s / 2, s, s, 2.5);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = hexToRgba(h.region.color, depthOpacity);
+          ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.98)';
+          ctx.lineWidth = isSelected ? 2.4 : 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, h.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp label on selected, hovered, or front-most prominent nodes
+        if (isSelected || isHovered || (h.rz > 0.28 && (!isSubcortical || isCutaway))) {
+          ctx.font = isSelected || isHovered
+            ? '600 11.5px Inter, system-ui, sans-serif'
+            : '500 10.5px Inter, system-ui, sans-serif';
+          const text = h.region.name;
+          const metrics = ctx.measureText(text);
+          const padX = 7;
+          const boxW = metrics.width + padX * 2;
+          const boxH = 20;
+          const lx = clamp(h.sx - boxW / 2, 8, width - boxW - 8);
+          const ly = h.sy + h.radius + 7;
+
+          ctx.fillStyle = isDark
+            ? `rgba(15, 19, 26, ${isSelected || isHovered ? 0.9 : 0.72})`
+            : `rgba(255, 255, 255, ${isSelected || isHovered ? 0.94 : 0.8})`;
+          ctx.strokeStyle = isSelected
+            ? hexToRgba(h.region.color, 0.75)
+            : isDark
+              ? 'rgba(63, 63, 70, 0.6)'
+              : 'rgba(212, 212, 216, 0.85)';
+          ctx.lineWidth = 1;
+          drawRoundedRectPath(ctx, lx, ly, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isDark ? '#F4F4F5' : '#18181B';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, lx + padX, ly + boxH / 2 + 0.5);
+        }
+      }
+
+      animFrameId = requestAnimationFrame(renderFrame);
+    }
+
+    // Initialize UI & URL query param / hash selection if present
+    updateCutawayUI();
+    updateAutoRotateUI();
+    updateZoomReadout();
+
+    const params = new URLSearchParams(window.location.search);
+    const paramRegion = params.get('bolge') || window.location.hash.replace('#', '');
+    if (paramRegion && regionMap.has(paramRegion)) {
+      selectRegion(paramRegion, true);
+    } else {
+      const fallbackRegion = regionMap.get(selectedId) ?? regions[0];
+      if (fallbackRegion) {
+        renderInspector(fallbackRegion);
+      }
+    }
+
+    animFrameId = requestAnimationFrame(renderFrame);
+
+    // Cleanup on Astro page swap if needed
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        cancelAnimationFrame(animFrameId);
+        resizeObserver.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-brain-atlas-root]').forEach((root) => {
+    initBrainAtlas(root);
+  });
+</script>

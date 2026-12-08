@@ -1,0 +1,18 @@
+{
+  "title": "Kan-Beyin Bariyerini Aşan TREM2 Agonist Antikoru Alzheimer Modellerinde Mikroglia Metabolizmasını Güçlendiriyor",
+  "originalTitle": "A TREM2-activating antibody with a blood–brain barrier transport vehicle enhances microglial metabolism in Alzheimer's disease models",
+  "journal": "Nature Neuroscience",
+  "year": 2023,
+  "doi": "10.1038/s41593-022-01240-0",
+  "date": "2026-11-29",
+  "category": "Klinik Nöroloji ve Psikiyatri",
+  "campus": "Sıhhiye",
+  "takeaway": "Transferrin reseptörü aracılı taşıyıcı mühendisliğiyle kan-beyin bariyerini etkin biçimde geçen TREM2-aktive edici antikor (ATV:TREM2), mikrogliaların enerji metabolizmasını ve amiloid fagositozunu artırarak nöroprotektif DAM yanıtını desteklemektedir.",
+  "keyFindings": [
+    "Antikor Taşıyıcı Araç (ATV) tasarımı, geleneksel TREM2 antikorlarına kıyasla beyin parankimine geçişi ve mikroglia hedeflenmesini belirgin ölçüde artırmıştır.",
+    "Tek hücreli RNA dizileme ve metabolomik analizler, ATV:TREM2 tedavisinin mikroglialarda mTOR sinyalizasyonunu, glikoliz kapasitesini ve lipid damlacığı metabolizmasını canlandırdığını ortaya koymuştur.",
+    "Alzheimer fare modellerinde tedavi sonrası plak çevresi mikroglia kümelenmesi artmış ve amiloid-beta birikimi ile nöritik distrofi yükünde anlamlı azalma kaydedilmiştir."
+  ],
+  "whyItMatters": "Klinik denemelerde antikor ilaçların beyne ulaşamaması sorununa doğrudan mühendislik çözümü getirerek, Alzheimer hastalığında yalnızca amiloid plaklarını temizlemeye değil doğrudan mikroglial immün sağlığı restore etmeye dayalı yeni nesil tedavilerin önünü açmaktadır.",
+  "relatedSlug": "2026-11-28-alzheimer-mikroglia-noroinflamasyon"
+}

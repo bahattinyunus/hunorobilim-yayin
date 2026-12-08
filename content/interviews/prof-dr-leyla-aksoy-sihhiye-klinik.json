@@ -1,0 +1,30 @@
+{
+  "name": "Prof. Dr. Leyla Aksoy",
+  "title": "Nöroloji Anabilim Dalı Öğretim Üyesi ve Klinik Nörofizyoloji Uzmanı",
+  "institution": "Hacettepe Üniversitesi Tıp Fakültesi, Nöroloji Anabilim Dalı",
+  "campus": "Sıhhiye",
+  "field": "Klinik Nöroloji, Nöroinflamasyon ve Uyku Elektrofizyolojisi",
+  "date": "2026-12-02",
+  "summary": "Sıhhiye Yerleşkesi’nde nörodejeneratif hastalıklarda mikroglial aktivasyonun uyku mikro-mimarisi ve kortikal elektrofizyoloji üzerindeki erken dönem izdüşümlerini araştıran Prof. Dr. Leyla Aksoy ile translasyonel nöroloji üzerine kapsamlı bir söyleşi.",
+  "coverImage": "/images/articles/alzheimer-mikroglia-kapak.png",
+  "favoriteRegion": "Talamokortikal Devreler ve Hipokampal CA1 Alanı",
+  "advice": "Klinik gözlemi temel bilim merakıyla birleştirin; hastanın uyku EEG'sindeki küçücük bir faz kayması bile moleküler düzeydeki mikroglial değişimlerin ilk yankısı olabilir.",
+  "qa": [
+    {
+      "question": "Sıhhiye’de klinik nöroloji pratiğinizle temel nöroinflamasyon araştırmalarını bir araya getirme motivasyonunuz nasıl şekillendi?",
+      "answer": "Poliklinikte erken evre bilişsel bozukluk ya da hafif bilişsel etkilenme (MCI) ile başvuran hastalarda, yapısal MR görüntülerinde henüz belirgin bir kortikal atrofi seçilmeden yıllar önce uyku bütünlüğünün bozulduğunu sıkça gözlemliyorduk. Bu klinik tablo bizi şu soruya yöneltti: Yavaş dalga uykusunu ve talamokortikal uyku iğciklerini daha amiloid plak yükü klinik eşiği aşmadan bozan erken mekanizma nedir? Sıhhiye’deki Nöroinflamasyon ve Klinik Elektrofizyoloji grubumuzda tam da bu noktada, beyin omurilik sıvısındaki (BOS) sTREM2 ve proinflamatuvar sitokin profillerini polisomnografi verileriyle eşleştirerek moleküler süreçlerle makroskobik beyin ritimleri arasındaki köprüyü kurmaya çalışıyoruz."
+    },
+    {
+      "question": "Alzheimer patogenezinde mikroglial yanıt ile NREM uyku EEG parametreleri arasında nasıl bir fizyopatolojik ilişki görüyorsunuz?",
+      "answer": "Mikroglia hücreleri yalnızca patojen veya protein agregatı temizleyen immün unsurlar değildir; aynı zamanda sinaptik budama ve ekstraselüler nörotransmitter dengesi üzerinden nöronal uyarılabilirliği doğrudan düzenlerler. Kronikleşen NLRP3 inflamazom aktivasyonu ve proinflamatuvar IL-1β salınımı, talamik retiküler çekirdek ile neokorteks arasındaki ince senkronizasyonu zedeleyebiliyor. Çalışmalarımızda, özellikle frontal bölgedeki yavaş salınım–iğcik faz kenetlenmesindeki (phase-amplitude coupling) zayıflamanın, BOS sTREM2 düzeylerindeki erken dalgalanmalar ve glifatik klirens verimsizliği ile anlamlı bir korelasyon gösterdiğini izliyoruz. Yani uyku EEG’si, altta yatan glial stres için invaziv olmayan, milisaniye çözünürlüklü bir pencere sunuyor."
+    },
+    {
+      "question": "Klinik elektroensefalografi ve moleküler biyobelirteç verilerini aynı analiz hattında birleştirirken ne tür metodolojik zorluklarla karşılaşıyorsunuz?",
+      "answer": "En büyük güçlük, iki farklı zaman ve uzam ölçeğini istatistiksel olarak güvenilir biçimde hizalamaktır. Polisomnografi kayıtları milisaniyeler içinde değişen dinamik osilasyonları yansıtırken, BOS veya plazma biyobelirteçleri haftalar-aylar ölçeğindeki birikimli hücresel yanıtın anlık bir fotoğrafını verir. Ayrıca hastalarda eşlik eden uyku apnesi, ilaç kullanımı veya sirkadiyen kaymalar güçlü karıştırıcı faktörlerdir. Bu nedenle Sıhhiye’de hem klinik uyku laboratuvarı standartizasyonuna hem de Beytepe’deki mühendislik ekipleriyle yürüttüğümüz artefakt temizleme ve karma etkili modelleme yaklaşımlarına büyük önem veriyoruz."
+    },
+    {
+      "question": "Tıp, psikoloji ve mühendislik öğrencilerinin yer aldığı HÜNÖR gibi topluluklara klinik araştırmalar açısından ne önerirsiniz?",
+      "answer": "Nörobilim artık tek bir disiplinin omuzlayabileceği bir alan olmaktan çoktan çıktı. Tıp öğrencilerinin sinyal işleme ve Python temellerini kavraması, mühendislik ve temel bilim öğrencilerinin ise nörolojik muayenenin ve hasta heterojenliğinin mantığını görmesi paha biçilmez. Öğrencilere tavsiyem, sempozyumlarda yalnızca kendi alanlarının oturumlarına değil, karşı yerleşkenin sunumlarına da katılmalarıdır. Bir nöroloğun sorduğu klinik soru ile bir bilgisayar mühendisinin geliştirdiği özellik çıkarım algoritması aynı masada buluştuğunda gerçek anlamda özgün bilim ortaya çıkıyor."
+    }
+  ]
+}
