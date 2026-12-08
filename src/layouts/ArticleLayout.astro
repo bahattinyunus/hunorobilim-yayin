@@ -37,7 +37,7 @@ function formatApaAuthor(fullName: string): string {
   const lastName = parts[parts.length - 1];
   const initials = parts
     .slice(0, -1)
-    .map((p) => `${p.charAt(0).toUpperCase()}.`)
+    .map((p) => `${p.charAt(0).toLocaleUpperCase('tr-TR')}.`)
     .join(' ');
   return `${lastName}, ${initials}`;
 }
@@ -77,23 +77,26 @@ const bibtexCitation = `@article{${bibtexKey},
   <div
     id="reading-progress"
     aria-hidden="true"
-    class="fixed top-0 left-0 z-50 h-0.5 w-0 bg-gradient-to-r from-[#8B0000] via-red-500 to-[#1E3A8A] transition-[width] duration-75 no-print"
+    class="fixed top-0 left-0 z-50 h-[2px] w-0 bg-[var(--accent-crimson)] transition-[width] duration-75 no-print"
   ></div>
 
   <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
     <!-- Academic Breadcrumb -->
-    <nav aria-label="Sayfa konumu" class="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 no-print">
-      <a href={withBase('/')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+    <nav
+      aria-label="Sayfa konumu"
+      class="mb-6 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)] no-print"
+    >
+      <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
         Ana Sayfa
       </a>
       <span aria-hidden="true">›</span>
-      <a href={withBase('/makaleler')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+      <a href={withBase('/makaleler')} class="transition-colors hover:text-[var(--accent-crimson)]">
         Makaleler
       </a>
       <span aria-hidden="true">›</span>
       <a
         href={withBase(`/kategoriler/${categoryMeta.slug}`)}
-        class="font-medium text-zinc-700 transition-colors hover:text-[#8B0000] dark:text-zinc-300 dark:hover:text-red-400"
+        class="font-medium text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-crimson)]"
       >
         {data.category}
       </a>
@@ -101,50 +104,37 @@ const bibtexCitation = `@article{${bibtexKey},
 
     <!-- Article Header -->
     <header class="max-w-4xl space-y-5">
-      <!-- Badges -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Kicker Line -->
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
         <a
           href={withBase(`/kategoriler/${categoryMeta.slug}`)}
-          class:list={[
-            'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-85',
-            categoryMeta.badgeClass,
-          ]}
+          class="font-semibold text-[var(--accent-crimson)] underline-offset-4 transition-colors hover:text-[var(--accent-crimson-hover)] hover:underline"
         >
           {data.category}
         </a>
-        <span
-          class:list={[
-            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
-            campusStyle.badgeClass,
-          ]}
-        >
-          <span class:list={['h-1.5 w-1.5 rounded-full', campusStyle.dotClass]}></span>
-          {campusStyle.label}
-        </span>
-        <span
-          class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
-        >
-          {data.articleType}
-        </span>
+        <span aria-hidden="true" class="text-[var(--ink-muted)]">·</span>
+        <span class="text-[var(--ink-secondary)]">{campusStyle.label}</span>
+        <span aria-hidden="true" class="text-[var(--ink-muted)]">·</span>
+        <span class="text-[var(--ink-muted)]">{data.articleType}</span>
       </div>
 
-      <!-- Title & Subtitle -->
-      <h1 class="font-serif text-3xl font-bold tracking-tight text-zinc-950 leading-[1.15] dark:text-zinc-50 sm:text-4xl lg:text-[2.75rem]">
+      <!-- Title & Standfirst Subtitle -->
+      <h1 class="font-serif text-3xl font-bold leading-[1.12] tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem]">
         {data.title}
       </h1>
 
       {
         data.subtitle && (
-          <p class="text-lg leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-xl">
+          <p class="font-serif text-lg italic leading-relaxed text-[var(--ink-secondary)] sm:text-xl">
             {data.subtitle}
           </p>
         )
       }
 
-      <!-- Authors & Publication Metadata -->
-      <div class="flex flex-col gap-4 border-y border-zinc-200/80 py-4 dark:border-zinc-800/80">
-        <!-- Author Chips -->
-        <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Double-Ruled Metadata Strip -->
+      <div class="flex flex-col gap-4 border-y border-[var(--rule-hairline)] py-4">
+        <!-- Author Bylines -->
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
           {
             authors.map((author) => {
               const initials = author.data.name
@@ -152,30 +142,30 @@ const bibtexCitation = `@article{${bibtexKey},
                 .map((n) => n.charAt(0))
                 .slice(0, 2)
                 .join('')
-                .toUpperCase();
+                .toLocaleUpperCase('tr-TR');
               return (
                 <a
                   href={withBase(`/yazarlar/${author.id}`)}
-                  class="group inline-flex items-center gap-2.5 rounded-full border border-zinc-200 bg-white/80 py-1 pl-1.5 pr-3.5 transition-colors hover:border-[#8B0000]/40 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-red-500/40 dark:hover:bg-zinc-800"
+                  class="group inline-flex items-center gap-2.5 transition-colors"
                 >
                   {author.data.avatar ? (
                     <img
                       src={withBase(author.data.avatar)}
                       alt={author.data.name}
-                      width="28"
-                      height="28"
-                      class="h-7 w-7 rounded-full object-cover"
+                      width="32"
+                      height="32"
+                      class="h-8 w-8 rounded-[2px] border border-[var(--rule-hairline)] object-cover"
                     />
                   ) : (
-                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#8B0000]/10 text-[11px] font-bold text-[#8B0000] dark:bg-red-500/20 dark:text-red-300">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] font-serif text-xs font-bold text-[var(--accent-crimson)]">
                       {initials}
                     </span>
                   )}
                   <span class="flex flex-col leading-tight">
-                    <span class="text-xs font-semibold text-zinc-900 group-hover:text-[#8B0000] dark:text-zinc-100 dark:group-hover:text-red-300">
+                    <span class="text-xs font-semibold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
                       {author.data.name}
                     </span>
-                    <span class="text-[10px] text-zinc-500 dark:text-zinc-400">
+                    <span class="text-[11px] text-[var(--ink-muted)]">
                       {author.data.department}
                     </span>
                   </span>
@@ -186,71 +176,80 @@ const bibtexCitation = `@article{${bibtexKey},
         </div>
 
         <!-- Date / Reading Time / Word Count -->
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--rule-hairline)] pt-3 text-xs text-[var(--ink-muted)]">
           <span class="inline-flex items-center gap-1.5">
-            <svg class="h-3.5 w-3.5 text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="h-3.5 w-3.5 text-[var(--ink-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
               <line x1="16" x2="16" y1="2" y2="6"></line>
               <line x1="8" x2="8" y1="2" y2="6"></line>
               <line x1="3" x2="21" y1="10" y2="10"></line>
             </svg>
-            Yayın: <time datetime={toISODate(data.date)} class="font-medium text-zinc-800 dark:text-zinc-200">{formatDateTR(data.date)}</time>
+            Yayın:{' '}
+            <time datetime={toISODate(data.date)} class="font-medium text-[var(--ink-primary)]">
+              {formatDateTR(data.date)}
+            </time>
           </span>
 
           {
             data.updatedDate && (
               <span class="inline-flex items-center gap-1.5">
-                Güncelleme: <time datetime={toISODate(data.updatedDate)} class="font-medium text-zinc-800 dark:text-zinc-200">{formatDateTR(data.updatedDate)}</time>
+                Güncelleme:{' '}
+                <time datetime={toISODate(data.updatedDate)} class="font-medium text-[var(--ink-primary)]">
+                  {formatDateTR(data.updatedDate)}
+                </time>
               </span>
             )
           }
 
           <span class="inline-flex items-center gap-1.5">
-            <svg class="h-3.5 w-3.5 text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="h-3.5 w-3.5 text-[var(--ink-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
-            {readingTime.text}
+            <span class="text-[var(--ink-secondary)]">{readingTime.text}</span>
           </span>
 
-          <span class="inline-flex items-center gap-1.5 font-mono">
+          <span class="inline-flex items-center font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
             {readingTime.words.toLocaleString('tr-TR')} kelime
           </span>
         </div>
       </div>
     </header>
 
-    <!-- Cover Image -->
-    <figure class="mt-8 max-w-5xl overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900">
+    <!-- Cover Figure -->
+    <figure class="mt-8 max-w-5xl overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
       <img
         src={withBase(data.coverImage)}
         alt={data.coverAlt}
         class="aspect-[16/9] w-full object-cover"
       />
-      <figcaption class="border-t border-zinc-200/80 bg-white/70 px-4 py-2.5 text-xs text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/70 dark:text-zinc-400">
+      <figcaption class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/50 px-4 py-2.5 text-xs leading-relaxed text-[var(--ink-muted)]">
         {data.coverAlt}
       </figcaption>
     </figure>
 
-    <!-- 2-Column Article Body + Sticky Sidebar -->
+    <!-- 2-Column Article Body + Sticky Rail -->
     <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <!-- Main Content Column -->
-      <div class="lg:col-span-8 min-w-0 space-y-10">
-        <article id="article-content" class="prose prose-zinc dark:prose-invert prose-hunor max-w-none">
+      <div class="min-w-0 space-y-10 lg:col-span-8">
+        <article
+          id="article-content"
+          class="prose prose-hunor max-w-[68ch] [&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:mr-2.5 [&>p:first-of-type]:first-letter:pt-1 [&>p:first-of-type]:first-letter:font-serif [&>p:first-of-type]:first-letter:text-[3.5rem] [&>p:first-of-type]:first-letter:font-bold [&>p:first-of-type]:first-letter:leading-[0.82] [&>p:first-of-type]:first-letter:text-[var(--accent-crimson)]"
+        >
           <slot />
         </article>
 
         <!-- Tags -->
         {
           data.tags.length > 0 && (
-            <div class="flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-6 dark:border-zinc-800/80">
-              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mr-1">
+            <div class="flex flex-wrap items-center gap-2 border-t border-[var(--rule-hairline)] pt-6">
+              <span class="mr-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
                 Anahtar Kavramlar:
               </span>
               {data.tags.map((tag) => (
                 <a
                   href={withBase(`/makaleler?etiket=${encodeURIComponent(tag)}`)}
-                  class="rounded-full border border-zinc-200 bg-zinc-100/80 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-[#8B0000]/40 hover:text-[#8B0000] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-red-500/40 dark:hover:text-red-300"
+                  class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
                 >
                   #{tag}
                 </a>
@@ -259,22 +258,26 @@ const bibtexCitation = `@article{${bibtexKey},
           )
         }
 
-        <!-- Interactive Citation Widget (APA & BibTeX) -->
+        <!-- Interactive Citation Widget (APA 7 & BibTeX) -->
         <section
           aria-labelledby="citation-widget-heading"
-          class="rounded-2xl border border-zinc-200 bg-white/80 p-5 dark:border-zinc-800 dark:bg-zinc-900/60 no-print"
+          class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 no-print"
         >
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="citation-widget-heading" class="text-sm font-bold text-zinc-950 dark:text-zinc-50">
-              Bu Yazıya Atıf Yap (APA &amp; BibTeX)
+            <h2 id="citation-widget-heading" class="font-serif text-base font-bold text-[var(--ink-primary)]">
+              Bu Yazıya Atıf Yap (APA 7 &amp; BibTeX)
             </h2>
-            <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 dark:border-zinc-700 dark:bg-zinc-800" role="tablist" aria-label="Atıf biçimi">
+            <div
+              class="inline-flex rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] p-0.5"
+              role="tablist"
+              aria-label="Atıf biçimi"
+            >
               <button
                 type="button"
                 role="tab"
                 aria-selected="true"
                 data-cite-tab="apa"
-                class="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 shadow-xs transition-colors dark:bg-zinc-900 dark:text-zinc-100 cursor-pointer"
+                class="rounded-[2px] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 APA 7
               </button>
@@ -283,7 +286,7 @@ const bibtexCitation = `@article{${bibtexKey},
                 role="tab"
                 aria-selected="false"
                 data-cite-tab="bibtex"
-                class="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                class="rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 BibTeX
               </button>
@@ -293,12 +296,12 @@ const bibtexCitation = `@article{${bibtexKey},
           <div class="mt-3">
             <pre
               id="citation-apa-text"
-              class="whitespace-pre-wrap break-words rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-200"
+              class="whitespace-pre-wrap break-words rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 p-3.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]"
             >{apaCitation}</pre>
             <pre
               id="citation-bibtex-text"
               hidden
-              class="overflow-x-auto rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-200"
+              class="overflow-x-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 p-3.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]"
             >{bibtexCitation}</pre>
           </div>
 
@@ -306,7 +309,7 @@ const bibtexCitation = `@article{${bibtexKey},
             <button
               type="button"
               id="copy-citation-btn"
-              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-[#8B0000]/50 hover:text-[#8B0000] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-red-500/50 dark:hover:text-red-300 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
             >
               <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
@@ -325,21 +328,21 @@ const bibtexCitation = `@article{${bibtexKey},
           {authors.map((author) => <AuthorBox author={author} />)}
         </section>
 
-        <!-- CC BY-NC 4.0 License Box -->
+        <!-- CC BY-NC 4.0 Colophon Notice -->
         <aside
           aria-label="Açık erişim lisansı"
-          class="rounded-2xl border border-zinc-200/90 bg-zinc-100/70 p-5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400"
+          class="border-t border-[var(--rule-hairline)] pt-5 text-xs leading-relaxed text-[var(--ink-muted)]"
         >
-          <p class="font-semibold text-zinc-900 dark:text-zinc-100">
-            Açık Erişim ve Lisanslama (CC BY-NC 4.0)
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
+            Açık Erişim ve Lisanslama · CC BY-NC 4.0
           </p>
-          <p class="mt-1">
+          <p class="mt-1.5">
             Bu çalışma{' '}
             <a
               href="https://creativecommons.org/licenses/by-nc/4.0/deed.tr"
               target="_blank"
               rel="noopener noreferrer"
-              class="font-medium text-[#8B0000] underline underline-offset-2 dark:text-red-400"
+              class="font-medium text-[var(--accent-crimson)] underline underline-offset-2 hover:text-[var(--accent-crimson-hover)]"
             >
               Creative Commons Atıf-GayriTicari 4.0 Uluslararası Lisansı
             </a>{' '}
@@ -349,14 +352,14 @@ const bibtexCitation = `@article{${bibtexKey},
         </aside>
       </div>
 
-      <!-- Sticky Right Sidebar -->
+      <!-- Sticky Right Rail -->
       <aside class="lg:col-span-4 no-print">
-        <div class="sticky top-24 space-y-6">
+        <div class="sticky top-28 space-y-6">
           <TableOfContents headings={headings} />
 
           <!-- Share & Print Actions -->
-          <div class="rounded-2xl border border-zinc-200/90 bg-white/80 p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <div class="border-t border-[var(--rule-hairline)] pt-5">
+            <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
               Paylaş ve Yazdır
             </h2>
             <div class="mt-3 flex flex-wrap gap-2">
@@ -364,7 +367,7 @@ const bibtexCitation = `@article{${bibtexKey},
                 type="button"
                 id="copy-article-link-btn"
                 data-article-url={articleUrl}
-                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
@@ -375,7 +378,7 @@ const bibtexCitation = `@article{${bibtexKey},
               <button
                 type="button"
                 id="print-article-btn"
-                class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+                class="inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -393,14 +396,23 @@ const bibtexCitation = `@article{${bibtexKey},
     <!-- Related Articles -->
     {
       relatedArticles.length > 0 && (
-        <section aria-labelledby="related-articles-heading" class="mt-16 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/80 no-print">
-          <div class="mb-6 flex items-center justify-between">
-            <h2 id="related-articles-heading" class="font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-              İlgili Yayınlar
-            </h2>
+        <section
+          aria-labelledby="related-articles-heading"
+          class="mt-16 border-t-2 border-[var(--rule-strong)] pt-10 no-print"
+        >
+          <div class="mb-6 flex items-baseline justify-between border-b border-[var(--rule-hairline)] pb-3">
+            <div>
+              <p class="kicker">Okuma Önerileri</p>
+              <h2
+                id="related-articles-heading"
+                class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]"
+              >
+                İlgili Yayınlar
+              </h2>
+            </div>
             <a
               href={withBase('/makaleler')}
-              class="text-xs font-semibold text-[#8B0000] hover:underline dark:text-red-400"
+              class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] transition-colors hover:text-[var(--accent-crimson-hover)] hover:underline underline-offset-4"
             >
               Tüm makaleler ›
             </a>
@@ -455,14 +467,11 @@ const bibtexCitation = `@article{${bibtexKey},
         tabButtons.forEach(function (b) {
           var selected = b === btn;
           b.setAttribute('aria-selected', selected ? 'true' : 'false');
-          b.classList.toggle('bg-white', selected);
-          b.classList.toggle('dark:bg-zinc-900', selected);
-          b.classList.toggle('text-zinc-900', selected);
-          b.classList.toggle('dark:text-zinc-100', selected);
+          b.classList.toggle('bg-[var(--surface-elevated)]', selected);
+          b.classList.toggle('text-[var(--ink-primary)]', selected);
           b.classList.toggle('font-semibold', selected);
-          b.classList.toggle('shadow-xs', selected);
-          b.classList.toggle('text-zinc-600', !selected);
-          b.classList.toggle('dark:text-zinc-400', !selected);
+          b.classList.toggle('text-[var(--ink-muted)]', !selected);
+          b.classList.toggle('font-medium', !selected);
         });
         if (apaEl && bibEl) {
           apaEl.hidden = activeFormat !== 'apa';
@@ -471,19 +480,25 @@ const bibtexCitation = `@article{${bibtexKey},
       });
     });
 
+    function copyText(text, labelEl, defaultLabel) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          labelEl.textContent = 'Kopyalandı ✓';
+          setTimeout(function () {
+            labelEl.textContent = defaultLabel;
+          }, 2000);
+        });
+      }
+    }
+
     if (copyCitBtn && copyCitLabel) {
       copyCitBtn.addEventListener('click', function () {
         var text =
           activeFormat === 'bibtex'
             ? (bibEl && bibEl.textContent) || ''
             : (apaEl && apaEl.textContent) || '';
-        if (!text || !navigator.clipboard) return;
-        navigator.clipboard.writeText(text).then(function () {
-          copyCitLabel.textContent = 'Kopyalandı ✓';
-          setTimeout(function () {
-            copyCitLabel.textContent = 'Atıfı Kopyala';
-          }, 2000);
-        });
+        copyText(text, copyCitLabel, 'Atıfı Kopyala');
       });
     }
 
@@ -493,13 +508,7 @@ const bibtexCitation = `@article{${bibtexKey},
     if (copyLinkBtn && copyLinkLabel) {
       copyLinkBtn.addEventListener('click', function () {
         var url = copyLinkBtn.getAttribute('data-article-url') || window.location.href;
-        if (!navigator.clipboard) return;
-        navigator.clipboard.writeText(url).then(function () {
-          copyLinkLabel.textContent = 'Kopyalandı ✓';
-          setTimeout(function () {
-            copyLinkLabel.textContent = 'Bağlantıyı Kopyala';
-          }, 2000);
-        });
+        copyText(url, copyLinkLabel, 'Bağlantıyı Kopyala');
       });
     }
 

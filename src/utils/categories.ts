@@ -34,8 +34,8 @@ export const CATEGORIES: CategoryMeta[] = [
       'Bellek konsolidasyonu, dikkat ağları, yürütücü işlevler ve fonksiyonel nörogörüntüleme çalışmalarının nörobiyolojik temelleri.',
     accentColor: '#1E3A8A',
     badgeClass:
-      'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/70',
-    borderClass: 'border-blue-500/40',
+      'border-[#1E3A8A]/25 bg-[#1E3A8A]/[0.05] text-[#1E3A8A] dark:border-[#60A5FA]/30 dark:bg-[#60A5FA]/[0.08] dark:text-[#93C5FD]',
+    borderClass: 'border-[#1E3A8A]/35 dark:border-[#60A5FA]/35',
     coverImage: '/images/articles/hipokampal-bellek-kapak.png',
     campusFocus: 'Sıhhiye & Beytepe Ortak',
   },
@@ -47,8 +47,8 @@ export const CATEGORIES: CategoryMeta[] = [
       'Spiking nöral ağlar, Hodgkin-Huxley biyofiziksel modelleri, EEG sinyal işleme ve beyin-bilgisayar arayüzü algoritmaları.',
     accentColor: '#0F766E',
     badgeClass:
-      'bg-teal-50 text-teal-900 border-teal-200 dark:bg-teal-950/60 dark:text-teal-200 dark:border-teal-800/70',
-    borderClass: 'border-teal-500/40',
+      'border-[#0F766E]/25 bg-[#0F766E]/[0.05] text-[#0F5E57] dark:border-[#2DD4BF]/30 dark:bg-[#2DD4BF]/[0.08] dark:text-[#5EEAD4]',
+    borderClass: 'border-[#0F766E]/35 dark:border-[#2DD4BF]/35',
     coverImage: '/images/articles/spiking-neural-networks-kapak.png',
     campusFocus: 'Beytepe Mühendislik & Fen',
   },
@@ -60,8 +60,8 @@ export const CATEGORIES: CategoryMeta[] = [
       'Nörodejeneratif hastalıklar, nöroinflamasyon, psikiyatrik bozuklukların biyobelirteçleri ve translasyonel tıp yaklaşımları.',
     accentColor: '#8B0000',
     badgeClass:
-      'bg-red-50 text-red-900 border-red-200 dark:bg-red-950/60 dark:text-red-200 dark:border-red-800/70',
-    borderClass: 'border-red-500/40',
+      'border-[#8B0000]/25 bg-[#8B0000]/[0.05] text-[#8B0000] dark:border-[#E05252]/30 dark:bg-[#E05252]/[0.08] dark:text-[#FCA5A5]',
+    borderClass: 'border-[#8B0000]/35 dark:border-[#E05252]/35',
     coverImage: '/images/articles/alzheimer-mikroglia-kapak.png',
     campusFocus: 'Sıhhiye Sağlık Bilimleri',
   },
@@ -73,8 +73,8 @@ export const CATEGORIES: CategoryMeta[] = [
       'Sinaptik plastisite, iyon kanalı dinamiği, nörotransmitter yolakları, glia biyolojisi ve moleküler sinyal iletimi.',
     accentColor: '#B45309',
     badgeClass:
-      'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/70',
-    borderClass: 'border-amber-500/40',
+      'border-[#92400E]/25 bg-[#B45309]/[0.05] text-[#92400E] dark:border-[#FBBF24]/30 dark:bg-[#FBBF24]/[0.08] dark:text-[#FCD34D]',
+    borderClass: 'border-[#B45309]/35 dark:border-[#FBBF24]/35',
     coverImage: '/images/articles/sinaptik-plastisite-ltp-kapak.png',
     campusFocus: 'Sıhhiye & Beytepe Biyoloji',
   },
@@ -86,8 +86,8 @@ export const CATEGORIES: CategoryMeta[] = [
       'Bilinç kuramları, nöroteknoloji etiği, özgür irade tartışmaları ve yapay zekâ ile bilişsel hakların felsefi çerçevesi.',
     accentColor: '#6D28D9',
     badgeClass:
-      'bg-violet-50 text-violet-900 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800/70',
-    borderClass: 'border-violet-500/40',
+      'border-[#5B21B6]/25 bg-[#6D28D9]/[0.05] text-[#5B21B6] dark:border-[#A78BFA]/30 dark:bg-[#A78BFA]/[0.08] dark:text-[#C4B5FD]',
+    borderClass: 'border-[#6D28D9]/35 dark:border-[#A78BFA]/35',
     coverImage: '/images/articles/norofelsefe-bilinc-kapak.png',
     campusFocus: 'Beytepe Edebiyat & Ortak',
   },
@@ -105,24 +105,24 @@ export const CAMPUSES: {
     label: 'Beytepe Yerleşkesi',
     description: 'Fen, Mühendislik, Edebiyat ve İktisadi İdari Bilimler fakülteleri',
     badgeClass:
-      'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-950/70 dark:text-blue-200 dark:border-blue-700/70',
-    dotClass: 'bg-blue-600 dark:bg-blue-400',
+      'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--accent-navy)]',
+    dotClass: 'bg-[var(--accent-navy)]',
   },
   {
     name: 'Sıhhiye',
     label: 'Sıhhiye Yerleşkesi',
     description: 'Tıp, Eczacılık, Sağlık Bilimleri ve Diş Hekimliği fakülteleri',
     badgeClass:
-      'bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-700/70',
-    dotClass: 'bg-[#8B0000] dark:bg-red-400',
+      'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--accent-crimson)]',
+    dotClass: 'bg-[var(--accent-crimson)]',
   },
   {
     name: 'Ortak',
     label: 'Ortak Çalışma',
     description: 'Beytepe ve Sıhhiye yerleşkelerinden disiplinlerarası ortak üretim',
     badgeClass:
-      'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-700/70',
-    dotClass: 'bg-purple-600 dark:bg-purple-400',
+      'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]',
+    dotClass: 'bg-[var(--ink-primary)]',
   },
 ];
 
@@ -161,8 +161,8 @@ export function getCategoryMeta(name: string): CategoryMeta {
       description: '',
       accentColor: '#8B0000',
       badgeClass:
-        'bg-zinc-100 text-zinc-900 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700',
-      borderClass: 'border-zinc-500/40',
+        'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]',
+      borderClass: 'border-[var(--rule-hairline)]',
       coverImage: '/images/articles/hipokampal-bellek-kapak.png',
       campusFocus: 'Hacettepe',
     }
@@ -176,8 +176,8 @@ export function getCampusStyle(campus: string) {
       label: campus,
       description: '',
       badgeClass:
-        'bg-zinc-100 text-zinc-900 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700',
-      dotClass: 'bg-zinc-500',
+        'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]',
+      dotClass: 'bg-[var(--ink-muted)]',
     }
   );
 }

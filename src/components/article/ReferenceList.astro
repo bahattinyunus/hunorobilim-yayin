@@ -66,42 +66,26 @@ const parsedReferences = references.map((ref) => ({
     <section
       id="kaynakca"
       aria-labelledby="kaynakca-baslik"
-      class="mt-12 rounded-2xl border border-zinc-200/90 bg-white/95 p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/75 sm:p-8"
+      class="mt-12 border-t-2 border-[var(--rule-strong)] pt-6"
       data-reference-section
     >
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 pb-4 dark:border-zinc-800">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-crimson/10 text-crimson dark:bg-red-500/15 dark:text-red-400">
-            <svg
-              class="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-            </svg>
-          </span>
-          <div>
-            <h2
-              id="kaynakca-baslik"
-              class="font-serif text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
-            >
-              Kaynakça
-            </h2>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">
-              {parsedReferences.length} akademik kaynak
-            </p>
-          </div>
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--rule-hairline)] pb-3">
+        <div>
+          <h2
+            id="kaynakca-baslik"
+            class="font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]"
+          >
+            Kaynakça
+          </h2>
+          <p class="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums text-[var(--ink-muted)]">
+            {parsedReferences.length} akademik kaynak
+          </p>
         </div>
 
         <button
           type="button"
           data-copy-references
-          class="no-print inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-crimson/40 hover:bg-crimson/5 hover:text-crimson focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson/40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+          class="no-print inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-crimson)]/40 cursor-pointer"
         >
           <svg
             class="h-3.5 w-3.5"
@@ -122,24 +106,35 @@ const parsedReferences = references.map((ref) => ({
 
       <ol
         data-reference-list
-        class="space-y-3 pl-5 text-sm leading-relaxed text-zinc-700 marker:font-mono marker:text-xs marker:font-semibold marker:text-crimson dark:text-zinc-300 dark:marker:text-red-400 list-decimal"
+        class="list-none divide-y divide-[var(--rule-hairline)] text-sm leading-relaxed text-[var(--ink-secondary)]"
       >
-        {parsedReferences.map((item) => (
-          <li data-reference-item={item.raw} class="pl-1.5 break-words">
-            {item.parts.map((part) =>
-              part.type === 'link' && part.href ? (
-                <a
-                  href={part.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-medium text-crimson underline decoration-crimson/35 underline-offset-2 transition-colors hover:text-crimson-bright hover:decoration-crimson dark:text-red-400 dark:decoration-red-400/35 dark:hover:text-red-300"
-                >
-                  {part.value}
-                </a>
-              ) : (
-                <span>{part.value}</span>
-              )
-            )}
+        {parsedReferences.map((item, idx) => (
+          <li
+            data-reference-item={item.raw}
+            class="grid grid-cols-[2.25rem_1fr] items-baseline gap-2 py-3 break-words"
+          >
+            <span
+              class="font-mono text-xs font-semibold tabular-nums text-[var(--accent-crimson)] select-none"
+              aria-hidden="true"
+            >
+              [{idx + 1}]
+            </span>
+            <div class="min-w-0">
+              {item.parts.map((part) =>
+                part.type === 'link' && part.href ? (
+                  <a
+                    href={part.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium text-[var(--accent-crimson)] underline decoration-[var(--accent-crimson)]/40 underline-offset-2 transition-colors hover:text-[var(--accent-crimson-hover)] hover:decoration-[var(--accent-crimson)] break-all sm:break-normal"
+                  >
+                    {part.value}
+                  </a>
+                ) : (
+                  <span>{part.value}</span>
+                )
+              )}
+            </div>
           </li>
         ))}
       </ol>

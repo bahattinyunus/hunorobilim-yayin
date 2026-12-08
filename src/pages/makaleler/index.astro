@@ -58,42 +58,44 @@ const tagCounts = Array.from(tagMap.entries())
     <!-- Breadcrumb -->
     <nav
       aria-label="Sayfa konumu"
-      class="mb-6 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+      class="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]"
     >
-      <a href={withBase('/')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
+      <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
         Ana Sayfa
       </a>
       <span aria-hidden="true">›</span>
-      <span class="font-medium text-zinc-800 dark:text-zinc-200">Makaleler</span>
+      <span class="font-medium text-[var(--ink-primary)]">Makaleler</span>
     </nav>
 
-    <!-- Page Header -->
-    <header class="mb-8 flex flex-col gap-4 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-3xl space-y-2.5">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#8B0000] dark:text-red-400">
-          Açık Erişimli Bilimsel Arşiv
-        </p>
-        <h1 class="font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-4xl">
+    <!-- QuietPages Editorial Masthead -->
+    <header class="mb-8 flex flex-col gap-6 border-b border-[var(--rule-strong)] pb-7 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="kicker">Açık Erişimli Bilimsel Arşiv</p>
+        <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Makale ve Yayın Arşivi
         </h1>
-        <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+        <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
           Beytepe ve Sıhhiye yerleşkelerinden araştırmacıların hazırladığı tüm yayınları araştırma
           alanı, yerleşke, yayın türü, anahtar kavram veya yazar adına göre filtreleyebilirsiniz.
         </p>
       </div>
 
-      <div class="flex items-center gap-3 self-start lg:self-end">
-        <div class="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-center shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+      <div class="inline-flex shrink-0 divide-x divide-[var(--rule-hairline)] self-start rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] lg:self-end">
+        <div class="px-4 py-2.5 text-right">
+          <p class="font-mono text-xl font-bold tabular-nums text-[var(--ink-primary)]">
             {publishedArticles.length}
           </p>
-          <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Toplam Yayın</p>
+          <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+            Toplam Yayın
+          </p>
         </div>
-        <div class="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-center shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p class="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+        <div class="px-4 py-2.5 text-right">
+          <p class="font-mono text-xl font-bold tabular-nums text-[var(--ink-primary)]">
             {tagCounts.length}
           </p>
-          <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Anahtar Kavram</p>
+          <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+            Anahtar Kavram
+          </p>
         </div>
       </div>
     </header>
@@ -101,16 +103,16 @@ const tagCounts = Array.from(tagMap.entries())
     <!-- Interactive Filter Bar -->
     <FilterBar items={filterItems} gridId="articles-grid" />
 
-    <!-- Tag Cloud -->
+    <!-- Typographic Tag Index -->
     {
       tagCounts.length > 0 && (
         <section
           aria-labelledby="tag-cloud-heading"
-          class="mb-8 rounded-2xl border border-zinc-200/80 bg-white/70 p-5 dark:border-zinc-800/80 dark:bg-zinc-900/50"
+          class="mb-8 border-b border-[var(--rule-hairline)] pb-6"
         >
           <h2
             id="tag-cloud-heading"
-            class="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+            class="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]"
           >
             Anahtar Kavramlara Göre Göz At
           </h2>

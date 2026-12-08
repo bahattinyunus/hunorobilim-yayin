@@ -1,15 +1,48 @@
 @import "tailwindcss";
+@source not "../../references";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   HÜNÖR Yayın — Semantic Design Tokens
+   Light: "Archival Paper" | Dark: "Obsidian Print"
+   ========================================================================== */
+:root {
+  --surface-page: #FAF8F4;
+  --surface-elevated: #FFFFFF;
+  --surface-subtle: #F2EFE9;
+  --ink-primary: #141312;
+  --ink-secondary: #4B4742;
+  --ink-muted: #706B63;
+  --rule-hairline: #DED9CF;
+  --rule-strong: #1C1917;
+  --accent-crimson: #8B0000;
+  --accent-crimson-hover: #6E0000;
+  --accent-navy: #1E3A8A;
+}
+
+.dark {
+  --surface-page: #0E1012;
+  --surface-elevated: #15181C;
+  --surface-subtle: #1B1F24;
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #C5C0B8;
+  --ink-muted: #938D85;
+  --rule-hairline: #272B33;
+  --rule-strong: #E4DFD6;
+  --accent-crimson: #E05252;
+  --accent-crimson-hover: #F07070;
+  --accent-navy: #60A5FA;
+}
 
 @theme {
   --color-crimson: #8B0000;
   --color-crimson-bright: #B91C1C;
   --color-beytepe: #1E3A8A;
-  --color-paper: #FAF9F6;
-  --color-synaptic: #0D0F12;
-  --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Newsreader", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --color-paper: #FAF8F4;
+  --color-synaptic: #0E1012;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -18,116 +51,237 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: #FAF9F6;
-    color: #18181B;
+    background-color: var(--surface-page);
+    color: var(--ink-primary);
     font-family: var(--font-sans);
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .dark body {
-    background-color: #0D0F12;
-    color: #F4F4F5;
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
   }
 
   ::selection {
-    background-color: rgba(139, 0, 0, 0.2);
-    color: inherit;
+    background-color: rgba(139, 0, 0, 0.18);
+    color: var(--ink-primary);
   }
 
   .dark ::selection {
-    background-color: rgba(220, 38, 38, 0.35);
+    background-color: rgba(224, 82, 82, 0.3);
     color: #FFFFFF;
   }
 }
 
-/* Academic prose customization */
+/* ==========================================================================
+   Editorial Utility Primitives (Broadsheet + Gazette + QuietPages)
+   ========================================================================== */
+.editorial-rule {
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.editorial-rule-strong {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.editorial-double-rule {
+  border-top: 3px solid var(--rule-strong);
+  box-shadow: inset 0 1px 0 var(--surface-page), inset 0 2px 0 var(--rule-hairline);
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-crimson);
+}
+
+.leaders {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.leaders__fill {
+  flex: 1 1 auto;
+  min-inline-size: 1.5rem;
+  align-self: flex-end;
+  margin-block-end: 0.3em;
+  border-block-end: 2px dotted var(--ink-muted);
+  opacity: 0.6;
+}
+
+.dropcap::first-letter {
+  float: inline-start;
+  padding-inline-end: 0.55rem;
+  padding-top: 0.1rem;
+  font-family: var(--font-serif);
+  font-size: 3.75rem;
+  line-height: 0.82;
+  font-weight: 700;
+  color: var(--accent-crimson);
+}
+
+/* ==========================================================================
+   Long-form Academic Prose (.prose-hunor)
+   ========================================================================== */
 .prose-hunor {
-  --tw-prose-body: #27272A;
-  --tw-prose-headings: #09090B;
-  --tw-prose-links: #8B0000;
-  --tw-prose-bold: #09090B;
-  --tw-prose-quotes: #3F3F46;
-  --tw-prose-quote-borders: #8B0000;
-  --tw-prose-code: #8B0000;
-  --tw-prose-hr: #E4E4E7;
-  --tw-prose-invert-body: #D4D4D8;
-  --tw-prose-invert-headings: #FAFAFA;
-  --tw-prose-invert-links: #F87171;
-  --tw-prose-invert-bold: #FAFAFA;
-  --tw-prose-invert-quotes: #E4E4E7;
-  --tw-prose-invert-quote-borders: #EF4444;
-  --tw-prose-invert-code: #FCA5A5;
-  --tw-prose-invert-hr: #27272A;
-  font-size: 1.075rem;
-  line-height: 1.82;
+  --tw-prose-body: var(--ink-secondary);
+  --tw-prose-headings: var(--ink-primary);
+  --tw-prose-links: var(--accent-crimson);
+  --tw-prose-bold: var(--ink-primary);
+  --tw-prose-counters: var(--ink-muted);
+  --tw-prose-bullets: var(--ink-muted);
+  --tw-prose-quotes: var(--ink-primary);
+  --tw-prose-quote-borders: var(--accent-crimson);
+  --tw-prose-captions: var(--ink-muted);
+  --tw-prose-code: var(--accent-crimson);
+  --tw-prose-pre-code: var(--ink-primary);
+  --tw-prose-pre-bg: var(--surface-subtle);
+  --tw-prose-th-borders: var(--rule-strong);
+  --tw-prose-td-borders: var(--rule-hairline);
+  --tw-prose-hr: var(--rule-hairline);
+
+  --tw-prose-invert-body: var(--ink-secondary);
+  --tw-prose-invert-headings: var(--ink-primary);
+  --tw-prose-invert-links: var(--accent-crimson);
+  --tw-prose-invert-bold: var(--ink-primary);
+  --tw-prose-invert-counters: var(--ink-muted);
+  --tw-prose-invert-bullets: var(--ink-muted);
+  --tw-prose-invert-quotes: var(--ink-primary);
+  --tw-prose-invert-quote-borders: var(--accent-crimson);
+  --tw-prose-invert-captions: var(--ink-muted);
+  --tw-prose-invert-code: var(--accent-crimson);
+  --tw-prose-invert-pre-code: var(--ink-primary);
+  --tw-prose-invert-pre-bg: var(--surface-subtle);
+  --tw-prose-invert-th-borders: var(--rule-strong);
+  --tw-prose-invert-td-borders: var(--rule-hairline);
+  --tw-prose-invert-hr: var(--rule-hairline);
+
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.78;
+  color: var(--ink-secondary);
 }
 
 .prose-hunor h2,
 .prose-hunor h3,
 .prose-hunor h4 {
   scroll-margin-top: 5.5rem;
+  font-family: var(--font-serif);
   font-weight: 700;
   letter-spacing: -0.015em;
+  color: var(--ink-primary);
 }
 
 .prose-hunor h2 {
-  margin-top: 2.4em;
-  margin-bottom: 0.9em;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid rgba(161, 161, 170, 0.22);
+  margin-top: 2.35em;
+  margin-bottom: 0.85em;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.prose-hunor a {
+  color: var(--accent-crimson);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s ease;
+}
+
+.prose-hunor a:hover {
+  color: var(--accent-crimson-hover);
 }
 
 .prose-hunor blockquote {
   font-style: italic;
-  background: rgba(139, 0, 0, 0.04);
-  padding: 0.85rem 1.25rem;
-  border-radius: 0 0.75rem 0.75rem 0;
-}
-
-.dark .prose-hunor blockquote {
-  background: rgba(239, 68, 68, 0.08);
+  color: var(--ink-primary);
+  background: var(--surface-subtle);
+  border-left: 2px solid var(--accent-crimson);
+  padding: 0.9rem 1.25rem;
+  border-radius: 0;
 }
 
 .prose-hunor pre {
-  border-radius: 0.875rem;
-  border: 1px solid rgba(161, 161, 170, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  border-radius: 3px;
+  border: 1px solid var(--rule-hairline);
+  background-color: var(--surface-subtle);
+}
+
+.prose-hunor :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--rule-hairline);
+  border-radius: 2px;
+  padding: 0.1em 0.35em;
+}
+
+.prose-hunor :not(pre) > code::before,
+.prose-hunor :not(pre) > code::after {
+  content: none;
 }
 
 .prose-hunor table {
   display: block;
   width: 100%;
   overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.925rem;
+}
+
+.prose-hunor thead th {
+  border-bottom: 2px solid var(--rule-strong);
+  color: var(--ink-primary);
+  font-weight: 600;
+  padding: 0.6rem 0.75rem;
+}
+
+.prose-hunor tbody td {
+  border-bottom: 1px solid var(--rule-hairline);
+  padding: 0.6rem 0.75rem;
+}
+
+.prose-hunor hr {
+  border: 0;
+  border-top: 1px solid var(--rule-hairline);
+  margin: 2.5rem 0;
 }
 
 /* KaTeX overflow safety */
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.75rem 0.5rem;
-  margin: 1.25rem 0;
-  border-radius: 0.75rem;
-  background-color: rgba(161, 161, 170, 0.06);
+  padding: 0.85rem 0.75rem;
+  margin: 1.5rem 0;
+  border-radius: 2px;
+  border-top: 1px solid var(--rule-hairline);
+  border-bottom: 1px solid var(--rule-hairline);
+  background-color: var(--surface-subtle);
 }
 
-.dark .katex-display {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-
-/* Subtle architectural grid background */
+/* Subtle archival coordinate grid (retained for legacy section compatibility) */
 .bg-neural-grid {
   background-image:
-    linear-gradient(to right, rgba(139, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 58, 138, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(28, 25, 23, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 25, 23, 0.035) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 .dark .bg-neural-grid {
   background-image:
-    linear-gradient(to right, rgba(248, 113, 113, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(228, 223, 214, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(228, 223, 214, 0.035) 1px, transparent 1px);
 }
 
 /* Custom scrollbar */
@@ -141,12 +295,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.35);
-  border-radius: 9999px;
+  background: rgba(112, 107, 99, 0.35);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 0, 0, 0.6);
+  background: var(--accent-crimson);
 }
 
 @media print {

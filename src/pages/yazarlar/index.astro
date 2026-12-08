@@ -23,6 +23,16 @@ function getInitials(name: string): string {
   return `${first}${last}`.toLocaleUpperCase('tr-TR');
 }
 
+function normalizeSocialUrl(value: string | undefined, prefix: string): string | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  return `${prefix}${trimmed.replace(/^@/, '').replace(/^\//, '')}`;
+}
+
 const sortedAuthors = [...allAuthors].sort((a, b) => {
   const countDiff = (articleCountMap.get(b.id) ?? 0) - (articleCountMap.get(a.id) ?? 0);
   if (countDiff !== 0) return countDiff;
@@ -38,75 +48,95 @@ const communityAuthors = sortedAuthors;
   description="Hacettepe Üniversitesi Nörobilim Topluluğu Yayın ve İnceleme Kurulu üyeleri ile Beytepe ve Sıhhiye yerleşkelerinden katkı sunan yazarlarımız."
   canonicalPath="/yazarlar"
 >
-  <section class="relative overflow-hidden border-b border-zinc-200/80 bg-neural-grid py-14 dark:border-zinc-800/80 sm:py-18">
+  <!-- Gazette Masthead -->
+  <section class="border-b border-[var(--rule-strong)] bg-[var(--surface-page)] py-10 sm:py-14">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl">
-        <span
-          class="inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 text-xs font-semibold tracking-wide text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-crimson dark:bg-red-400" />
-          Beytepe &amp; Sıhhiye Akademik Kadrosu
-        </span>
-        <h1 class="mt-4 font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
-          Yazarlar ve Yayın Kurulu
-        </h1>
-        <p class="mt-4 text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
-          Tıp, mühendislik, temel bilimler ve sosyal bilimler fakültelerinden gelen öğrenci araştırmacıların
-          ve editoryal hakem kurulumuzun profillerini keşfedin.
-        </p>
+      <nav
+        aria-label="Sayfa konumu"
+        class="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]"
+      >
+        <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
+          Ana Sayfa
+        </a>
+        <span aria-hidden="true">›</span>
+        <span class="font-semibold text-[var(--ink-primary)]">Yazarlar ve Yayın Kurulu</span>
+      </nav>
 
-        <div class="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-600 dark:text-zinc-400">
-          <span class="rounded-lg border border-zinc-200 bg-white/80 px-3 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
-            <strong class="text-zinc-950 dark:text-zinc-100">{editorialMembers.length}</strong> Yayın Kurulu üyesi
-          </span>
-          <span class="rounded-lg border border-zinc-200 bg-white/80 px-3 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
-            <strong class="text-zinc-950 dark:text-zinc-100">{communityAuthors.length}</strong> toplam yazar profili
-          </span>
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <p class="kicker">Beytepe &amp; Sıhhiye Akademik Kadrosu</p>
+          <h1 class="mt-3 font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-5xl">
+            Yazarlar ve Yayın Kurulu
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+            Tıp, mühendislik, temel bilimler ve sosyal bilimler fakültelerinden gelen öğrenci araştırmacıların
+            ve editoryal hakem kurulumuzun profillerini keşfedin.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 self-start lg:self-end">
+          <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-2.5 text-center">
+            <p class="font-mono text-xl font-bold text-[var(--ink-primary)]">
+              {editorialMembers.length}
+            </p>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Yayın Kurulu
+            </p>
+          </div>
+          <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-2.5 text-center">
+            <p class="font-mono text-xl font-bold text-[var(--ink-primary)]">
+              {communityAuthors.length}
+            </p>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Kayıtlı Yazar
+            </p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Yayın ve İnceleme Kurulu -->
+  <!-- Yayın ve İnceleme Kurulu (Masthead Roster) -->
   {
     editorialMembers.length > 0 && (
-      <section class="border-b border-zinc-200/80 bg-zinc-50/60 py-12 dark:border-zinc-800/80 dark:bg-zinc-950/35 sm:py-14">
+      <section class="border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/45 py-12 sm:py-14">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rule-strong)] pb-4">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-crimson dark:text-red-400">
-                Hakemlik ve Editoryal Koordinasyon
-              </span>
-              <h2 class="mt-1 font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+              <p class="kicker">Hakemlik ve Editoryal Koordinasyon</p>
+              <h2 class="mt-1.5 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
                 Yayın ve İnceleme Kurulu
               </h2>
-              <p class="mt-1.5 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+              <p class="mt-1 max-w-2xl text-sm text-[var(--ink-secondary)]">
                 Gönderilen makalelerin bilimsel doğruluğunu, terminoloji tutarlılığını ve kaynakça niteliğini
                 değerlendiren topluluk kurulumuz.
               </p>
             </div>
             <a
               href={withBase('/hakkinda#yayin-sureci')}
-              class="text-xs font-semibold text-crimson hover:underline dark:text-red-400"
+              class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-crimson)] hover:underline"
             >
               İnceleme sürecini incele →
             </a>
           </div>
 
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {editorialMembers.map((author) => {
               const campusStyle = getCampusStyle(author.data.campus);
               const count = articleCountMap.get(author.id) ?? 0;
               const authorUrl = withBase(`/yazarlar/${author.id}`);
               const initials = getInitials(author.data.name);
+              const orcidUrl = normalizeSocialUrl(author.data.orcid, 'https://orcid.org/');
+              const githubUrl = normalizeSocialUrl(author.data.github, 'https://github.com/');
+              const linkedinUrl = normalizeSocialUrl(author.data.linkedin, 'https://www.linkedin.com/in/');
 
               return (
-                <article class="group flex flex-col justify-between rounded-2xl border border-crimson/25 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-crimson/50 hover:shadow-md dark:border-red-500/25 dark:bg-zinc-900/85 dark:hover:border-red-400/50">
+                <article class="group flex flex-col justify-between rounded-[3px] border border-[var(--rule-hairline)] border-t-2 border-t-[var(--accent-crimson)] bg-[var(--surface-elevated)] p-6 transition-colors hover:border-[var(--rule-strong)]">
                   <div>
                     <div class="flex items-start gap-4">
                       <a
                         href={authorUrl}
-                        class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-crimson/25 bg-gradient-to-br from-crimson/15 via-crimson/5 to-beytepe/15 font-serif text-lg font-bold text-crimson dark:border-red-500/30 dark:from-red-500/20 dark:to-blue-500/20 dark:text-red-300"
+                        class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] font-serif text-lg font-bold text-[var(--accent-crimson)]"
                         aria-label={`${author.data.name} profiline git`}
                       >
                         {author.data.avatar ? (
@@ -124,37 +154,37 @@ const communityAuthors = sortedAuthors;
 
                       <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="inline-flex items-center rounded-full bg-crimson px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                          <span class="inline-flex items-center rounded-[2px] bg-[var(--accent-crimson)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
                             Kurul Üyesi
                           </span>
                           <span
-                            class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${campusStyle.badgeClass}`}
+                            class={`inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${campusStyle.badgeClass}`}
                           >
                             <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
                             {author.data.campus}
                           </span>
                         </div>
 
-                        <h3 class="mt-1.5 font-serif text-xl font-bold text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400">
+                        <h3 class="mt-2 font-serif text-xl font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
                           <a href={authorUrl}>{author.data.name}</a>
                         </h3>
-                        <p class="text-xs font-semibold text-crimson dark:text-red-400">
+                        <p class="text-xs font-semibold text-[var(--accent-crimson)]">
                           {author.data.role}
                         </p>
-                        <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                        <p class="mt-0.5 text-xs text-[var(--ink-muted)]">
                           {author.data.department} · {author.data.grade}
                         </p>
                       </div>
                     </div>
 
-                    <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {author.data.bio}
                     </p>
 
                     {author.data.interests.length > 0 && (
                       <div class="mt-4 flex flex-wrap gap-1.5">
                         {author.data.interests.slice(0, 3).map((interest) => (
-                          <span class="rounded-md border border-zinc-200/80 bg-zinc-100/80 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300">
+                          <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
                             {interest}
                           </span>
                         ))}
@@ -162,13 +192,34 @@ const communityAuthors = sortedAuthors;
                     )}
                   </div>
 
-                  <div class="mt-5 flex items-center justify-between border-t border-zinc-200/80 pt-3.5 text-xs dark:border-zinc-800">
-                    <span class="font-medium text-zinc-600 dark:text-zinc-400">
-                      <strong class="text-zinc-900 dark:text-zinc-100">{count}</strong> yayımlanmış yazı
-                    </span>
+                  <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] pt-3.5 text-xs">
+                    <div class="flex items-center gap-3">
+                      <span class="font-mono text-[11px] text-[var(--ink-muted)]">
+                        <strong class="text-[var(--ink-primary)]">{count}</strong> yazı
+                      </span>
+                      {(orcidUrl || githubUrl || linkedinUrl) && (
+                        <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                          {orcidUrl && (
+                            <a href={orcidUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-crimson)] hover:underline">
+                              ORCID
+                            </a>
+                          )}
+                          {githubUrl && (
+                            <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-crimson)] hover:underline">
+                              GitHub
+                            </a>
+                          )}
+                          {linkedinUrl && (
+                            <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-crimson)] hover:underline">
+                              LinkedIn
+                            </a>
+                          )}
+                        </span>
+                      )}
+                    </div>
                     <a
                       href={authorUrl}
-                      class="font-semibold text-crimson transition-colors hover:text-crimson-bright dark:text-red-400 dark:hover:text-red-300"
+                      class="font-semibold text-[var(--accent-crimson)] transition-colors hover:underline"
                     >
                       Profili gör →
                     </a>
@@ -182,15 +233,16 @@ const communityAuthors = sortedAuthors;
     )
   }
 
-  <!-- Tüm Topluluk Yazarları -->
+  <!-- Tüm Topluluk Yazarları (Contributor Roster) -->
   <section class="py-12 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div class="mb-8 flex flex-col gap-4 border-b border-[var(--rule-hairline)] pb-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 class="font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+          <p class="kicker">Katkı Sunan Araştırmacılar</p>
+          <h2 class="mt-1.5 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             Tüm Topluluk Yazarları
           </h2>
-          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p class="mt-1 text-sm text-[var(--ink-secondary)]">
             Yerleşke filtresiyle Beytepe, Sıhhiye veya ortak çalışma üreten yazarları listeleyin.
           </p>
         </div>
@@ -204,7 +256,7 @@ const communityAuthors = sortedAuthors;
             type="button"
             data-campus-filter="Tümü"
             aria-pressed="true"
-            class="campus-filter-btn rounded-xl border border-crimson bg-crimson px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer dark:border-red-500 dark:bg-red-600"
+            class="campus-filter-btn cursor-pointer rounded-[3px] border border-[var(--accent-crimson)] bg-[var(--accent-crimson)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
           >
             Tümü ({communityAuthors.length})
           </button>
@@ -216,7 +268,7 @@ const communityAuthors = sortedAuthors;
                   type="button"
                   data-campus-filter={campus.name}
                   aria-pressed="false"
-                  class="campus-filter-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-crimson/40 hover:text-crimson cursor-pointer dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-red-400/50 dark:hover:text-red-300"
+                  class="campus-filter-btn cursor-pointer inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
                 >
                   <span class={`h-1.5 w-1.5 rounded-full ${campus.dotClass}`} />
                   {campus.name} ({campusCount})
@@ -227,25 +279,28 @@ const communityAuthors = sortedAuthors;
         </div>
       </div>
 
-      <div id="authors-directory-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div id="authors-directory-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {
           communityAuthors.map((author) => {
             const campusStyle = getCampusStyle(author.data.campus);
             const count = articleCountMap.get(author.id) ?? 0;
             const authorUrl = withBase(`/yazarlar/${author.id}`);
             const initials = getInitials(author.data.name);
+            const orcidUrl = normalizeSocialUrl(author.data.orcid, 'https://orcid.org/');
+            const githubUrl = normalizeSocialUrl(author.data.github, 'https://github.com/');
+            const linkedinUrl = normalizeSocialUrl(author.data.linkedin, 'https://www.linkedin.com/in/');
 
             return (
               <article
                 data-author-card
                 data-campus={author.data.campus}
-                class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-crimson/35 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-red-500/40"
+                class="group flex flex-col justify-between rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 transition-colors hover:border-[var(--rule-strong)]"
               >
                 <div>
                   <div class="flex items-start gap-4">
                     <a
                       href={authorUrl}
-                      class="relative flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-gradient-to-br from-crimson/10 via-zinc-100 to-beytepe/15 font-serif text-base font-bold text-crimson dark:border-zinc-700 dark:from-red-500/15 dark:via-zinc-800 dark:to-blue-500/20 dark:text-red-300"
+                      class="relative flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] font-serif text-base font-bold text-[var(--accent-crimson)]"
                       aria-label={`${author.data.name} profiline git`}
                     >
                       {author.data.avatar ? (
@@ -264,38 +319,38 @@ const communityAuthors = sortedAuthors;
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span
-                          class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${campusStyle.badgeClass}`}
+                          class={`inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${campusStyle.badgeClass}`}
                         >
                           <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
                           {author.data.campus}
                         </span>
                         {author.data.editorialBoard && (
-                          <span class="rounded-full border border-crimson/25 bg-crimson/10 px-2 py-0.5 text-[10px] font-semibold text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
+                          <span class="rounded-[2px] border border-[var(--accent-crimson)]/30 bg-[var(--accent-crimson)]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-crimson)]">
                             Yayın Kurulu
                           </span>
                         )}
                       </div>
 
-                      <h3 class="mt-1.5 font-serif text-lg font-bold text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400">
+                      <h3 class="mt-2 font-serif text-lg font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
                         <a href={authorUrl}>{author.data.name}</a>
                       </h3>
-                      <p class="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      <p class="text-xs font-semibold text-[var(--ink-secondary)]">
                         {author.data.role}
                       </p>
-                      <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                      <p class="mt-0.5 text-xs text-[var(--ink-muted)]">
                         {author.data.department} · {author.data.grade}
                       </p>
                     </div>
                   </div>
 
-                  <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {author.data.bio}
                   </p>
 
                   {author.data.interests.length > 0 && (
                     <div class="mt-4 flex flex-wrap gap-1.5">
                       {author.data.interests.map((interest) => (
-                        <span class="rounded-md border border-zinc-200/80 bg-zinc-100/75 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300">
+                        <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
                           {interest}
                         </span>
                       ))}
@@ -303,13 +358,34 @@ const communityAuthors = sortedAuthors;
                   )}
                 </div>
 
-                <div class="mt-5 flex items-center justify-between border-t border-zinc-200/80 pt-3.5 text-xs dark:border-zinc-800">
-                  <span class="font-medium text-zinc-600 dark:text-zinc-400">
-                    <strong class="text-zinc-900 dark:text-zinc-100">{count}</strong> makale
-                  </span>
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] pt-3.5 text-xs">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-[11px] text-[var(--ink-muted)]">
+                      <strong class="text-[var(--ink-primary)]">{count}</strong> makale
+                    </span>
+                    {(orcidUrl || githubUrl || linkedinUrl) && (
+                      <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        {orcidUrl && (
+                          <a href={orcidUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-crimson)] hover:underline">
+                            ORCID
+                          </a>
+                        )}
+                        {githubUrl && (
+                          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-crimson)] hover:underline">
+                            GitHub
+                          </a>
+                        )}
+                        {linkedinUrl && (
+                          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-crimson)] hover:underline">
+                            LinkedIn
+                          </a>
+                        )}
+                      </span>
+                    )}
+                  </div>
                   <a
                     href={authorUrl}
-                    class="font-semibold text-crimson transition-colors hover:text-crimson-bright dark:text-red-400 dark:hover:text-red-300"
+                    class="font-semibold text-[var(--accent-crimson)] transition-colors hover:underline"
                   >
                     Profil ve yazılar →
                   </a>
@@ -323,7 +399,7 @@ const communityAuthors = sortedAuthors;
       <p
         id="authors-empty-state"
         hidden
-        class="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-400"
+        class="mt-8 rounded-[3px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 p-8 text-center text-sm text-[var(--ink-secondary)]"
       >
         Seçilen yerleşke filtresi için kayıtlı yazar profili bulunamadı.
       </p>
@@ -336,20 +412,14 @@ const communityAuthors = sortedAuthors;
     const emptyState = document.getElementById('authors-empty-state');
 
     const activeClasses = [
-      'border-crimson',
-      'bg-crimson',
+      'border-[var(--accent-crimson)]',
+      'bg-[var(--accent-crimson)]',
       'text-white',
-      'dark:border-red-500',
-      'dark:bg-red-600',
-      'dark:text-white',
     ];
     const inactiveClasses = [
-      'border-zinc-200',
-      'bg-white',
-      'text-zinc-700',
-      'dark:border-zinc-800',
-      'dark:bg-zinc-900',
-      'dark:text-zinc-300',
+      'border-[var(--rule-hairline)]',
+      'bg-[var(--surface-elevated)]',
+      'text-[var(--ink-secondary)]',
     ];
 
     filterButtons.forEach((btn) => {

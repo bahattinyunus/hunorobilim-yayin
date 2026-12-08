@@ -25,56 +25,72 @@ const categoryBlocks = CATEGORIES.map((cat) => {
   description="Hacettepe Üniversitesi Nörobilim Topluluğu açık erişimli yayın platformundaki beş temel nörobilim disiplini ve güncel makale kategorileri."
   canonicalPath="/kategoriler"
 >
-  <section class="relative overflow-hidden border-b border-zinc-200/80 bg-neural-grid py-14 dark:border-zinc-800/80 sm:py-18">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Sayfa konumu"
+      class="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]"
+    >
+      <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
+        Ana Sayfa
+      </a>
+      <span aria-hidden="true">›</span>
+      <span class="font-medium text-[var(--ink-primary)]">Disiplinler</span>
+    </nav>
+
+    <!-- QuietPages Editorial Masthead -->
+    <header class="mb-10 flex flex-col gap-6 border-b border-[var(--rule-strong)] pb-7 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-3xl">
-        <span
-          class="inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 text-xs font-semibold tracking-wide text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-crimson dark:bg-red-400" />
-          Beş Disiplin · Tek Akademik Çatı
-        </span>
-        <h1 class="mt-4 font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
+        <p class="kicker">Beş Disiplin · Tek Akademik Çatı</p>
+        <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Nörobilim Disiplinleri ve Yayın Kategorileri
         </h1>
-        <p class="mt-4 text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
+        <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
           Bilişsel nörobilimden hesaplamalı modellere, klinik nörolojiden moleküler biyoloji ve nörofelsefeye
           uzanan disiplinlerarası yayın arşivimizi inceleyin.
         </p>
+      </div>
 
-        <div class="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-600 dark:text-zinc-400">
-          <span class="rounded-lg border border-zinc-200 bg-white/80 px-3 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
-            Toplam <strong class="text-zinc-950 dark:text-zinc-100">{CATEGORIES.length}</strong> ana disiplin
-          </span>
-          <span class="rounded-lg border border-zinc-200 bg-white/80 px-3 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
-            Yayımlanmış <strong class="text-zinc-950 dark:text-zinc-100">{sortedArticles.length}</strong> açık erişimli çalışma
-          </span>
+      <div class="inline-flex shrink-0 divide-x divide-[var(--rule-hairline)] self-start rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] lg:self-end">
+        <div class="px-4 py-2.5 text-right">
+          <p class="font-mono text-xl font-bold tabular-nums text-[var(--ink-primary)]">
+            {CATEGORIES.length}
+          </p>
+          <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+            Ana Disiplin
+          </p>
+        </div>
+        <div class="px-4 py-2.5 text-right">
+          <p class="font-mono text-xl font-bold tabular-nums text-[var(--ink-primary)]">
+            {sortedArticles.length}
+          </p>
+          <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+            Açık Yayın
+          </p>
         </div>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <section class="py-12 sm:py-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-8 lg:grid-cols-2">
-        {
-          categoryBlocks.map(({ category, count, latest }, idx) => {
-            const categoryUrl = withBase(`/kategoriler/${category.slug}`);
-            const isFullWidth = idx === categoryBlocks.length - 1 && categoryBlocks.length % 2 === 1;
+    <!-- Numbered Editorial Discipline Directory (01–05) -->
+    <section aria-label="Nörobilim disiplinleri dizini" class="divide-y divide-[var(--rule-hairline)] border-b border-[var(--rule-strong)]">
+      {
+        categoryBlocks.map(({ category, count, latest }, idx) => {
+          const categoryUrl = withBase(`/kategoriler/${category.slug}`);
+          const indexLabel = String(idx + 1).padStart(2, '0');
 
-            return (
-              <article
-                class:list={[
-                  'group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs transition-all duration-300 hover:border-crimson/35 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-red-500/40',
-                  isFullWidth ? 'lg:col-span-2 lg:grid lg:grid-cols-12' : '',
-                ]}
-              >
+          return (
+            <article class="group grid gap-6 py-8 sm:py-10 lg:grid-cols-12 lg:items-start">
+              <!-- Index & Thumbnail -->
+              <div class="flex items-start gap-4 lg:col-span-3">
+                <span
+                  class="font-mono text-2xl font-bold tabular-nums leading-none text-[var(--accent-crimson)]"
+                  aria-hidden="true"
+                >
+                  {indexLabel}
+                </span>
                 <a
                   href={categoryUrl}
-                  class:list={[
-                    'relative block overflow-hidden bg-zinc-100 dark:bg-zinc-800',
-                    isFullWidth ? 'aspect-[16/9] lg:col-span-5 lg:aspect-auto lg:min-h-[300px]' : 'aspect-[16/9]',
-                  ]}
+                  class="block flex-1 overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]"
                   aria-label={`${category.name} kategorisindeki yayınları görüntüle`}
                 >
                   <img
@@ -82,118 +98,93 @@ const categoryBlocks = CATEGORIES.map((cat) => {
                     alt={`${category.name} kapak görseli`}
                     loading="lazy"
                     decoding="async"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    class="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                  <div class="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
-                      <span
-                        class="h-2 w-2 rounded-full"
-                        style={`background-color: ${category.accentColor};`}
-                      />
-                      {category.campusFocus}
-                    </span>
-                    <span class="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-zinc-900 shadow-xs dark:bg-zinc-950/90 dark:text-zinc-100">
-                      {count} {count === 1 ? 'makale' : 'makale'}
-                    </span>
-                  </div>
                 </a>
+              </div>
 
-                <div
-                  class:list={[
-                    'flex flex-1 flex-col justify-between p-6 sm:p-7',
-                    isFullWidth ? 'lg:col-span-7' : '',
-                  ]}
-                >
-                  <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${category.badgeClass}`}
-                      >
-                        {category.shortName}
-                      </span>
-                    </div>
-
-                    <h2 class="mt-3 font-serif text-2xl font-bold leading-snug text-zinc-950 transition-colors group-hover:text-crimson dark:text-zinc-50 dark:group-hover:text-red-400">
-                      <a href={categoryUrl}>{category.name}</a>
-                    </h2>
-
-                    <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                      {category.description}
-                    </p>
-
-                    <div class="mt-5 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
-                      <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                        Son Yayımlananlar
-                      </h3>
-
-                      {latest.length > 0 ? (
-                        <ul class="mt-3 space-y-2.5">
-                          {latest.map((article) => {
-                            const campusStyle = getCampusStyle(article.data.campus);
-                            return (
-                              <li class="rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3 transition-colors hover:border-crimson/35 hover:bg-white dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-red-500/40 dark:hover:bg-zinc-800/80">
-                                <a
-                                  href={withBase(`/makaleler/${article.id}`)}
-                                  class="block font-serif text-sm font-semibold leading-snug text-zinc-900 hover:text-crimson dark:text-zinc-100 dark:hover:text-red-400"
-                                >
-                                  {article.data.title}
-                                </a>
-                                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-                                  <span
-                                    class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium ${campusStyle.badgeClass}`}
-                                  >
-                                    <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`} />
-                                    {article.data.campus}
-                                  </span>
-                                  <span>{article.data.articleType}</span>
-                                  <span aria-hidden="true">•</span>
-                                  <time datetime={article.data.date.toISOString()}>
-                                    {formatDateTR(article.data.date)}
-                                  </time>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      ) : (
-                        <p class="mt-2.5 text-xs italic text-zinc-500 dark:text-zinc-400">
-                          Bu disiplinde henüz yayımlanmış makale bulunmuyor. İlk katkıyı siz yapabilirsiniz.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div class="mt-6 flex items-center justify-between border-t border-zinc-200/70 pt-4 dark:border-zinc-800">
-                    <a
-                      href={categoryUrl}
-                      class="inline-flex items-center gap-2 text-sm font-semibold text-crimson transition-colors hover:text-crimson-bright dark:text-red-400 dark:hover:text-red-300"
-                    >
-                      <span>Disiplin arşivini incele</span>
-                      <svg
-                        class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </a>
-                    <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                      /{category.slug}
-                    </span>
-                  </div>
+              <!-- Discipline Overview -->
+              <div class="flex flex-col justify-between lg:col-span-5">
+                <div class="leaders font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span
+                      class="h-1.5 w-1.5 rounded-[1px]"
+                      style={`background-color: ${category.accentColor};`}
+                    />
+                    {category.campusFocus}
+                  </span>
+                  <span class="leaders__fill" aria-hidden="true" />
+                  <span class="font-semibold tabular-nums text-[var(--ink-primary)]">
+                    {count} makale
+                  </span>
                 </div>
-              </article>
-            );
-          })
-        }
-      </div>
-    </div>
-  </section>
+
+                <h2 class="mt-2.5 font-serif text-2xl font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                  <a href={categoryUrl}>{category.name}</a>
+                </h2>
+
+                <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {category.description}
+                </p>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule-hairline)] pt-3.5">
+                  <a
+                    href={categoryUrl}
+                    class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] transition-colors hover:text-[var(--accent-crimson-hover)]"
+                  >
+                    <span>Disiplin arşivini incele</span>
+                    <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </a>
+                  <span class="font-mono text-[11px] text-[var(--ink-muted)]">
+                    /{category.slug}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Latest Publications Ledger -->
+              <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 lg:col-span-4">
+                <h3 class="border-b border-[var(--rule-hairline)] pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                  Son Yayımlananlar
+                </h3>
+
+                {latest.length > 0 ? (
+                  <ul class="divide-y divide-[var(--rule-hairline)]">
+                    {latest.map((article) => {
+                      const campusStyle = getCampusStyle(article.data.campus);
+                      return (
+                        <li class="py-2.5 first:pt-2.5 last:pb-0.5">
+                          <a
+                            href={withBase(`/makaleler/${article.id}`)}
+                            class="block font-serif text-sm font-semibold leading-snug text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-crimson)]"
+                          >
+                            {article.data.title}
+                          </a>
+                          <div class="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[10px] text-[var(--ink-muted)]">
+                            <span class="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
+                              <span class={`h-1.5 w-1.5 rounded-[1px] ${campusStyle.dotClass}`} />
+                              {article.data.campus}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{article.data.articleType}</span>
+                            <span aria-hidden="true">·</span>
+                            <time datetime={article.data.date.toISOString()}>
+                              {formatDateTR(article.data.date)}
+                            </time>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p class="mt-3 text-xs italic text-[var(--ink-muted)]">
+                    Bu disiplinde henüz yayımlanmış makale bulunmuyor. İlk katkıyı siz yapabilirsiniz.
+                  </p>
+                )}
+              </div>
+            </article>
+          );
+        })
+      }
+    </section>
+  </div>
 </BaseLayout>

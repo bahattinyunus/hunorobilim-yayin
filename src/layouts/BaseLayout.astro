@@ -29,9 +29,10 @@ const {
 const siteBase = Astro.site || Astro.url.origin;
 const resolvedPath = canonicalPath ? withBase(canonicalPath) : Astro.url.pathname;
 const canonicalUrl = new URL(resolvedPath, siteBase).toString();
-const resolvedImageUrl = image.startsWith('http://') || image.startsWith('https://')
-  ? image
-  : new URL(withBase(image), siteBase).toString();
+const resolvedImageUrl =
+  image.startsWith('http://') || image.startsWith('https://')
+    ? image
+    : new URL(withBase(image), siteBase).toString();
 ---
 
 <!doctype html>
@@ -65,11 +66,11 @@ const resolvedImageUrl = image.startsWith('http://') || image.startsWith('https:
       href={withBase('/rss.xml')}
     />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Newsreader, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
       rel="stylesheet"
     />
 
@@ -98,9 +99,17 @@ const resolvedImageUrl = image.startsWith('http://') || image.startsWith('https:
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={resolvedImageUrl} />
   </head>
-  <body class="min-h-screen flex flex-col bg-[#FAF9F6] text-zinc-900 dark:bg-[#0D0F12] dark:text-zinc-100">
+  <body
+    class="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--ink-primary)] antialiased selection:bg-[var(--accent-crimson)]/15"
+  >
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:border focus:border-[var(--rule-strong)] focus:bg-[var(--surface-elevated)] focus:px-3.5 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[var(--ink-primary)] focus:outline-none"
+    >
+      İçeriğe atla
+    </a>
     <Navbar />
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
       <slot />
     </main>
     <Footer />

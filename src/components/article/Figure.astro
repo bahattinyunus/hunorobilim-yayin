@@ -12,8 +12,8 @@ const { src, alt, caption, credit } = Astro.props;
 const imageUrl = withBase(src);
 ---
 
-<figure class="not-prose my-8 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/70">
-  <div class="overflow-hidden bg-zinc-100 dark:bg-zinc-950">
+<figure class="not-prose my-8 overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
+  <div class="overflow-hidden bg-[var(--surface-subtle)]">
     <img
       src={imageUrl}
       alt={alt}
@@ -24,10 +24,10 @@ const imageUrl = withBase(src);
   </div>
 
   {(caption || credit) && (
-    <figcaption class="flex flex-col gap-1 border-t border-zinc-200/80 bg-zinc-50/70 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-400 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-5">
-      {caption && <span class="text-zinc-700 dark:text-zinc-300">{caption}</span>}
+    <figcaption class="flex flex-col gap-1.5 border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/50 px-4 py-3 text-xs leading-relaxed text-[var(--ink-secondary)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:px-5">
+      {caption && <span class="font-sans text-[var(--ink-secondary)]">{caption}</span>}
       {credit && (
-        <span class="shrink-0 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+        <span class="shrink-0 font-mono text-[11px] tabular-nums tracking-[0.04em] text-[var(--ink-muted)]">
           Kaynak: {credit}
         </span>
       )}

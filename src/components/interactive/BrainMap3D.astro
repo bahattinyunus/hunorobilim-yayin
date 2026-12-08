@@ -52,35 +52,30 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
 >
   <!-- Left: 3D Interactive Canvas Viewport (8/12) -->
   <div
-    class="relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm dark:border-zinc-800/90 dark:bg-[#0D0F12] lg:col-span-8"
+    class="relative flex flex-col overflow-hidden rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] lg:col-span-8"
   >
     <!-- Top Viewport Telemetry Header -->
     <div
-      class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-zinc-50/80 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/60"
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5"
     >
       <div class="flex items-center gap-2.5">
-        <span class="relative flex h-2.5 w-2.5">
-          <span
-            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-          ></span>
-          <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-        </span>
-        <span class="font-mono text-xs font-semibold tracking-wide text-zinc-800 dark:text-zinc-200">
+        <span class="h-2 w-2 rounded-[1px] bg-[var(--accent-crimson)]"></span>
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
           HÜNÖR 3D NÖROANATOMİ MOTORU
         </span>
         <span
           data-mode-badge
-          class="hidden rounded-full border border-zinc-300/80 bg-white px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:inline-flex"
+          class="hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] sm:inline-flex"
         >
           Kortikal Yüzey Modu
         </span>
       </div>
 
-      <div class="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center gap-2 font-mono text-[10px] tracking-wide text-[var(--ink-muted)]">
         <span class="hidden sm:inline">Sürükle: Döndür</span>
-        <span class="hidden sm:inline" aria-hidden="true">•</span>
+        <span class="hidden sm:inline" aria-hidden="true">·</span>
         <span class="hidden sm:inline">Tekerlek: Yakınlaştır</span>
-        <span class="hidden md:inline" aria-hidden="true">•</span>
+        <span class="hidden md:inline" aria-hidden="true">·</span>
         <span class="hidden md:inline">Noktaya Tıkla: İncele</span>
       </div>
     </div>
@@ -88,7 +83,7 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
     <!-- Canvas Stage -->
     <div
       data-canvas-stage
-      class="relative h-[430px] w-full select-none overflow-hidden bg-gradient-to-br from-[#F4F1EA] via-[#F9F7F2] to-[#ECE7DC] dark:from-[#0A0C10] dark:via-[#0F131A] dark:to-[#141925] sm:h-[520px] lg:h-[600px]"
+      class="relative h-[430px] w-full select-none overflow-hidden bg-[#F5F2EB] dark:bg-[#0B0D10] sm:h-[520px] lg:h-[580px]"
     >
       <canvas
         data-brain-canvas
@@ -98,23 +93,23 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
 
       <!-- Active Region HUD Chip (Top-Left inside Canvas) -->
       <div
-        class="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/85 px-3 py-1.5 backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/80"
+        class="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5"
       >
         <span
           data-hud-dot
-          class="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-zinc-900"
+          class="h-2.5 w-2.5 shrink-0 rounded-[2px]"
           style={`background-color: ${initialRegion.color}`}
         ></span>
         <div class="min-w-0">
           <p
             data-hud-name
-            class="truncate text-xs font-bold text-zinc-900 dark:text-zinc-100"
+            class="truncate font-serif text-xs font-bold text-[var(--ink-primary)]"
           >
             {initialRegion.name}
           </p>
           <p
             data-hud-latin
-            class="truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400"
+            class="truncate font-mono text-[10px] text-[var(--ink-muted)]"
           >
             {initialRegion.latinName} · {initialRegion.lobeLabel}
           </p>
@@ -123,18 +118,18 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
 
       <!-- Legend (Top-Right inside Canvas) -->
       <div
-        class="pointer-events-none absolute right-3 top-3 hidden flex-col gap-1.5 rounded-xl border border-zinc-200/80 bg-white/80 px-3 py-2 text-[11px] backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/75 sm:flex"
+        class="pointer-events-none absolute right-3 top-3 hidden flex-col gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-[10px] sm:flex"
       >
-        <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-          <span class="h-2 w-2 rounded-full bg-red-500 ring-2 ring-red-500/25"></span>
+        <div class="flex items-center gap-2 text-[var(--ink-secondary)]">
+          <span class="h-2 w-2 rounded-full bg-[var(--accent-crimson)]"></span>
           <span>Kortikal Düğüm ({corticalRegions.length})</span>
         </div>
-        <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-          <span class="h-2 w-2 rotate-45 rounded-[2px] bg-amber-400 ring-2 ring-amber-400/30"></span>
+        <div class="flex items-center gap-2 text-[var(--ink-secondary)]">
+          <span class="h-2 w-2 rotate-45 rounded-[1px] bg-amber-600 dark:bg-amber-400"></span>
           <span>Derin / Subkortikal ({subcorticalRegions.length})</span>
         </div>
-        <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-          <span class="h-0.5 w-3 rounded-full bg-cyan-500"></span>
+        <div class="flex items-center gap-2 text-[var(--ink-secondary)]">
+          <span class="h-0.5 w-3 bg-[var(--accent-navy)]"></span>
           <span>Sinaptik Bağlantı Ağı</span>
         </div>
       </div>
@@ -143,123 +138,125 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
       <div
         data-hover-tooltip
         hidden
-        class="pointer-events-none absolute z-20 max-w-[230px] -translate-x-1/2 -translate-y-full rounded-xl border border-zinc-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95"
+        class="pointer-events-none absolute z-20 max-w-[230px] -translate-x-1/2 -translate-y-full rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3 py-2"
       >
         <div class="flex items-center gap-2">
-          <span data-tooltip-dot class="h-2.5 w-2.5 shrink-0 rounded-full"></span>
-          <span data-tooltip-title class="text-xs font-bold text-zinc-950 dark:text-zinc-50"></span>
+          <span data-tooltip-dot class="h-2 w-2 shrink-0 rounded-[2px]"></span>
+          <span data-tooltip-title class="font-serif text-xs font-bold text-[var(--ink-primary)]"></span>
         </div>
-        <p data-tooltip-sub class="mt-0.5 text-[11px] italic text-zinc-500 dark:text-zinc-400"></p>
-        <p class="mt-1 font-mono text-[10px] font-semibold text-[#8B0000] dark:text-red-400">
+        <p data-tooltip-sub class="mt-0.5 font-mono text-[10px] italic text-[var(--ink-muted)]"></p>
+        <p class="mt-1 font-mono text-[10px] font-semibold text-[var(--accent-crimson)]">
           İncelemek için tıklayın →
         </p>
       </div>
+    </div>
 
-      <!-- Bottom HUD Control Dock -->
-      <div
-        class="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2"
-      >
-        <div class="flex flex-wrap items-center gap-1.5">
+    <!-- Bottom Precision Segmented Toolbar -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2.5"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Segmented Layer Mode: Dış Korteks / Derin Kesit -->
+        <div
+          class="inline-flex rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-0.5"
+          role="group"
+          aria-label="Görünüm katmanı"
+        >
+          <button
+            type="button"
+            data-btn-cortex
+            aria-pressed="true"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--ink-primary)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--surface-page)] transition-colors"
+          >
+            <span>Dış Korteks</span>
+          </button>
           <button
             type="button"
             data-btn-cutaway
             aria-pressed="false"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-xs backdrop-blur-md transition-all hover:border-[#8B0000]/50 hover:text-[#8B0000] dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:text-red-300"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
           >
-            <svg
-              class="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <span data-cutaway-label>Kortikal / Derin Yapılar (Kesit)</span>
-          </button>
-
-          <button
-            type="button"
-            data-btn-autorotate
-            aria-pressed="true"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#8B0000]/30 bg-[#8B0000]/10 px-3 py-1.5 text-xs font-semibold text-[#8B0000] shadow-xs backdrop-blur-md transition-all dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300"
-          >
-            <svg
-              class="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-              <path d="M21 3v5h-5"></path>
-            </svg>
-            <span>Otomatik Döndür</span>
+            <span data-cutaway-label>Derin Kesit</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <div
-            class="inline-flex items-center overflow-hidden rounded-xl border border-zinc-300/90 bg-white/90 shadow-xs backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/90"
+        <button
+          type="button"
+          data-btn-autorotate
+          aria-pressed="true"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/[0.08] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)] transition-colors"
+        >
+          <svg
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <button
-              type="button"
-              data-btn-zoom-out
-              aria-label="Uzaklaştır"
-              class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
-            >
-              −
-            </button>
-            <span
-              data-zoom-readout
-              class="border-x border-zinc-200/80 px-2 py-1.5 font-mono text-[11px] font-medium text-zinc-600 dark:border-zinc-700/80 dark:text-zinc-300"
-            >
-              100%
-            </span>
-            <button
-              type="button"
-              data-btn-zoom-in
-              aria-label="Yakınlaştır"
-              class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
-            >
-              +
-            </button>
-          </div>
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span>Otomatik Döndür</span>
+        </button>
+      </div>
 
+      <div class="flex items-center gap-2">
+        <div
+          class="inline-flex items-center overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]"
+        >
           <button
             type="button"
-            data-btn-reset
-            class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs backdrop-blur-md transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+            data-btn-zoom-out
+            aria-label="Uzaklaştır"
+            class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
           >
-            Sıfırla
+            −
+          </button>
+          <span
+            data-zoom-readout
+            class="border-x border-[var(--rule-hairline)] px-2.5 py-1.5 font-mono text-[11px] font-medium tabular-nums text-[var(--ink-primary)]"
+          >
+            100%
+          </span>
+          <button
+            type="button"
+            data-btn-zoom-in
+            aria-label="Yakınlaştır"
+            class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+          >
+            +
           </button>
         </div>
+
+        <button
+          type="button"
+          data-btn-reset
+          class="inline-flex cursor-pointer items-center gap-1 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-page)]"
+        >
+          Sıfırla
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Right: Region Inspector Sidebar (4/12) -->
+  <!-- Right: Structured Anatomical Dossier Panel (4/12) -->
   <aside
     aria-label="Seçili beyin bölgesi ayrıntıları"
     class="flex flex-col gap-4 lg:col-span-4"
   >
     <!-- Quick-Select Region Selector Card -->
     <div
-      class="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-zinc-800/90 dark:bg-zinc-900/80"
+      class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4"
     >
       <div class="mb-3 flex items-center justify-between gap-2">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
           Hızlı Bölge Seçimi
         </h2>
         <div
-          class="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-0.5 text-[11px] dark:border-zinc-700 dark:bg-zinc-800/80"
+          class="inline-flex rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] p-0.5 font-mono text-[10px]"
           role="tablist"
           aria-label="Bölge katmanı filtresi"
         >
@@ -267,7 +264,7 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
             type="button"
             data-layer-filter="all"
             aria-selected="true"
-            class="cursor-pointer rounded-md bg-white px-2 py-0.5 font-semibold text-zinc-900 shadow-2xs transition-colors dark:bg-zinc-700 dark:text-zinc-50"
+            class="cursor-pointer rounded-[2px] bg-[var(--ink-primary)] px-2 py-0.5 font-semibold text-[var(--surface-page)] transition-colors"
           >
             Tümü
           </button>
@@ -275,7 +272,7 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
             type="button"
             data-layer-filter="cortical"
             aria-selected="false"
-            class="cursor-pointer rounded-md px-2 py-0.5 font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            class="cursor-pointer rounded-[2px] px-2 py-0.5 font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
           >
             Kortikal
           </button>
@@ -283,7 +280,7 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
             type="button"
             data-layer-filter="subcortical"
             aria-selected="false"
-            class="cursor-pointer rounded-md px-2 py-0.5 font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            class="cursor-pointer rounded-[2px] px-2 py-0.5 font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
           >
             Derin
           </button>
@@ -301,14 +298,14 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
                 data-region-layer={region.layer}
                 aria-pressed={isSelected ? 'true' : 'false'}
                 class:list={[
-                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-left text-xs font-medium transition-all',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border px-2.5 py-1 text-left text-xs font-medium transition-colors',
                   isSelected
-                    ? 'border-[#8B0000]/60 bg-[#8B0000]/10 font-semibold text-[#8B0000] dark:border-red-500/60 dark:bg-red-500/15 dark:text-red-300'
-                    : 'border-zinc-200 bg-zinc-50/80 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800',
+                    ? 'border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/[0.08] font-semibold text-[var(--accent-crimson)]'
+                    : 'border-[var(--rule-hairline)] bg-[var(--surface-page)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
                 ]}
               >
                 <span
-                  class="h-2 w-2 shrink-0 rounded-full"
+                  class="h-2 w-2 shrink-0 rounded-[2px]"
                   style={`background-color: ${region.color}`}
                 ></span>
                 <span class="truncate">{region.name}</span>
@@ -319,30 +316,30 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
       </div>
     </div>
 
-    <!-- Selected Region Inspector Card -->
+    <!-- Selected Region Anatomical Dossier Card -->
     <div
       data-inspector-card
-      class="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs dark:border-zinc-800/90 dark:bg-zinc-900/80"
+      class="overflow-hidden rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)]"
     >
       <div
         data-inspector-accent
-        class="h-1.5 w-full transition-colors duration-300"
+        class="h-1 w-full transition-colors duration-300"
         style={`background-color: ${initialRegion.color}`}
       ></div>
 
       <div class="space-y-5 p-5">
-        <!-- Header & Badges -->
-        <div>
+        <!-- Header & Mono Badges -->
+        <div class="border-b border-[var(--rule-hairline)] pb-4">
           <div class="mb-2.5 flex flex-wrap items-center gap-2">
             <span
               data-inspector-lobe
-              class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+              class="inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]"
             >
               {initialRegion.lobeLabel}
             </span>
             <span
               data-inspector-layer
-              class="inline-flex items-center rounded-full border border-[#8B0000]/25 bg-[#8B0000]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#8B0000] dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
+              class="inline-flex items-center rounded-[2px] border border-[var(--accent-crimson)]/35 bg-[var(--accent-crimson)]/[0.08] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-crimson)]"
             >
               {initialRegion.layer === 'cortical' ? 'Kortikal Yapı' : 'Subkortikal / Derin Yapı'}
             </span>
@@ -350,13 +347,13 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
 
           <h3
             data-inspector-name
-            class="font-serif text-2xl font-bold leading-tight text-zinc-950 dark:text-zinc-50"
+            class="font-serif text-2xl font-bold leading-tight text-[var(--ink-primary)]"
           >
             {initialRegion.name}
           </h3>
           <p
             data-inspector-latin
-            class="mt-0.5 font-mono text-xs italic text-zinc-500 dark:text-zinc-400"
+            class="mt-1 font-mono text-xs italic text-[var(--ink-muted)]"
           >
             {initialRegion.latinName}
           </p>
@@ -365,22 +362,21 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
         <!-- Summary -->
         <p
           data-inspector-summary
-          class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"
+          class="text-sm leading-relaxed text-[var(--ink-secondary)]"
         >
           {initialRegion.summary}
         </p>
 
         <!-- Temel İşlevler -->
-        <div>
-          <h4 class="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        <div class="border-t border-[var(--rule-hairline)] pt-4">
+          <h4 class="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
             Temel İşlevler
           </h4>
           <ul data-inspector-functions class="space-y-1.5">
             {
               initialRegion.functions.map((fn) => (
-                <li class="flex items-start gap-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-                  <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
+                <li class="flex items-start gap-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  <span class="mt-1.5 h-1 w-1 shrink-0 bg-[var(--accent-navy)]"></span>
                   <span>{fn}</span>
                 </li>
               ))
@@ -389,17 +385,16 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
         </div>
 
         <!-- İlişkili Nöropsikolojik Sendromlar & Vakalar -->
-        <div>
-          <h4 class="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+        <div class="border-t border-[var(--rule-hairline)] pt-4">
+          <h4 class="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
             İlişkili Nöropsikolojik Sendromlar &amp; Vakalar
           </h4>
           <div data-inspector-syndromes class="space-y-2">
             {
               initialRegion.syndromes.map((syn) => (
-                <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/50">
-                  <p class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{syn.name}</p>
-                  <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <div class="rounded-[3px] border border-[var(--rule-hairline)] border-l-2 border-l-[var(--accent-crimson)] bg-[var(--surface-subtle)] p-3">
+                  <p class="text-xs font-bold text-[var(--ink-primary)]">{syn.name}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {syn.note}
                   </p>
                 </div>
@@ -409,9 +404,8 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
         </div>
 
         <!-- HÜNÖR İlgili Makaleler -->
-        <div class="border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
-          <h4 class="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8B0000] dark:text-red-400">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#8B0000] dark:bg-red-400"></span>
+        <div class="border-t border-[var(--rule-hairline)] pt-4">
+          <h4 class="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-crimson)]">
             HÜNÖR İlgili Makaleler
           </h4>
           <div data-inspector-articles class="space-y-2">
@@ -419,13 +413,13 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
               initialRegion.relatedArticles.map((article) => (
                 <a
                   href={article.url}
-                  class="group flex items-center justify-between gap-3 rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-3 py-2.5 transition-all hover:border-[#8B0000]/40 hover:bg-[#8B0000]/5 dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-red-500/40 dark:hover:bg-red-500/10"
+                  class="group flex items-center justify-between gap-3 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2.5 transition-colors hover:border-[var(--accent-crimson)]"
                 >
-                  <span class="line-clamp-2 text-xs font-semibold leading-snug text-zinc-800 transition-colors group-hover:text-[#8B0000] dark:text-zinc-200 dark:group-hover:text-red-300">
+                  <span class="line-clamp-2 text-xs font-semibold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
                     {article.title}
                   </span>
                   <span
-                    class="shrink-0 font-mono text-xs text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#8B0000] dark:group-hover:text-red-300"
+                    class="shrink-0 font-mono text-xs text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-crimson)]"
                     aria-hidden="true"
                   >
                     →
@@ -853,6 +847,7 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
     const hudLatin = root.querySelector<HTMLElement>('[data-hud-latin]');
     const zoomReadout = root.querySelector<HTMLElement>('[data-zoom-readout]');
 
+    const btnCortex = root.querySelector<HTMLButtonElement>('[data-btn-cortex]');
     const btnCutaway = root.querySelector<HTMLButtonElement>('[data-btn-cutaway]');
     const cutawayLabel = root.querySelector<HTMLElement>('[data-cutaway-label]');
     const btnAutoRotate = root.querySelector<HTMLButtonElement>('[data-btn-autorotate]');
@@ -953,16 +948,20 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
     }
 
     function updateCutawayUI(): void {
+      if (btnCortex) {
+        btnCortex.setAttribute('aria-pressed', isCutaway ? 'false' : 'true');
+        btnCortex.className = !isCutaway
+          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--ink-primary)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--surface-page)] transition-colors'
+          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]';
+      }
       if (btnCutaway) {
         btnCutaway.setAttribute('aria-pressed', isCutaway ? 'true' : 'false');
         btnCutaway.className = isCutaway
-          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-xs backdrop-blur-md transition-all dark:border-amber-400/50 dark:bg-amber-400/15 dark:text-amber-300'
-          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-xs backdrop-blur-md transition-all hover:border-[#8B0000]/50 hover:text-[#8B0000] dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:text-red-300';
+          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--accent-crimson)] px-2.5 py-1 font-mono text-[11px] font-semibold text-white transition-colors'
+          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]';
       }
       if (cutawayLabel) {
-        cutawayLabel.textContent = isCutaway
-          ? 'Derin Yapılar (Kesit Açık)'
-          : 'Kortikal / Derin Yapılar (Kesit)';
+        cutawayLabel.textContent = 'Derin Kesit';
       }
       if (modeBadge) {
         modeBadge.textContent = isCutaway ? 'Kesit Modu (Derin Yapılar)' : 'Kortikal Yüzey Modu';
@@ -973,8 +972,8 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
       if (!btnAutoRotate) return;
       btnAutoRotate.setAttribute('aria-pressed', autoRotate ? 'true' : 'false');
       btnAutoRotate.className = autoRotate
-        ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#8B0000]/30 bg-[#8B0000]/10 px-3 py-1.5 text-xs font-semibold text-[#8B0000] shadow-xs backdrop-blur-md transition-all dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
-        : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs backdrop-blur-md transition-all hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-800';
+        ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/[0.08] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)] transition-colors'
+        : 'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]';
     }
 
     function updateZoomReadout(): void {
@@ -1003,9 +1002,9 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
           ...region.functions.map((fn) => {
             const li = document.createElement('li');
             li.className =
-              'flex items-start gap-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300';
+              'flex items-start gap-2 text-xs leading-relaxed text-[var(--ink-secondary)]';
             const bullet = document.createElement('span');
-            bullet.className = 'mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-500';
+            bullet.className = 'mt-1.5 h-1 w-1 shrink-0 bg-[var(--accent-navy)]';
             const span = document.createElement('span');
             span.textContent = fn;
             li.append(bullet, span);
@@ -1019,12 +1018,12 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
           ...region.syndromes.map((syn) => {
             const card = document.createElement('div');
             card.className =
-              'rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/50';
+              'rounded-[3px] border border-[var(--rule-hairline)] border-l-2 border-l-[var(--accent-crimson)] bg-[var(--surface-subtle)] p-3';
             const title = document.createElement('p');
-            title.className = 'text-xs font-bold text-zinc-900 dark:text-zinc-100';
+            title.className = 'text-xs font-bold text-[var(--ink-primary)]';
             title.textContent = syn.name;
             const note = document.createElement('p');
-            note.className = 'mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400';
+            note.className = 'mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]';
             note.textContent = syn.note;
             card.append(title, note);
             return card;
@@ -1038,16 +1037,16 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
             const link = document.createElement('a');
             link.href = article.url;
             link.className =
-              'group flex items-center justify-between gap-3 rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-3 py-2.5 transition-all hover:border-[#8B0000]/40 hover:bg-[#8B0000]/5 dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-red-500/40 dark:hover:bg-red-500/10';
+              'group flex items-center justify-between gap-3 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2.5 transition-colors hover:border-[var(--accent-crimson)]';
 
             const label = document.createElement('span');
             label.className =
-              'line-clamp-2 text-xs font-semibold leading-snug text-zinc-800 transition-colors group-hover:text-[#8B0000] dark:text-zinc-200 dark:group-hover:text-red-300';
+              'line-clamp-2 text-xs font-semibold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]';
             label.textContent = article.title;
 
             const arrow = document.createElement('span');
             arrow.className =
-              'shrink-0 font-mono text-xs text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#8B0000] dark:group-hover:text-red-300';
+              'shrink-0 font-mono text-xs text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-crimson)]';
             arrow.setAttribute('aria-hidden', 'true');
             arrow.textContent = '→';
 
@@ -1061,8 +1060,8 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
         const active = pill.dataset.regionPill === region.id;
         pill.setAttribute('aria-pressed', active ? 'true' : 'false');
         pill.className = active
-          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8B0000]/60 bg-[#8B0000]/10 px-2.5 py-1 text-left text-xs font-semibold text-[#8B0000] transition-all dark:border-red-500/60 dark:bg-red-500/15 dark:text-red-300'
-          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/80 px-2.5 py-1 text-left text-xs font-medium text-zinc-700 transition-all hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800';
+          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/[0.08] px-2.5 py-1 text-left text-xs font-semibold text-[var(--accent-crimson)] transition-colors'
+          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-left text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]';
       }
     }
 
@@ -1088,8 +1087,13 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
     }
 
     // Event bindings
+    btnCortex?.addEventListener('click', () => {
+      isCutaway = false;
+      updateCutawayUI();
+    });
+
     btnCutaway?.addEventListener('click', () => {
-      isCutaway = !isCutaway;
+      isCutaway = true;
       updateCutawayUI();
     });
 
@@ -1126,8 +1130,8 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
           const active = other === btn;
           other.setAttribute('aria-selected', active ? 'true' : 'false');
           other.className = active
-            ? 'cursor-pointer rounded-md bg-white px-2 py-0.5 font-semibold text-zinc-900 shadow-2xs transition-colors dark:bg-zinc-700 dark:text-zinc-50'
-            : 'cursor-pointer rounded-md px-2 py-0.5 font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100';
+            ? 'cursor-pointer rounded-[2px] bg-[var(--ink-primary)] px-2 py-0.5 font-semibold text-[var(--surface-page)] transition-colors'
+            : 'cursor-pointer rounded-[2px] px-2 py-0.5 font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]';
         }
         for (const pill of regionPills) {
           const layer = pill.dataset.regionLayer;
@@ -1606,19 +1610,19 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
           const ly = h.sy + h.radius + 7;
 
           ctx.fillStyle = isDark
-            ? `rgba(15, 19, 26, ${isSelected || isHovered ? 0.9 : 0.72})`
-            : `rgba(255, 255, 255, ${isSelected || isHovered ? 0.94 : 0.8})`;
+            ? `rgba(21, 24, 28, ${isSelected || isHovered ? 0.94 : 0.82})`
+            : `rgba(255, 255, 255, ${isSelected || isHovered ? 0.96 : 0.88})`;
           ctx.strokeStyle = isSelected
-            ? hexToRgba(h.region.color, 0.75)
+            ? hexToRgba(h.region.color, 0.85)
             : isDark
-              ? 'rgba(63, 63, 70, 0.6)'
-              : 'rgba(212, 212, 216, 0.85)';
+              ? 'rgba(147, 141, 133, 0.45)'
+              : 'rgba(28, 25, 23, 0.25)';
           ctx.lineWidth = 1;
-          drawRoundedRectPath(ctx, lx, ly, boxW, boxH, 6);
+          drawRoundedRectPath(ctx, lx, ly, boxW, boxH, 3);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = isDark ? '#F4F4F5' : '#18181B';
+          ctx.fillStyle = isDark ? '#F2EFE9' : '#141312';
           ctx.textBaseline = 'middle';
           ctx.fillText(text, lx + padX, ly + boxH / 2 + 0.5);
         }

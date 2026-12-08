@@ -18,18 +18,18 @@ const articleBaseUrl = withBase('/makaleler/');
   <!-- Backdrop -->
   <div
     id="search-backdrop"
-    class="fixed inset-0 bg-zinc-950/60 backdrop-blur-sm transition-opacity"
+    class="fixed inset-0 bg-[#0E1012]/70 transition-opacity"
     aria-hidden="true"
   ></div>
 
   <!-- Modal Panel -->
   <div
-    class="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-zinc-200 bg-[#FAF9F6] shadow-2xl dark:border-zinc-800 dark:bg-[#111419]"
+    class="relative z-10 w-full max-w-2xl overflow-hidden rounded-[4px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] shadow-2xl"
   >
     <!-- Search Input Bar -->
-    <div class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3.5 dark:border-zinc-800">
+    <div class="flex items-center gap-3 border-b border-[var(--rule-hairline)] px-4 py-3.5">
       <svg
-        class="h-5 w-5 shrink-0 text-[#8B0000] dark:text-red-400"
+        class="h-4.5 w-4.5 shrink-0 text-[var(--accent-crimson)]"
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="none"
@@ -51,13 +51,13 @@ const articleBaseUrl = withBase('/makaleler/');
         autocomplete="off"
         spellcheck="false"
         placeholder="Makale, yazar, disiplin, etiket veya kaynakça ara..."
-        class="w-full bg-transparent text-sm text-zinc-950 placeholder:text-zinc-500 focus:outline-none dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-base"
+        class="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none sm:text-base"
       />
       <button
         type="button"
         id="search-close-btn"
         aria-label="Arama penceresini kapat"
-        class="inline-flex shrink-0 items-center rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1 font-mono text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 cursor-pointer"
+        class="inline-flex shrink-0 items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
       >
         ESC
       </button>
@@ -68,29 +68,29 @@ const articleBaseUrl = withBase('/makaleler/');
       id="search-results-container"
       role="listbox"
       aria-label="Arama sonuçları"
-      class="max-h-[60vh] overflow-y-auto divide-y divide-zinc-200/70 dark:divide-zinc-800/70"
+      class="max-h-[60vh] overflow-y-auto divide-y divide-[var(--rule-hairline)]"
     >
-      <div id="search-status" class="px-5 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+      <div id="search-status" class="px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
         Aramaya başlamak için yazın…
       </div>
     </div>
 
     <!-- Footer Hints -->
     <div
-      class="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-zinc-100/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400"
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[11px] text-[var(--ink-muted)]"
     >
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-1">
-          <kbd class="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">↑</kbd>
-          <kbd class="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">↓</kbd>
+          <kbd class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--ink-secondary)]">↑</kbd>
+          <kbd class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--ink-secondary)]">↓</kbd>
           Gezin
         </span>
         <span class="inline-flex items-center gap-1">
-          <kbd class="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">Enter</kbd>
+          <kbd class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--ink-secondary)]">Enter</kbd>
           Aç
         </span>
       </div>
-      <span id="search-count-label" class="font-medium"></span>
+      <span id="search-count-label" class="font-mono text-[11px] font-medium text-[var(--ink-secondary)]"></span>
     </div>
   </div>
 </div>
@@ -145,7 +145,7 @@ const articleBaseUrl = withBase('/makaleler/');
     function renderMessage(message: string) {
       resultsContainer.replaceChildren();
       const div = document.createElement('div');
-      div.className = 'px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400';
+      div.className = 'px-5 py-10 text-center text-sm text-[var(--ink-muted)]';
       div.textContent = message;
       resultsContainer.appendChild(div);
       renderedItems = [];
@@ -157,8 +157,9 @@ const articleBaseUrl = withBase('/makaleler/');
       options.forEach((el, idx) => {
         const isActive = idx === activeIndex;
         el.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        el.classList.toggle('bg-[#8B0000]/8', isActive);
-        el.classList.toggle('dark:bg-red-500/12', isActive);
+        el.classList.toggle('bg-[var(--surface-subtle)]', isActive);
+        el.classList.toggle('border-l-[var(--accent-crimson)]', isActive);
+        el.classList.toggle('border-l-transparent', !isActive);
         if (isActive) {
           el.scrollIntoView({ block: 'nearest' });
         }
@@ -189,38 +190,41 @@ const articleBaseUrl = withBase('/makaleler/');
         anchor.setAttribute('data-search-option', String(index));
         anchor.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
         anchor.className =
-          'block px-5 py-3.5 transition-colors hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 focus:outline-none';
+          'block border-l-2 px-5 py-3.5 transition-colors hover:bg-[var(--surface-subtle)]/70 focus:outline-none';
         if (index === 0) {
-          anchor.classList.add('bg-[#8B0000]/8', 'dark:bg-red-500/12');
+          anchor.classList.add('bg-[var(--surface-subtle)]', 'border-l-[var(--accent-crimson)]');
+        } else {
+          anchor.classList.add('border-l-transparent');
         }
 
         const metaRow = document.createElement('div');
-        metaRow.className = 'mb-1 flex flex-wrap items-center gap-2 text-[11px] font-medium';
+        metaRow.className = 'mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px]';
 
         const catBadge = document.createElement('span');
         catBadge.className =
-          'rounded-full bg-zinc-200/80 px-2 py-0.5 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200';
+          'border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-1.5 py-0.5 uppercase tracking-wider text-[var(--accent-crimson)] font-semibold';
         catBadge.textContent = item.category;
         metaRow.appendChild(catBadge);
 
         const campusBadge = document.createElement('span');
-        campusBadge.className = 'text-zinc-500 dark:text-zinc-400';
+        campusBadge.className = 'text-[var(--ink-muted)]';
         campusBadge.textContent = item.campus;
         metaRow.appendChild(campusBadge);
 
         if (item.authorNames && item.authorNames.length > 0) {
           const authorSpan = document.createElement('span');
-          authorSpan.className = 'text-zinc-500 dark:text-zinc-400';
-          authorSpan.textContent = `• ${item.authorNames.join(', ')}`;
+          authorSpan.className = 'text-[var(--ink-muted)]';
+          authorSpan.textContent = `· ${item.authorNames.join(', ')}`;
           metaRow.appendChild(authorSpan);
         }
 
         const titleEl = document.createElement('div');
-        titleEl.className = 'font-semibold text-zinc-950 dark:text-zinc-50 text-sm sm:text-base';
+        titleEl.className =
+          'font-serif font-semibold text-[var(--ink-primary)] text-base leading-snug';
         titleEl.textContent = item.title;
 
         const summaryEl = document.createElement('p');
-        summaryEl.className = 'mt-0.5 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400';
+        summaryEl.className = 'mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]';
         summaryEl.textContent = item.subtitle || item.summary;
 
         anchor.appendChild(metaRow);

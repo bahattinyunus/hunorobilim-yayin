@@ -39,11 +39,11 @@ const statusCounts = {
 
 const statusBadgeStyles: Record<string, string> = {
   Yayında:
-    'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200',
+    'border-emerald-700/30 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300',
   'Yazım Aşamasında':
-    'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200',
+    'border-amber-700/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/30 dark:text-amber-300',
   'Yazar Aranıyor':
-    'border-crimson/35 bg-crimson/10 text-crimson dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300',
+    'border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 text-[var(--accent-crimson)]',
 };
 
 const routeLabelMap: Record<string, string> = {
@@ -60,100 +60,115 @@ const routeLabelMap: Record<string, string> = {
   description="Hacettepe Nörobilim Topluluğu editoryal yayın serileri, BrainFacts ilhamlı 5’li tematik çatı ve yazar arayan açık konu önerileri panosu."
   canonicalPath="/seriler"
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-zinc-200/80 bg-neural-grid py-12 dark:border-zinc-800/80 sm:py-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <nav
-        aria-label="Sayfa konumu"
-        class="mb-5 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
-      >
-        <a href={withBase('/')} class="transition-colors hover:text-[#8B0000] dark:hover:text-red-400">
-          Ana Sayfa
-        </a>
-        <span aria-hidden="true">›</span>
-        <span class="font-medium text-zinc-800 dark:text-zinc-200">Seriler &amp; Konu Panosu</span>
-      </nav>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Sayfa konumu"
+      class="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]"
+    >
+      <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
+        Ana Sayfa
+      </a>
+      <span aria-hidden="true">›</span>
+      <span class="font-medium text-[var(--ink-primary)]">Seriler &amp; Konu Panosu</span>
+    </nav>
 
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-3xl">
-          <span class="inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 text-xs font-semibold tracking-wide text-crimson dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
-            <span class="h-1.5 w-1.5 rounded-full bg-crimson dark:bg-red-400"></span>
-            Editoryal Mimari &amp; Açık Katkı Çağrısı
-          </span>
-          <h1 class="mt-4 font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
-            Yayın Serileri, 5’li Çatı ve Konu Önerileri
-          </h1>
-          <p class="mt-3 text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
-            HÜNÖR Yayın’ın BrainFacts ilhamlı beş temel sütunu, devam eden altı editoryal serisi ve
-            Beytepe ile Sıhhiye’den yeni yazarlar bekleyen açık konu önerileri panosu.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 self-start lg:self-end">
-          <a
-            href="#konu-panosu"
-            class="rounded-xl bg-crimson px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-crimson-bright dark:bg-red-600 dark:hover:bg-red-500"
-          >
-            Yazar Aranan Konular ({statusCounts['Yazar Aranıyor']}) ↓
-          </a>
-        </div>
+    <!-- QuietPages Editorial Masthead -->
+    <header class="mb-12 flex flex-col gap-6 border-b border-[var(--rule-strong)] pb-7 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="kicker">Editoryal Mimari &amp; Açık Katkı Çağrısı</p>
+        <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+          Yayın Serileri, 5’li Çatı ve Konu Önerileri
+        </h1>
+        <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+          HÜNÖR Yayın’ın BrainFacts ilhamlı beş temel sütunu, devam eden altı editoryal serisi ve
+          Beytepe ile Sıhhiye’den yeni yazarlar bekleyen açık konu önerileri panosu.
+        </p>
       </div>
-    </div>
-  </section>
 
-  <!-- Section 1: BrainFacts 5 Pillars -->
-  <section class="py-12 sm:py-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-8 max-w-3xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-crimson dark:text-red-400">
-          1. Bölüm · Kavramsal Çatı
-        </span>
-        <h2 class="mt-1 font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+      <div class="flex flex-wrap items-center gap-3 self-start lg:self-end">
+        <div class="inline-flex divide-x divide-[var(--rule-hairline)] rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
+          <div class="px-3.5 py-2 text-right">
+            <p class="font-mono text-lg font-bold tabular-nums text-[var(--ink-primary)]">
+              {EDITORIAL_SERIES.length}
+            </p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+              Seri
+            </p>
+          </div>
+          <div class="px-3.5 py-2 text-right">
+            <p class="font-mono text-lg font-bold tabular-nums text-[var(--ink-primary)]">
+              {TOPIC_SUGGESTIONS.length}
+            </p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+              Konu
+            </p>
+          </div>
+        </div>
+
+        <a
+          href="#konu-panosu"
+          class="rounded-[3px] bg-[var(--ink-primary)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--surface-page)] transition-colors hover:bg-[var(--accent-crimson)] hover:text-white"
+        >
+          Yazar Arananlar ({statusCounts['Yazar Aranıyor']}) ↓
+        </a>
+      </div>
+    </header>
+
+    <!-- Section 1: BrainFacts 5-Column Pillar Matrix -->
+    <section class="mb-14">
+      <div class="mb-7 max-w-3xl">
+        <p class="kicker">1. Bölüm · Kavramsal Çatı</p>
+        <h2 class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
           BrainFacts İlhamlı 5’li Kategorik Yapı
         </h2>
-        <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
           Platformdaki tüm makaleler, etkileşimli haritalar ve çalışma desteleri uluslararası
           nörobilim eğitimi standardı olan beş ana tematik sütun altında örgütlenir.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
+      <div class="grid grid-cols-1 gap-px overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--rule-hairline)] md:grid-cols-2 lg:grid-cols-5">
         {
           BRAINFACTS_PILLARS.map((pillar, index) => {
             const count = getPillarArticleCount(pillar.title, pillar.mappedCategories);
             return (
-              <article class="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/80">
+              <article class="flex h-full flex-col justify-between bg-[var(--surface-elevated)] p-5">
                 <div>
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="leaders font-mono text-[11px]">
                     <span
-                      class="inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold text-white"
-                      style={`background-color: ${pillar.accentColor}`}
+                      class="inline-flex items-center gap-1.5 font-bold text-[var(--ink-primary)]"
                     >
+                      <span
+                        class="inline-block h-2.5 w-1"
+                        style={`background-color: ${pillar.accentColor}`}
+                      />
                       0{index + 1}
                     </span>
-                    <span class="font-mono text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                    <span class="leaders__fill" aria-hidden="true" />
+                    <span class="font-semibold tabular-nums text-[var(--ink-muted)]">
                       {count} yayın
                     </span>
                   </div>
 
-                  <h3 class="mt-4 font-serif text-lg font-bold leading-snug text-zinc-950 dark:text-zinc-50">
+                  <h3 class="mt-4 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)]">
                     {pillar.title}
                   </h3>
-                  <p class="mt-0.5 font-mono text-[10px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                  <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                     {pillar.englishName}
                   </p>
 
-                  <p class="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  <p class="mt-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {pillar.description}
                   </p>
                 </div>
 
-                <div class="mt-5 space-y-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                <div class="mt-5 space-y-3 border-t border-[var(--rule-hairline)] pt-4">
                   <div class="flex flex-wrap gap-1.5">
                     {pillar.mappedCategories.map((cat) => (
                       <a
                         href={withBase(`/kategoriler/${slugifyCategory(cat)}`)}
-                        class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-85 ${pillar.badgeClass}`}
+                        class="inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
                       >
                         {cat}
                       </a>
@@ -162,7 +177,7 @@ const routeLabelMap: Record<string, string> = {
 
                   <a
                     href={withBase(pillar.featuredRoute)}
-                    class="inline-flex items-center gap-1 text-xs font-semibold text-crimson hover:underline dark:text-red-400"
+                    class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:underline"
                   >
                     <span>{routeLabelMap[pillar.featuredRoute] || 'İncele'}</span>
                     <span aria-hidden="true">→</span>
@@ -173,34 +188,42 @@ const routeLabelMap: Record<string, string> = {
           })
         }
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Section 2: HÜNÖR Editorial Series -->
-  <section class="border-t border-zinc-200/80 bg-zinc-50/70 py-12 dark:border-zinc-800/80 dark:bg-zinc-950/40 sm:py-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section 2: Gazette-Style Issue Dossier Showcase (6 Editorial Series) -->
+    <section class="border-t border-[var(--rule-strong)] py-12 sm:py-14">
       <div class="mb-8 max-w-3xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-beytepe dark:text-blue-400">
-          2. Bölüm · Tematik Dosyalar
-        </span>
-        <h2 class="mt-1 font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+        <p class="kicker">2. Bölüm · Tematik Dosyalar</p>
+        <h2 class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
           HÜNÖR Yayın Serileri
         </h2>
-        <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
           Düzenli aralıklarla güncellenen 6 ana yayın serisi; her serinin altında yayımlanmış
           makalelere doğrudan ulaşabilirsiniz.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {
-          EDITORIAL_SERIES.map((series) => {
+          EDITORIAL_SERIES.map((series, idx) => {
             const seriesArticles = articlesBySeries.get(series.title) ?? [];
             const campusStyle = getCampusStyle(series.campusScope);
+            const dossierNo = String(idx + 1).padStart(2, '0');
 
             return (
-              <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-xs transition-all duration-300 hover:border-crimson/35 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900/85 dark:hover:border-red-500/40">
-                <div class="relative aspect-[16/9] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+              <article class="group flex h-full flex-col overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--rule-strong)]">
+                <!-- Gazette Dossier Header Bar -->
+                <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.1em]">
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)]">
+                    <span class={`h-1.5 w-1.5 rounded-[1px] ${campusStyle.dotClass}`} />
+                    Dosya {dossierNo} · {series.campusScope}
+                  </span>
+                  <span class="tabular-nums font-semibold text-[var(--ink-muted)]">
+                    {seriesArticles.length} Makale Yayında
+                  </span>
+                </div>
+
+                <div class="relative aspect-[16/9] overflow-hidden border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)]">
                   <img
                     src={withBase(series.coverImage)}
                     alt={`${series.title} — ${series.tagline}`}
@@ -208,37 +231,23 @@ const routeLabelMap: Record<string, string> = {
                     decoding="async"
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                  <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-                    <span
-                      class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs ${campusStyle.badgeClass}`}
-                    >
-                      <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`}></span>
-                      {series.campusScope}
-                    </span>
-                    <span class="rounded-full bg-zinc-950/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
-                      {seriesArticles.length} Makale Yayında
-                    </span>
-                  </div>
                 </div>
 
-                <div class="flex flex-1 flex-col p-6">
-                  <h3 class="font-serif text-xl font-bold leading-snug text-zinc-950 dark:text-zinc-50">
+                <div class="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 class="font-serif text-xl font-bold leading-snug text-[var(--ink-primary)]">
                     {series.title}
                   </h3>
-                  <p class="mt-1 text-xs font-semibold text-crimson dark:text-red-400">
+                  <p class="mt-1 font-mono text-[11px] font-medium text-[var(--accent-crimson)]">
                     {series.tagline}
                   </p>
-                  <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  <p class="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {series.description}
                   </p>
 
                   <!-- Highlight Tags -->
                   <div class="mt-4 flex flex-wrap gap-1.5">
                     {series.highlights.map((tag) => (
-                      <span
-                        class={`rounded-lg border px-2 py-0.5 text-[11px] font-medium ${series.accentClass}`}
-                      >
+                      <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
                         {tag}
                       </span>
                     ))}
@@ -246,8 +255,8 @@ const routeLabelMap: Record<string, string> = {
 
                   <!-- Articles in this Series -->
                   <div class="mt-auto pt-5">
-                    <div class="border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
-                      <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    <div class="border-t border-[var(--rule-hairline)] pt-4">
+                      <p class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
                         Serideki Yayınlar
                       </p>
                       {seriesArticles.length > 0 ? (
@@ -256,16 +265,16 @@ const routeLabelMap: Record<string, string> = {
                             <li>
                               <a
                                 href={withBase(`/makaleler/${article.id}`)}
-                                class="flex items-start gap-2 text-xs font-medium text-zinc-800 transition-colors hover:text-crimson dark:text-zinc-200 dark:hover:text-red-400"
+                                class="flex items-start gap-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-crimson)]"
                               >
-                                <span class="mt-1 text-crimson dark:text-red-400" aria-hidden="true">›</span>
+                                <span class="mt-0.5 text-[var(--accent-crimson)]" aria-hidden="true">›</span>
                                 <span class="line-clamp-1">{article.data.title}</span>
                               </a>
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <p class="text-xs italic text-zinc-500 dark:text-zinc-400">
+                        <p class="text-xs italic text-[var(--ink-muted)]">
                           Bu seri için yeni yazılar hazırlanıyor. Aşağıdaki konu panosundan katkı verebilirsiniz.
                         </p>
                       )}
@@ -277,23 +286,19 @@ const routeLabelMap: Record<string, string> = {
           })
         }
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Section 3: Topic Suggestions Board -->
-  <section id="konu-panosu" class="border-t border-zinc-200/80 py-12 dark:border-zinc-800/80 sm:py-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section 3: Topic Suggestions Board -->
+    <section id="konu-panosu" class="border-t border-[var(--rule-strong)] pt-12 sm:pt-14">
       <div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-3xl">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-            3. Bölüm · Açık Editoryal Pano
-          </span>
-          <h2 class="mt-1 font-serif text-2xl font-bold text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+          <p class="kicker">3. Bölüm · Açık Editoryal Pano</p>
+          <h2 class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             Konu Önerileri Panosu
           </h2>
-          <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
             Yayımlanmış başlıkları okuyabilir, yazım aşamasındaki dosyaları takip edebilir veya
-            <strong>“Yazar Aranıyor”</strong> etiketli açık konular için tek tıkla yazarlık başvurusu yapabilirsiniz.
+            <strong class="font-semibold text-[var(--ink-primary)]">“Yazar Aranıyor”</strong> etiketli açık konular için tek tıkla yazarlık başvurusu yapabilirsiniz.
           </p>
         </div>
 
@@ -301,16 +306,16 @@ const routeLabelMap: Record<string, string> = {
           href="https://github.com/bahattinyunus/hunorobilim-yayin/issues/new?template=yeni-makale-onerisi.yml"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex self-start items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-900 shadow-2xs transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 lg:self-end"
+          class="inline-flex self-start items-center gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)] lg:self-end"
         >
           <span>Kendi Konunu Öner (GitHub)</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>
 
-      <!-- Filter Controls: Status Pills + Series Select -->
-      <div class="mb-7 flex flex-col gap-4 rounded-2xl border border-zinc-200/90 bg-white/90 p-4 dark:border-zinc-800 dark:bg-zinc-900/75 lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Konu durumuna göre filtrele">
+      <!-- Filter Controls: Status Buttons + Series Select -->
+      <div class="mb-7 flex flex-col gap-4 rounded-[3px] border-y border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Konu durumuna göre filtrele">
           {(
             [
               { key: 'all', label: 'Tümü', count: statusCounts.all },
@@ -333,14 +338,14 @@ const routeLabelMap: Record<string, string> = {
               data-status-filter={item.key}
               aria-selected={idx === 0 ? 'true' : 'false'}
               class:list={[
-                'topic-status-pill cursor-pointer inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all',
+                'topic-status-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border px-3 py-1.5 text-xs font-semibold transition-colors',
                 idx === 0
-                  ? 'border-crimson bg-crimson text-white shadow-xs dark:border-red-500 dark:bg-red-600'
-                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-800',
+                  ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--surface-page)]'
+                  : 'border-[var(--rule-hairline)] bg-[var(--surface-page)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
               ]}
             >
               <span>{item.label}</span>
-              <span class="rounded-full bg-black/10 px-1.5 py-0.5 font-mono text-[10px] dark:bg-white/10">
+              <span class="font-mono text-[10px] tabular-nums opacity-75">
                 {item.count}
               </span>
             </button>
@@ -348,32 +353,32 @@ const routeLabelMap: Record<string, string> = {
         </div>
 
         <div class="flex items-center gap-3">
-          <label for="topic-series-select" class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+          <label for="topic-series-select" class="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
             Seri:
           </label>
           <select
             id="topic-series-select"
-            class="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-900 focus:border-crimson focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--ink-primary)] focus:border-[var(--rule-strong)] focus:outline-none cursor-pointer"
           >
             <option value="all">Tüm Seriler</option>
             {EDITORIAL_SERIES.map((s) => (
               <option value={s.title}>{s.title}</option>
             ))}
           </select>
-          <span class="text-xs text-zinc-500 dark:text-zinc-400">
-            <strong id="topics-visible-count" class="font-mono text-zinc-900 dark:text-zinc-100">{TOPIC_SUGGESTIONS.length}</strong> konu
+          <span class="font-mono text-xs text-[var(--ink-muted)]">
+            <strong id="topics-visible-count" class="tabular-nums text-[var(--ink-primary)]">{TOPIC_SUGGESTIONS.length}</strong> konu
           </span>
         </div>
       </div>
 
       <!-- Topics Grid -->
-      <div id="topics-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div id="topics-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {
           TOPIC_SUGGESTIONS.map((topic) => {
             const campusStyle = getCampusStyle(topic.campus);
             const statusClass =
               statusBadgeStyles[topic.status] ||
-              'border-zinc-300 bg-zinc-100 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200';
+              'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]';
             const issueHref = `https://github.com/bahattinyunus/hunorobilim-yayin/issues/new?template=yeni-makale-onerisi.yml&title=${encodeURIComponent(`[Yeni Yazı] ${topic.title}`)}`;
 
             return (
@@ -381,39 +386,39 @@ const routeLabelMap: Record<string, string> = {
                 data-topic-card
                 data-status={topic.status}
                 data-series={topic.series}
-                class="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs transition-all hover:border-crimson/35 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-red-500/40"
+                class="flex h-full flex-col justify-between rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 transition-colors hover:border-[var(--rule-strong)]"
               >
                 <div>
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusClass}`}
+                      class={`inline-flex items-center rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] ${statusClass}`}
                     >
                       {topic.status}
                     </span>
                     <span
-                      class={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${campusStyle.badgeClass}`}
+                      class={`inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-medium ${campusStyle.badgeClass}`}
                     >
-                      <span class={`h-1.5 w-1.5 rounded-full ${campusStyle.dotClass}`}></span>
+                      <span class={`h-1.5 w-1.5 rounded-[1px] ${campusStyle.dotClass}`}></span>
                       {topic.campus}
                     </span>
                   </div>
 
-                  <p class="mt-3 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                  <p class="mt-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
                     {topic.series}
                   </p>
-                  <h3 class="mt-1 font-serif text-lg font-bold leading-snug text-zinc-950 dark:text-zinc-50">
+                  <h3 class="mt-1 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)]">
                     {topic.title}
                   </h3>
-                  <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {topic.description}
                   </p>
                 </div>
 
-                <div class="mt-5 border-t border-zinc-100 pt-3.5 dark:border-zinc-800">
+                <div class="mt-5 border-t border-[var(--rule-hairline)] pt-3.5">
                   {topic.status === 'Yayında' && topic.articleSlug ? (
                     <a
                       href={withBase(`/makaleler/${topic.articleSlug}`)}
-                      class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                      class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
                     >
                       <span>Yayını Oku</span>
                       <span aria-hidden="true">→</span>
@@ -423,13 +428,13 @@ const routeLabelMap: Record<string, string> = {
                       href={issueHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 rounded-lg bg-crimson/10 px-3 py-1.5 text-xs font-semibold text-crimson transition-colors hover:bg-crimson hover:text-white dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white"
+                      class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)] hover:text-white"
                     >
                       <span>Bu Konuyu Yaz (GitHub Issue)</span>
                       <span aria-hidden="true">↗</span>
                     </a>
                   ) : (
-                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-amber-800 dark:text-amber-300">
                       Editoryal inceleme ve yazım süreci devam ediyor
                     </span>
                   )}
@@ -442,17 +447,17 @@ const routeLabelMap: Record<string, string> = {
 
       <div
         id="topics-empty-state"
-        class="mt-6 hidden rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-10 text-center dark:border-zinc-700 dark:bg-zinc-900/50"
+        class="mt-6 hidden rounded-[3px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-10 text-center"
       >
-        <p class="font-serif text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <p class="font-serif text-lg font-semibold text-[var(--ink-primary)]">
           Seçili filtrelerle eşleşen konu önerisi bulunamadı.
         </p>
-        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p class="mt-1 text-sm text-[var(--ink-secondary)]">
           Durum veya seri filtresini değiştirerek diğer başlıkları görüntüleyebilirsiniz.
         </p>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <script>
     (function () {
@@ -468,9 +473,9 @@ const routeLabelMap: Record<string, string> = {
       let activeSeries = 'all';
 
       const activePillClass =
-        'topic-status-pill cursor-pointer inline-flex items-center gap-2 rounded-full border border-crimson bg-crimson px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-all dark:border-red-500 dark:bg-red-600';
+        'topic-status-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--surface-page)] transition-colors';
       const inactivePillClass =
-        'topic-status-pill cursor-pointer inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition-all hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-800';
+        'topic-status-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]';
 
       function applyFilters() {
         let visible = 0;

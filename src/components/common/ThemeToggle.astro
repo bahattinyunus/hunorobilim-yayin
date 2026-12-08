@@ -12,7 +12,7 @@ const { class: className = '' } = Astro.props;
   aria-label="Tema değiştir (Açık / Koyu)"
   title="Tema değiştir"
   class:list={[
-    'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white/80 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:outline-red-400 cursor-pointer',
+    'inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)] cursor-pointer',
     className,
   ]}
 >

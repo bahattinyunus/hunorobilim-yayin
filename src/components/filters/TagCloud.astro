@@ -17,7 +17,7 @@ const normalizedActive = activeTag?.trim().toLocaleLowerCase('tr-TR');
 
 {
   tags.length > 0 && (
-    <div class="flex flex-wrap items-center gap-2" role="list" aria-label="Etiket bulutu">
+    <div class="flex flex-wrap items-center gap-1.5" role="list" aria-label="Etiket dizini">
       {tags.map((tag) => {
         const isActive =
           Boolean(normalizedActive) &&
@@ -30,19 +30,17 @@ const normalizedActive = activeTag?.trim().toLocaleLowerCase('tr-TR');
             role="listitem"
             aria-current={isActive ? 'page' : undefined}
             class:list={[
-              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-150',
+              'inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs transition-colors',
               isActive
-                ? 'border-crimson bg-crimson text-white shadow-xs dark:border-red-500 dark:bg-red-600'
-                : 'border-zinc-200/90 bg-white text-zinc-700 hover:border-crimson/40 hover:bg-crimson/5 hover:text-crimson dark:border-zinc-700/80 dark:bg-zinc-900/75 dark:text-zinc-300 dark:hover:border-red-400/50 dark:hover:bg-red-500/10 dark:hover:text-red-300',
+                ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] font-semibold text-[var(--surface-page)]'
+                : 'border-[var(--rule-hairline)] bg-[var(--surface-elevated)] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
             ]}
           >
             <span>#{tag.name}</span>
             <span
               class:list={[
-                'rounded-full px-1.5 py-0.2 font-mono text-[10px] font-semibold',
-                isActive
-                  ? 'bg-white/20 text-white'
-                  : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+                'font-mono text-[10px] tabular-nums',
+                isActive ? 'text-[var(--surface-page)]/80' : 'text-[var(--ink-muted)]',
               ]}
             >
               {tag.count}

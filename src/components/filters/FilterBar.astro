@@ -51,7 +51,7 @@ const serializedItems = JSON.stringify(
   data-category-slugs={JSON.stringify(categorySlugMap)}
   class="mb-8 space-y-5"
 >
-  <div class="rounded-2xl border border-zinc-200/90 bg-white/95 p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/80 sm:p-6">
+  <div class="rounded-[3px] border-y border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-5 sm:px-6">
     <!-- Top row: Search + Sort + Reset -->
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="relative flex-1">
@@ -59,7 +59,7 @@ const serializedItems = JSON.stringify(
           Makalelerde ara
         </label>
         <svg
-          class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -76,7 +76,7 @@ const serializedItems = JSON.stringify(
           type="search"
           data-filter-search
           placeholder="Başlık, özet, yazar veya anahtar kavram ara..."
-          class="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 py-2.5 pl-10 pr-4 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-crimson focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/20 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-red-400 dark:focus:bg-zinc-900 dark:focus:ring-red-400/20"
+          class="w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] py-2 pl-9 pr-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--rule-strong)] focus:bg-[var(--surface-elevated)] focus:outline-none"
         />
       </div>
 
@@ -84,14 +84,14 @@ const serializedItems = JSON.stringify(
         <div class="flex items-center gap-2">
           <label
             for={`${gridId}-sort`}
-            class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+            class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]"
           >
             Sırala:
           </label>
           <select
             id={`${gridId}-sort`}
             data-filter-sort
-            class="rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2 text-xs font-medium text-zinc-800 transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-200 dark:focus:border-red-400"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors focus:border-[var(--rule-strong)] focus:outline-none cursor-pointer"
           >
             <option value="newest">En Yeni</option>
             <option value="oldest">En Eski</option>
@@ -102,7 +102,7 @@ const serializedItems = JSON.stringify(
         <button
           type="button"
           data-filter-reset
-          class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-crimson/40 hover:bg-crimson/5 hover:text-crimson focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson/30 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:border-red-400/50 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+          class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)] cursor-pointer"
         >
           <svg
             class="h-3.5 w-3.5"
@@ -122,10 +122,10 @@ const serializedItems = JSON.stringify(
       </div>
     </div>
 
-    <!-- Category Pills -->
-    <div class="mt-5 space-y-4 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
+    <!-- Category, Campus & Article Type Filter Groups -->
+    <div class="mt-4 space-y-4 border-t border-[var(--rule-hairline)] pt-4">
       <div>
-        <span class="mb-2 block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <span class="mb-2 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
           Araştırma Alanı
         </span>
         <div class="flex flex-wrap gap-1.5" role="group" aria-label="Araştırma alanı filtresi">
@@ -134,7 +134,7 @@ const serializedItems = JSON.stringify(
             data-filter-group="category"
             data-filter-value=""
             aria-pressed="true"
-            class="filter-pill rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-crimson/40 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300"
+            class="filter-pill rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
           >
             Tümü
           </button>
@@ -144,7 +144,7 @@ const serializedItems = JSON.stringify(
               data-filter-group="category"
               data-filter-value={category.name}
               aria-pressed="false"
-              class="filter-pill rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-crimson/40 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300"
+              class="filter-pill rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               {category.shortName}
             </button>
@@ -152,10 +152,9 @@ const serializedItems = JSON.stringify(
         </div>
       </div>
 
-      <!-- Campus & Article Type row -->
       <div class="grid gap-4 md:grid-cols-2">
         <div>
-          <span class="mb-2 block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <span class="mb-2 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
             Yerleşke
           </span>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="Yerleşke filtresi">
@@ -164,7 +163,7 @@ const serializedItems = JSON.stringify(
               data-filter-group="campus"
               data-filter-value=""
               aria-pressed="true"
-              class="filter-pill rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-crimson/40 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300"
+              class="filter-pill rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               Tümü
             </button>
@@ -174,9 +173,9 @@ const serializedItems = JSON.stringify(
                 data-filter-group="campus"
                 data-filter-value={campus.name}
                 aria-pressed="false"
-                class="filter-pill inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-crimson/40 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300"
+                class="filter-pill inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
-                <span class={`h-1.5 w-1.5 rounded-full ${campus.dotClass}`} />
+                <span class={`h-1.5 w-1.5 rounded-[1px] ring-1 ring-[var(--surface-elevated)]/70 ${campus.dotClass}`} />
                 {campus.name}
               </button>
             ))}
@@ -184,7 +183,7 @@ const serializedItems = JSON.stringify(
         </div>
 
         <div>
-          <span class="mb-2 block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <span class="mb-2 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
             Yayın Türü
           </span>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="Yayın türü filtresi">
@@ -193,7 +192,7 @@ const serializedItems = JSON.stringify(
               data-filter-group="type"
               data-filter-value=""
               aria-pressed="true"
-              class="filter-pill rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-crimson/40 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300"
+              class="filter-pill rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               Tümü
             </button>
@@ -203,7 +202,7 @@ const serializedItems = JSON.stringify(
                 data-filter-group="type"
                 data-filter-value={articleType}
                 aria-pressed="false"
-                class="filter-pill rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-crimson/40 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300"
+                class="filter-pill rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 {articleType}
               </button>
@@ -214,22 +213,22 @@ const serializedItems = JSON.stringify(
     </div>
 
     <!-- Status bar: active tag chip + result count -->
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/80 pt-3.5 text-xs dark:border-zinc-800">
-      <div class="flex flex-wrap items-center gap-2">
-        <span data-filter-count class="font-medium text-zinc-600 dark:text-zinc-400">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] pt-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span data-filter-count class="font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
           {items.length} makale listeleniyor
         </span>
 
         <span
           data-active-tag-chip
-          class="hidden inline-flex items-center gap-1.5 rounded-full border border-crimson/30 bg-crimson/10 px-2.5 py-0.5 text-xs font-semibold text-crimson dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-300"
+          class="hidden items-center gap-1.5 rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)]"
         >
           <span>Etiket: #<span data-active-tag-label></span></span>
           <button
             type="button"
             data-clear-tag
             aria-label="Etiket filtresini kaldır"
-            class="rounded-full p-0.5 transition-colors hover:bg-crimson/15 dark:hover:bg-red-400/20"
+            class="rounded-[2px] p-0.5 transition-colors hover:bg-[var(--accent-crimson)]/15 cursor-pointer"
           >
             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -243,18 +242,18 @@ const serializedItems = JSON.stringify(
   <!-- Empty state rendered cleanly if 0 cards match -->
   <div
     data-filter-empty
-    class="hidden rounded-2xl border border-dashed border-zinc-300 bg-white/70 px-6 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900/50"
+    class="hidden rounded-[3px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-6 py-12 text-center"
   >
-    <p class="font-serif text-lg font-bold text-zinc-900 dark:text-zinc-100">
+    <p class="font-serif text-lg font-bold text-[var(--ink-primary)]">
       Seçili ölçütlerle eşleşen yayın bulunamadı
     </p>
-    <p class="mx-auto mt-1.5 max-w-md text-sm text-zinc-600 dark:text-zinc-400">
+    <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--ink-secondary)]">
       Arama terimini değiştirebilir veya aktif kategori, yerleşke ve etiket filtrelerini sıfırlayabilirsiniz.
     </p>
     <button
       type="button"
       data-filter-empty-reset
-      class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-crimson-bright dark:bg-red-600 dark:hover:bg-red-500"
+      class="mt-4 inline-flex items-center gap-1.5 rounded-[3px] bg-[var(--ink-primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--surface-page)] transition-colors hover:bg-[var(--accent-crimson)] hover:text-white cursor-pointer"
     >
       Tüm Filtreleri Temizle
     </button>
@@ -353,12 +352,9 @@ const serializedItems = JSON.stringify(
       };
 
       const activePillClasses = [
-        '!bg-crimson',
-        '!text-white',
-        '!border-crimson',
-        'dark:!bg-red-600',
-        'dark:!border-red-500',
-        'shadow-xs',
+        '!bg-[var(--ink-primary)]',
+        '!text-[var(--surface-page)]',
+        '!border-[var(--ink-primary)]',
       ];
 
       function syncControls() {
@@ -382,8 +378,10 @@ const serializedItems = JSON.stringify(
           if (state.tag) {
             tagChipLabel.textContent = state.tag;
             tagChip.classList.remove('hidden');
+            tagChip.classList.add('inline-flex');
           } else {
             tagChip.classList.add('hidden');
+            tagChip.classList.remove('inline-flex');
           }
         }
       }
