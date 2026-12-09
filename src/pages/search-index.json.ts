@@ -127,7 +127,41 @@ export const GET: APIRoute = async () => {
     references: [],
   }));
 
+  const portalRecords: SearchRecord[] = [
+    {
+      id: 'portal-admin',
+      type: 'yazar',
+      typeLabel: 'Portal',
+      title: 'Yayıncı & Editör Admin Paneli',
+      subtitle: 'MDX Makale Stüdyosu · Hakemlik & GitHub Yayını',
+      summary:
+        'HÜNÖR Yayın editörleri ve yazarları için şema doğrulamalı MDX makale stüdyosu, yazar/etkinlik/ICYMI oluşturucu ve hakemlik yönetim merkezi.',
+      url: '/admin',
+      category: 'Yayın Yönetimi',
+      campus: 'Ortak',
+      tags: ['admin', 'yayıncı', 'editör', 'mdx', 'stüdyo', 'panel', 'yönetim'],
+      authorNames: ['HÜNÖR Yayın Kurulu'],
+      references: [],
+    },
+    {
+      id: 'portal-uye',
+      type: 'yazar',
+      typeLabel: 'Portal',
+      title: 'Okuyucu Üye Paneli',
+      subtitle: 'Okuma Listesi · Notlar · Flashcards & Rozetler',
+      summary:
+        'Kaydedilen makaleler, okuma geçmişi, haftalık okuma hedefi, kişisel çalışma notları, flashcard ilerlemesi ve JSON yedekleme.',
+      url: '/uye-paneli',
+      category: 'Üye Alanı',
+      campus: 'Ortak',
+      tags: ['üye', 'okuyucu', 'panel', 'profil', 'notlar', 'okuma listesi'],
+      authorNames: ['HÜNÖR Topluluğu'],
+      references: [],
+    },
+  ];
+
   const searchIndex: SearchRecord[] = [
+    ...portalRecords,
     ...articleRecords,
     ...glossaryRecords,
     ...brainRecords,

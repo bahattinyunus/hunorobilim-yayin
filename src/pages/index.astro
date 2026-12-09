@@ -996,8 +996,93 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
     )
   }
 
-  <!-- 7B. Açık Erişimli Yazar Çağrısı -->
-  <section class="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+  <!-- 7B. Platform Portalları: Okuyucu Üye Paneli & Yayıncı Admin Merkezi -->
+  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/40 py-12 sm:py-14">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="editorial-rule-strong mb-8 flex flex-wrap items-end justify-between gap-4 pb-4">
+        <div>
+          <p class="kicker">Kişiselleştirilmiş Erişim &amp; Yayın Yönetimi</p>
+          <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+            Üye ve Yayıncı Portalları
+          </h2>
+        </div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          Okuyucu Çalışma Masası · Editoryal Stüdyo
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Okuyucu Üye Paneli Card -->
+        <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 transition-colors hover:border-[var(--rule-strong)] sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
+              <span class="kicker">Okuyucu Üye Alanı</span>
+              <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[10px] text-[var(--ink-secondary)]">
+                /uye-paneli
+              </span>
+            </div>
+            <h3 class="mt-3 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+              Kişisel Nörobilim Çalışma Masanız
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              Okuma listenizi yönetin, okuma geçmişinizi ve haftalık hedefinizi takip edin,
+              makalelere özel akademik notlar alın ve flashcard ilerlemenizi tek panelden izleyin.
+            </p>
+            <ul class="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--rule-hairline)] pt-4 font-mono text-[11px] text-[var(--ink-secondary)]">
+              <li>✓ Okuma Listesi &amp; Geçmiş</li>
+              <li>✓ Kişisel Makale Notları</li>
+              <li>✓ Haftalık Hedef &amp; Rozetler</li>
+              <li>✓ JSON Yedekle / İçe Aktar</li>
+            </ul>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href={withBase('/uye-paneli')}
+              class="inline-flex items-center gap-2 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            >
+              Okuyucu Üye Paneline Git →
+            </a>
+          </div>
+        </article>
+
+        <!-- Yayıncı Admin Paneli Card -->
+        <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
+              <span class="kicker">Yayın Kurulu &amp; Editörler</span>
+              <span class="rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/[0.06] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-crimson)]">
+                /admin
+              </span>
+            </div>
+            <h3 class="mt-3 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+              Yayıncı &amp; Editör Yönetim Merkezi
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              Canlı şema doğrulamalı MDX makale stüdyosu, yazar/etkinlik/ICYMI JSON oluşturucu,
+              hakemlik inceleme takibi ve doğrudan GitHub deposuna yayın akışı.
+            </p>
+            <ul class="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--rule-hairline)] pt-4 font-mono text-[11px] text-[var(--ink-secondary)]">
+              <li>✓ MDX Makale Stüdyosu</li>
+              <li>✓ Anlık Şema Doğrulama</li>
+              <li>✓ Hakemlik &amp; İnceleme Notları</li>
+              <li>✓ GitHub API / PR Yayını</li>
+            </ul>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href={withBase('/admin')}
+              class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-90"
+            >
+              Yayıncı Admin Paneline Git →
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7C. Açık Erişimli Yazar Çağrısı -->
+  <section class="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 lg:px-8">
     <div class="border-t-[3px] border-[var(--rule-strong)] border-b border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div class="max-w-2xl space-y-2.5">
@@ -1007,23 +1092,23 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
           </h2>
           <p class="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
             Hacettepe Üniversitesi’nin tüm fakültelerinden öğrenciler ve genç araştırmacılar;
-            MDX tabanlı şablonumuzla GitHub Pull Request açarak hakemli yayın akışımıza
+            MDX Makale Stüdyosu veya GitHub Pull Request akışıyla hakemli yayın sürecimize
             doğrudan katkıda bulunabilir.
           </p>
         </div>
 
         <div class="flex shrink-0 flex-wrap items-center gap-3">
           <a
-            href={withBase('/hakkinda#yazar-rehberi')}
+            href={withBase('/admin')}
             class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-opacity hover:opacity-90"
           >
-            Yazar Rehberini İncele →
+            MDX Stüdyosunu Aç →
           </a>
           <a
-            href={withBase('/makaleler')}
+            href={withBase('/hakkinda#yazar-rehberi')}
             class="inline-flex items-center gap-2 rounded-[2px] border border-[var(--rule-strong)] bg-transparent px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
           >
-            Makaleleri Keşfet
+            Yazar Rehberi
           </a>
         </div>
       </div>

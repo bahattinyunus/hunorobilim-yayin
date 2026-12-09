@@ -61,7 +61,12 @@ function isActive(href: string): boolean {
         <a
           href={withBase('/uye-paneli')}
           aria-label="Okuyucu Üye Paneli"
-          class="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+          class:list={[
+            'inline-flex h-8 items-center gap-1.5 rounded-[3px] border bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium transition-colors',
+            isActive('/uye-paneli')
+              ? 'border-[var(--accent-crimson)] text-[var(--accent-crimson)] font-semibold'
+              : 'border-[var(--rule-hairline)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
+          ]}
         >
           <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
@@ -73,7 +78,12 @@ function isActive(href: string): boolean {
         <a
           href={withBase('/admin')}
           aria-label="Yayıncı Admin Paneli"
-          class="hidden h-8 items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] md:inline-flex"
+          class:list={[
+            'inline-flex h-8 items-center gap-1.5 rounded-[3px] border bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium transition-colors',
+            isActive('/admin')
+              ? 'border-[var(--accent-crimson)] text-[var(--accent-crimson)] font-semibold'
+              : 'border-[var(--rule-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]',
+          ]}
         >
           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect width="7" height="9" x="3" y="3" rx="1"></rect>
@@ -81,7 +91,7 @@ function isActive(href: string): boolean {
             <rect width="7" height="9" x="14" y="12" rx="1"></rect>
             <rect width="7" height="5" x="3" y="16" rx="1"></rect>
           </svg>
-          <span>Yayıncı</span>
+          <span class="hidden sm:inline">Admin</span>
         </a>
 
         <a
