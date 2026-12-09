@@ -25,6 +25,7 @@ interface Props {
   authors?: string[];
   jsonLd?: Record<string, unknown>;
   scholarMeta?: ScholarMeta;
+  noindex?: boolean;
 }
 
 const {
@@ -37,6 +38,7 @@ const {
   authors = [],
   jsonLd,
   scholarMeta,
+  noindex = false,
 } = Astro.props;
 
 const siteBase = Astro.site || Astro.url.origin;
@@ -46,6 +48,20 @@ const resolvedImageUrl =
   image.startsWith('http://') || image.startsWith('https://')
     ? image
     : new URL(withBase(image), siteBase).toString();
+
+const defaultOrgJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu',
+  alternateName: 'HÜNÖR',
+  url: new URL(withBase('/'), siteBase).toString(),
+  logo: new URL(withBase('/assets/hunor-logo.png'), siteBase).toString(),
+  sameAs: [
+    'https://github.com/bahattinyunus/hunorobilim-yayin',
+    'https://www.instagram.com/hunorobilim/',
+  ],
+};
+const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
 ---
 
 <!doctype html>
@@ -70,8 +86,13 @@ const resolvedImageUrl =
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/png" href={withBase('/favicon.png')} />
+    <link rel="apple-touch-icon" href={withBase('/favicon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -138,8 +159,8 @@ const resolvedImageUrl =
 
     {/* Schema.org JSON-LD */}
     {
-      jsonLd && (
-        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      activeJsonLd && (
+        <script type="application/ld+json" set:html={JSON.stringify(activeJsonLd)} />
       )
     }
   </head>

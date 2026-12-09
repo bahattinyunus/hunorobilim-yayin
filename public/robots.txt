@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /hunorobilim-yayin/admin
+Disallow: /uye-paneli
+Disallow: /hunorobilim-yayin/uye-paneli
+
+Sitemap: https://bahattinyunus.github.io/hunorobilim-yayin/sitemap-index.xml
