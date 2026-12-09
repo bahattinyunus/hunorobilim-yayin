@@ -74,7 +74,7 @@ const campusAccentClass =
       data-search={searchIndex}
       data-date={isoDate}
       data-title={data.title}
-      class="group grid grid-cols-1 gap-6 rounded-[2px] border border-[var(--rule-hairline)] border-t-[3px] border-t-[var(--rule-strong)] bg-[var(--surface-elevated)] p-5 transition-colors hover:border-[var(--rule-strong)] sm:p-7 md:grid-cols-12 md:gap-8"
+      class="editorial-card group grid grid-cols-1 gap-6 rounded-[2px] border border-[var(--rule-hairline)] border-t-[3px] border-t-[var(--rule-strong)] bg-[var(--surface-elevated)] p-5 transition-colors hover:border-[var(--rule-strong)] sm:p-7 md:grid-cols-12 md:gap-8"
     >
       <a
         href={articleUrl}
@@ -254,7 +254,7 @@ const campusAccentClass =
       data-search={searchIndex}
       data-date={isoDate}
       data-title={data.title}
-      class="group flex h-full flex-col overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--rule-strong)]"
+      class="editorial-card group flex h-full flex-col overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--rule-strong)]"
     >
       <a
         href={articleUrl}
@@ -397,8 +397,13 @@ const campusAccentClass =
         if (!aid) return;
         var list = readBookmarks();
         var idx = list.indexOf(aid);
-        if (idx === -1) list.push(aid);
-        else list.splice(idx, 1);
+        if (idx === -1) {
+          list.push(aid);
+          if (window.hunorToast) window.hunorToast('Okuma listenize eklendi.');
+        } else {
+          list.splice(idx, 1);
+          if (window.hunorToast) window.hunorToast('Okuma listenizden çıkarıldı.');
+        }
         try {
           localStorage.setItem('hunor-bookmarks', JSON.stringify(list));
         } catch (e) {}

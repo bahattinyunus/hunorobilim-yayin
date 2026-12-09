@@ -410,6 +410,19 @@ const siteBasePath = withBase('/');
       }
     });
 
+    window.addEventListener('hunor:open-search', ((event: CustomEvent<{ query?: string; type?: string }>) => {
+      const detail = event.detail || {};
+      openModal();
+      if (detail.type) {
+        const targetTab = typeTabs.find((t) => t.dataset.searchType === detail.type);
+        if (targetTab) targetTab.click();
+      }
+      if (typeof detail.query === 'string' && detail.query.trim()) {
+        inputEl.value = detail.query.trim();
+        runSearch();
+      }
+    }) as EventListener);
+
     backdrop?.addEventListener('click', closeModal);
     closeBtn?.addEventListener('click', closeModal);
     inputEl.addEventListener('input', runSearch);

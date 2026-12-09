@@ -276,6 +276,21 @@ const scholarMeta = {
 
             <button
               type="button"
+              id="article-tts-toggle"
+              aria-pressed="false"
+              title="Makaleyi Türkçe sesli dinle"
+              class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+            >
+              <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span id="article-tts-label">Dinle</span>
+            </button>
+
+            <button
+              type="button"
               id="article-bookmark-btn"
               data-bookmark-btn
               data-article-id={article.id}
@@ -668,6 +683,85 @@ const scholarMeta = {
     }
   </div>
 
+  <!-- Floating Audio Reader Control Bar (Shown while listening) -->
+  <div
+    id="hunor-audio-bar"
+    role="region"
+    aria-label="Sesli makale dinleyici"
+    class="fixed bottom-5 left-5 z-40 hidden max-w-sm items-center gap-2.5 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3.5 py-2.5 shadow-xl no-print"
+  >
+    <span class="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-crimson)]" aria-hidden="true"></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-crimson)]">
+        Sesli Dinleyici (TR)
+      </p>
+      <p id="hunor-audio-progress" class="truncate font-mono text-[11px] text-[var(--ink-secondary)]">
+        Hazırlanıyor…
+      </p>
+    </div>
+    <select
+      id="hunor-audio-rate"
+      aria-label="Okuma hızı"
+      class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-1.5 py-1 font-mono text-[10px] text-[var(--ink-primary)]"
+    >
+      <option value="0.9">0.9×</option>
+      <option value="1" selected>1.0×</option>
+      <option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option>
+    </select>
+    <button
+      type="button"
+      id="hunor-audio-pause"
+      class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[10px] font-semibold text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+    >
+      Duraklat
+    </button>
+    <button
+      type="button"
+      id="hunor-audio-stop"
+      aria-label="Sesli okumayı durdur"
+      class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] px-2 py-1 font-mono text-[10px] text-[var(--ink-muted)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+    >
+      ✕
+    </button>
+  </div>
+
+  <!-- Floating Text-Selection Academic Popover -->
+  <div
+    id="hunor-selection-popover"
+    data-article-title={data.title}
+    data-article-authors={authorNames.join(', ') || 'HÜNÖR Yayın'}
+    data-article-year={String(pubYear)}
+    data-article-url={articleUrl}
+    role="toolbar"
+    aria-label="Seçili metin araçları"
+    class="fixed z-50 hidden items-center gap-1 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--ink-primary)] px-1.5 py-1 text-[var(--surface-page)] shadow-2xl no-print"
+  >
+    <button
+      type="button"
+      data-sel-action="quote"
+      class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider hover:bg-white/15"
+    >
+      Alıntıla
+    </button>
+    <span class="h-3 w-px bg-white/20" aria-hidden="true"></span>
+    <button
+      type="button"
+      data-sel-action="note"
+      class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider hover:bg-white/15"
+    >
+      Nota Ekle
+    </button>
+    <span class="h-3 w-px bg-white/20" aria-hidden="true"></span>
+    <button
+      type="button"
+      data-sel-action="search"
+      class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider hover:bg-white/15"
+    >
+      Sözlükte Ara
+    </button>
+  </div>
+
   <!-- Native Image Lightbox Dialog -->
   <dialog id="hunor-image-lightbox" class="hunor-lightbox rounded-[3px]" aria-label="Görsel büyütme penceresi">
     <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5">
@@ -1047,10 +1141,212 @@ const scholarMeta = {
           else list.unshift(entry);
           localStorage.setItem('hunor-article-notes', JSON.stringify(list));
           if (noteStatus) noteStatus.textContent = 'Kaydedildi ✓';
+          if (window.hunorToast) window.hunorToast('Çalışma notunuz üye paneline kaydedildi.');
           window.setTimeout(function () {
             if (noteStatus) noteStatus.textContent = 'Üye panelinizle senkronize';
           }, 2200);
         } catch (e) {}
+      });
+    }
+
+    // 10. Turkish Web Speech API Audio Reader
+    var ttsToggleBtn = document.getElementById('article-tts-toggle');
+    var ttsLabelEl = document.getElementById('article-tts-label');
+    var audioBar = document.getElementById('hunor-audio-bar');
+    var audioProgress = document.getElementById('hunor-audio-progress');
+    var audioRateEl = document.getElementById('hunor-audio-rate');
+    var audioPauseBtn = document.getElementById('hunor-audio-pause');
+    var audioStopBtn = document.getElementById('hunor-audio-stop');
+    var contentRoot = document.getElementById('article-content');
+
+    if (ttsToggleBtn && contentRoot && 'speechSynthesis' in window) {
+      var synth = window.speechSynthesis;
+      var ttsBlocks = [];
+      var ttsIndex = 0;
+      var ttsActive = false;
+      var ttsPaused = false;
+
+      function clearSpeakingHighlight() {
+        var prev = contentRoot.querySelectorAll('.tts-speaking');
+        prev.forEach(function (el) { el.classList.remove('tts-speaking'); });
+      }
+
+      function stopTts() {
+        ttsActive = false;
+        ttsPaused = false;
+        synth.cancel();
+        clearSpeakingHighlight();
+        if (audioBar) {
+          audioBar.classList.add('hidden');
+          audioBar.classList.remove('flex');
+        }
+        if (ttsToggleBtn) ttsToggleBtn.setAttribute('aria-pressed', 'false');
+        if (ttsLabelEl) ttsLabelEl.textContent = 'Dinle';
+        if (audioPauseBtn) audioPauseBtn.textContent = 'Duraklat';
+      }
+
+      function speakBlock(idx) {
+        if (!ttsActive || idx >= ttsBlocks.length) {
+          if (ttsActive && window.hunorToast) window.hunorToast('Makale sesli okuması tamamlandı.');
+          stopTts();
+          return;
+        }
+        ttsIndex = idx;
+        clearSpeakingHighlight();
+        var el = ttsBlocks[idx];
+        el.classList.add('tts-speaking');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (audioProgress) {
+          audioProgress.textContent = 'Bölüm ' + (idx + 1) + ' / ' + ttsBlocks.length;
+        }
+
+        var utt = new SpeechSynthesisUtterance((el.textContent || '').trim());
+        utt.lang = 'tr-TR';
+        utt.rate = audioRateEl ? parseFloat(audioRateEl.value) || 1 : 1;
+        var voices = synth.getVoices ? synth.getVoices() : [];
+        var trVoice = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('tr') === 0; });
+        if (trVoice) utt.voice = trVoice;
+
+        utt.onend = function () {
+          if (ttsActive && !ttsPaused) {
+            speakBlock(idx + 1);
+          }
+        };
+        utt.onerror = function () {
+          if (ttsActive) stopTts();
+        };
+        synth.speak(utt);
+      }
+
+      ttsToggleBtn.addEventListener('click', function () {
+        if (ttsActive) {
+          stopTts();
+          return;
+        }
+        ttsBlocks = Array.from(contentRoot.querySelectorAll('p, h2, h3, li, blockquote')).filter(function (el) {
+          return (el.textContent || '').trim().length > 12;
+        });
+        if (ttsBlocks.length === 0) return;
+        synth.cancel();
+        ttsActive = true;
+        ttsPaused = false;
+        ttsToggleBtn.setAttribute('aria-pressed', 'true');
+        if (ttsLabelEl) ttsLabelEl.textContent = 'Durdur';
+        if (audioBar) {
+          audioBar.classList.remove('hidden');
+          audioBar.classList.add('flex');
+        }
+        speakBlock(0);
+      });
+
+      if (audioPauseBtn) {
+        audioPauseBtn.addEventListener('click', function () {
+          if (!ttsActive) return;
+          if (ttsPaused) {
+            ttsPaused = false;
+            synth.resume();
+            audioPauseBtn.textContent = 'Duraklat';
+          } else {
+            ttsPaused = true;
+            synth.pause();
+            audioPauseBtn.textContent = 'Devam Et';
+          }
+        });
+      }
+
+      if (audioRateEl) {
+        audioRateEl.addEventListener('change', function () {
+          if (ttsActive && !ttsPaused) {
+            synth.cancel();
+            speakBlock(ttsIndex);
+          }
+        });
+      }
+
+      if (audioStopBtn) audioStopBtn.addEventListener('click', stopTts);
+      window.addEventListener('beforeunload', stopTts);
+    } else if (ttsToggleBtn) {
+      ttsToggleBtn.classList.add('hidden');
+    }
+
+    // 11. Floating Text-Selection Academic Popover
+    var selPopover = document.getElementById('hunor-selection-popover');
+    var currentSelectionText = '';
+
+    function hideSelectionPopover() {
+      if (!selPopover) return;
+      selPopover.classList.add('hidden');
+      selPopover.classList.remove('flex');
+    }
+
+    if (selPopover && contentRoot) {
+      document.addEventListener('selectionchange', function () {
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+          hideSelectionPopover();
+          return;
+        }
+        var text = sel.toString().trim();
+        if (text.length < 3 || text.length > 500) {
+          hideSelectionPopover();
+          return;
+        }
+        var anchor = sel.anchorNode;
+        if (!anchor || !contentRoot.contains(anchor)) {
+          hideSelectionPopover();
+          return;
+        }
+        currentSelectionText = text;
+        var rect = sel.getRangeAt(0).getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+
+        selPopover.classList.remove('hidden');
+        selPopover.classList.add('flex');
+        var popW = selPopover.offsetWidth || 240;
+        var left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
+        var top = Math.max(12, rect.top - 46);
+        selPopover.style.left = left + 'px';
+        selPopover.style.top = top + 'px';
+      });
+
+      selPopover.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+      });
+
+      selPopover.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-sel-action]') : null;
+        if (!btn || !currentSelectionText) return;
+        var action = btn.getAttribute('data-sel-action');
+        var aTitle = selPopover.getAttribute('data-article-title') || '';
+        var aAuthors = selPopover.getAttribute('data-article-authors') || 'HÜNÖR Yayın';
+        var aYear = selPopover.getAttribute('data-article-year') || '';
+        var aUrl = selPopover.getAttribute('data-article-url') || window.location.href;
+
+        if (action === 'quote') {
+          var formatted = '“' + currentSelectionText + '” — ' + aAuthors + ' (' + aYear + '), ' + aTitle + ', HÜNÖR Yayın. ' + aUrl;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(formatted).then(function () {
+              if (window.hunorToast) window.hunorToast('Akademik alıntı panoya kopyalandı.');
+            });
+          }
+        } else if (action === 'note') {
+          var hasSession = false;
+          try { hasSession = Boolean(localStorage.getItem('hunor-member-session')); } catch (err) {}
+          if (!hasSession) {
+            if (window.hunorToast) window.hunorToast('Alıntıyı nota eklemek için önce Üye Girişi yapın.');
+          } else if (noteBox && noteSaveBtn) {
+            var existing = (noteBox.value || '').trim();
+            var addition = '“' + currentSelectionText + '”';
+            noteBox.value = existing ? existing + '\n\n' + addition : addition;
+            noteSaveBtn.click();
+          }
+        } else if (action === 'search') {
+          window.dispatchEvent(new CustomEvent('hunor:open-search', {
+            detail: { query: currentSelectionText.slice(0, 60) }
+          }));
+        }
+        hideSelectionPopover();
+        if (window.getSelection) window.getSelection().removeAllRanges();
       });
     }
   })();

@@ -190,20 +190,48 @@ const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
       ↑ Yukarı
     </button>
 
+    <!-- Global Editorial Toast Notification -->
+    <div
+      id="hunor-global-toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 translate-y-2 items-center gap-2 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--ink-primary)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--surface-page)] opacity-0 shadow-xl no-print"
+    >
+      <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-crimson)]" aria-hidden="true"></span>
+      <span id="hunor-global-toast-text"></span>
+    </div>
+
     <script is:inline>
       (function () {
         var btn = document.getElementById('back-to-top');
-        if (!btn) return;
-        function toggleBtn() {
-          var show = (window.scrollY || document.documentElement.scrollTop) > 480;
-          btn.classList.toggle('hidden', !show);
-          btn.classList.toggle('inline-flex', show);
+        if (btn) {
+          function toggleBtn() {
+            var show = (window.scrollY || document.documentElement.scrollTop) > 480;
+            btn.classList.toggle('hidden', !show);
+            btn.classList.toggle('inline-flex', show);
+          }
+          window.addEventListener('scroll', toggleBtn, { passive: true });
+          btn.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          toggleBtn();
         }
-        window.addEventListener('scroll', toggleBtn, { passive: true });
-        btn.addEventListener('click', function () {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        toggleBtn();
+
+        // Global Toast Helper: window.hunorToast(message)
+        var toastEl = document.getElementById('hunor-global-toast');
+        var toastText = document.getElementById('hunor-global-toast-text');
+        var toastTimer = null;
+        window.hunorToast = function (msg) {
+          if (!toastEl || !toastText || !msg) return;
+          toastText.textContent = String(msg);
+          toastEl.classList.remove('opacity-0', 'translate-y-2');
+          toastEl.classList.add('opacity-100', 'translate-y-0');
+          if (toastTimer) window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () {
+            toastEl.classList.add('opacity-0', 'translate-y-2');
+            toastEl.classList.remove('opacity-100', 'translate-y-0');
+          }, 2800);
+        };
       })();
     </script>
   </body>

@@ -81,45 +81,45 @@ const displayedEvents = [...upcomingEvents, ...pastEvents].slice(0, 2);
 const interactiveTools = [
   {
     index: '01',
+    title: 'Nöro-Ağ Keşif Haritası',
+    badge: 'Canlı Grafik',
+    description: 'Makale, yazar, disiplin ve kavramları sinaptik ağda keşfedin.',
+    href: '/baglanti-agi',
+  },
+  {
+    index: '02',
     title: '3D Beyin Haritası',
     badge: `${BRAIN_REGIONS.length} Bölge`,
     description: 'Kortikal ve subkortikal yapıları 3 boyutlu inceleyin.',
     href: '/beyin-haritasi',
   },
   {
-    index: '02',
+    index: '03',
     title: 'Elektrofizyoloji Lab',
     badge: 'RK4 + EEG',
     description: 'Hodgkin–Huxley aksiyon potansiyeli ve EEG simülatörü.',
     href: '/laboratuvar',
   },
   {
-    index: '03',
+    index: '04',
     title: 'Nörobilim Sözlüğü',
     badge: `${GLOSSARY_TERMS.length} Terim`,
     description: 'A–Z Türkçe, İngilizce ve Latince nörobilim kavramları.',
     href: '/sozluk',
   },
   {
-    index: '04',
+    index: '05',
     title: 'Flashcards & Quiz',
     badge: `${FLASHCARDS.length} Kart`,
     description: 'Aktif tekrar desteleri ve kanıta dayalı nöromit testi.',
     href: '/flashcards',
   },
   {
-    index: '05',
-    title: 'ICYMI Radarı',
-    badge: `${allIcymi.length} Özet`,
-    description: 'Nature, Science ve Neuron bulgularından hızlı özetler.',
-    href: '/icymi',
-  },
-  {
     index: '06',
-    title: 'Söyleşiler',
-    badge: `${allInterviews.length} Röportaj`,
-    description: 'Beytepe ve Sıhhiye araştırmacılarıyla deneyim söyleşileri.',
-    href: '/soylesiler',
+    title: 'ICYMI & Söyleşiler',
+    badge: `${allIcymi.length + allInterviews.length} İçerik`,
+    description: 'Nature/Science özetleri ve Beytepe-Sıhhiye röportajları.',
+    href: '/icymi',
   },
 ];
 
@@ -128,6 +128,9 @@ const sihhiyeCount = campusCounts.get('Sıhhiye') ?? 0;
 const ortakCount = campusCounts.get('Ortak') ?? 0;
 const featuredAuthors = featuredArticle ? resolveAuthors(featuredArticle) : [];
 const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.category) : null;
+
+const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % GLOSSARY_TERMS.length;
+const dailyTerm = GLOSSARY_TERMS[dayIndex];
 ---
 
 <BaseLayout
@@ -292,7 +295,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
           interactiveTools.map((tool) => (
             <a
               href={withBase(tool.href)}
-              class="group flex items-start gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3.5 transition-colors hover:border-[var(--rule-strong)]"
+              class="editorial-card group flex items-start gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3.5 transition-colors hover:border-[var(--rule-strong)]"
             >
               <span class="font-mono text-xs font-semibold tabular-nums text-[var(--accent-crimson)]">
                 {tool.index}
@@ -313,6 +316,38 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
             </a>
           ))
         }
+      </div>
+
+      <!-- Daily Neuroscience Dispatch -->
+      <div class="mt-4 grid grid-cols-1 gap-4 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 sm:p-5 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-9">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+            <span class="kicker">Günün Nörobilim Kavramı</span>
+            <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+            <span class="text-[var(--ink-muted)]">{dailyTerm.category}</span>
+          </div>
+          <div class="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <h3 class="font-serif text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
+              <a href={withBase(`/sozluk#${dailyTerm.id}`)} class="hover:text-[var(--accent-crimson)]">
+                {dailyTerm.term}
+              </a>
+            </h3>
+            <span class="font-mono text-xs italic text-[var(--ink-muted)]">
+              {dailyTerm.englishTerm}{dailyTerm.latinOrSymbol ? ` · ${dailyTerm.latinOrSymbol}` : ''}
+            </span>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-[13px]">
+            {dailyTerm.definition}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 lg:col-span-3 lg:justify-end">
+          <a
+            href={withBase(`/sozluk#${dailyTerm.id}`)}
+            class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          >
+            Sözlükte İncele →
+          </a>
+        </div>
       </div>
     </div>
   </section>

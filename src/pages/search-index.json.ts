@@ -129,6 +129,21 @@ export const GET: APIRoute = async () => {
 
   const portalRecords: SearchRecord[] = [
     {
+      id: 'portal-neuro-graph',
+      type: 'beyin',
+      typeLabel: 'Nöro-Ağ',
+      title: 'Nöro-Ağ Keşif Haritası (Synaptic Knowledge Graph)',
+      subtitle: 'Makaleler · Yazarlar · Disiplinler · Ortak Kavramlar',
+      summary:
+        'HÜNÖR Yayın arşivindeki tüm makale, yazar, disiplin ve anahtar kavram ilişkilerini canlı kuvvet yönelimli grafik üzerinde keşfedin.',
+      url: '/baglanti-agi',
+      category: 'Etkileşimli Araçlar',
+      campus: 'Ortak',
+      tags: ['grafik', 'ağ', 'nöro-ağ', 'harita', 'keşif', 'bağlantı', 'knowledge graph'],
+      authorNames: ['HÜNÖR Yayın'],
+      references: [],
+    },
+    {
       id: 'portal-uye',
       type: 'yazar',
       typeLabel: 'Üyelik',

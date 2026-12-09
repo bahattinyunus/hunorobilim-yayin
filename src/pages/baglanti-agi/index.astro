@@ -1,0 +1,761 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES, getCategoryMeta } from '../../utils/categories';
+import { withBase } from '../../utils/url';
+import { formatDateTR } from '../../utils/formatDate';
+import { getReadingTime } from '../../utils/readingTime';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const authors = await getCollection('authors');
+
+interface GraphNode {
+  id: string;
+  label: string;
+  type: 'category' | 'article' | 'author' | 'concept';
+  typeLabel: string;
+  color: string;
+  radius: number;
+  subtitle: string;
+  summary: string;
+  url: string;
+}
+
+interface GraphEdge {
+  source: string;
+  target: string;
+  relation: string;
+}
+
+const nodes: GraphNode[] = [];
+const edges: GraphEdge[] = [];
+const nodeIds = new Set<string>();
+
+function addNode(node: GraphNode) {
+  if (!nodeIds.has(node.id)) {
+    nodeIds.add(node.id);
+    nodes.push(node);
+  }
+}
+
+// 1. Discipline Hub Nodes
+for (const cat of CATEGORIES) {
+  const count = articles.filter((a) => a.data.category === cat.name).length;
+  addNode({
+    id: `cat:${cat.slug}`,
+    label: cat.shortName,
+    type: 'category',
+    typeLabel: 'Disiplin',
+    color: cat.accentColor,
+    radius: 15,
+    subtitle: `${count} yayın · Ana Disiplin`,
+    summary: cat.description,
+    url: withBase(`/kategoriler/${cat.slug}`),
+  });
+}
+
+// 2. Author Nodes
+for (const author of authors) {
+  const count = articles.filter((a) => a.data.authors.includes(author.id)).length;
+  addNode({
+    id: `author:${author.id}`,
+    label: author.data.name,
+    type: 'author',
+    typeLabel: 'Yazar',
+    color: author.data.campus === 'Beytepe' ? '#1E3A8A' : '#8B0000',
+    radius: 9.5,
+    subtitle: `${author.data.role} · ${author.data.campus} · ${count} yayın`,
+    summary: author.data.bio,
+    url: withBase(`/yazarlar/${author.id}`),
+  });
+}
+
+// 3. Tag frequency for shared concept hubs
+const tagFreq = new Map<string, number>();
+for (const art of articles) {
+  for (const tag of art.data.tags) {
+    const norm = tag.trim().toLocaleLowerCase('tr-TR');
+    tagFreq.set(norm, (tagFreq.get(norm) ?? 0) + 1);
+  }
+}
+
+const topConcepts = Array.from(tagFreq.entries())
+  .filter(([, count]) => count >= 2)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 14);
+
+const conceptSet = new Set(topConcepts.map(([tag]) => tag));
+for (const [tag, count] of topConcepts) {
+  addNode({
+    id: `concept:${tag}`,
+    label: `#${tag}`,
+    type: 'concept',
+    typeLabel: 'Kavram',
+    color: '#6B7280',
+    radius: 7.5,
+    subtitle: `${count} makalede ortak anahtar kavram`,
+    summary: `"${tag}" kavramını işleyen tüm HÜNÖR Yayın makalelerini arşivde filtreleyin.`,
+    url: withBase(`/makaleler?etiket=${encodeURIComponent(tag)}`),
+  });
+}
+
+// 4. Article Nodes & Synaptic Edges
+for (const art of articles) {
+  const catMeta = getCategoryMeta(art.data.category);
+  const rt = getReadingTime(art.body || '').text;
+  const artNodeId = `article:${art.id}`;
+  addNode({
+    id: artNodeId,
+    label: art.data.title.length > 36 ? `${art.data.title.slice(0, 35)}…` : art.data.title,
+    type: 'article',
+    typeLabel: art.data.articleType,
+    color: catMeta.accentColor,
+    radius: 11,
+    subtitle: `${catMeta.shortName} · ${art.data.campus} · ${formatDateTR(art.data.date)} · ${rt}`,
+    summary: art.data.summary,
+    url: withBase(`/makaleler/${art.id}`),
+  });
+
+  edges.push({
+    source: artNodeId,
+    target: `cat:${catMeta.slug}`,
+    relation: 'Disiplin',
+  });
+
+  for (const authorId of art.data.authors) {
+    if (nodeIds.has(`author:${authorId}`)) {
+      edges.push({
+        source: artNodeId,
+        target: `author:${authorId}`,
+        relation: 'Yazar',
+      });
+    }
+  }
+
+  for (const tag of art.data.tags) {
+    const norm = tag.trim().toLocaleLowerCase('tr-TR');
+    if (conceptSet.has(norm)) {
+      edges.push({
+        source: artNodeId,
+        target: `concept:${norm}`,
+        relation: 'Kavram',
+      });
+    }
+  }
+}
+
+const graphPayload = { nodes, edges };
+---
+
+<BaseLayout
+  title="Nöro-Ağ Keşif Haritası | HÜNÖR Yayın"
+  description="HÜNÖR Yayın makaleleri, yazarları, nörobilim disiplinleri ve ortak kavramlar arasındaki ilişkileri etkileşimli bilgi grafiği üzerinde keşfedin."
+  canonicalPath="/baglanti-agi"
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Sayfa konumu"
+      class="mb-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]"
+    >
+      <a href={withBase('/')} class="transition-colors hover:text-[var(--accent-crimson)]">
+        Ana Sayfa
+      </a>
+      <span aria-hidden="true">›</span>
+      <span class="font-medium text-[var(--ink-primary)]">Nöro-Ağ Keşif Haritası</span>
+    </nav>
+
+    <!-- Editorial Header -->
+    <header class="editorial-rule-strong flex flex-col gap-4 pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="kicker">Etkileşimli Bilgi Grafiği · Synaptic Knowledge Graph</p>
+        <h1 class="mt-1.5 font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+          HÜNÖR Nöro-Ağ Keşif Haritası
+        </h1>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          Yayın arşivimizdeki tüm makalelerin, yazarların, 5 temel disiplinin ve ortak kavramların
+          birbirine nasıl bağlandığını canlı fizik motoru üzerinde inceleyin. Düğümleri sürükleyin,
+          üzerine gelin veya tıklayarak detayları açın.
+        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
+        <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1">
+          <strong class="text-[var(--ink-primary)]">{nodes.length}</strong> Düğüm
+        </span>
+        <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1">
+          <strong class="text-[var(--ink-primary)]">{edges.length}</strong> Sinaptik Bağ
+        </span>
+      </div>
+    </header>
+
+    <!-- Controls Strip -->
+    <div class="mt-5 flex flex-col gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Düğüm filtresi">
+        <button type="button" data-graph-filter="all" class="graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--surface-page)]">
+          Tümü
+        </button>
+        <button type="button" data-graph-filter="category" class="graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)]">
+          Disiplinler
+        </button>
+        <button type="button" data-graph-filter="article" class="graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)]">
+          Makaleler
+        </button>
+        <button type="button" data-graph-filter="author" class="graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)]">
+          Yazarlar
+        </button>
+        <button type="button" data-graph-filter="concept" class="graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)]">
+          Kavramlar
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          id="graph-search-input"
+          placeholder="Düğüm veya kavram ara..."
+          class="w-full rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none sm:w-52"
+        />
+        <button
+          type="button"
+          id="graph-reset-btn"
+          class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+        >
+          Sıfırla
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Interactive Workspace: Canvas + Inspector -->
+    <div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Force-Directed Canvas -->
+      <div class="relative overflow-hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] lg:col-span-8">
+        <canvas
+          id="hunor-knowledge-canvas"
+          class="block h-[540px] w-full cursor-grab active:cursor-grabbing sm:h-[600px]"
+          aria-label="HÜNÖR Yayın etkileşimli nörobilim bilgi grafiği"
+        ></canvas>
+
+        <!-- Legend Overlay -->
+        <div class="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)]/92 px-3 py-1.5 font-mono text-[10px] text-[var(--ink-secondary)]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-[var(--accent-crimson)]"></span>
+            Disiplin / Makale
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-[var(--accent-navy)]"></span>
+            Yazar
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-[#6B7280]"></span>
+            Ortak Kavram
+          </span>
+        </div>
+
+        <div class="pointer-events-none absolute top-3 right-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)]/90 px-2.5 py-1 font-mono text-[10px] text-[var(--ink-muted)]">
+          Sürükle · Tıkla · Yakınlaştır (Tekerlek)
+        </div>
+      </div>
+
+      <!-- Node Inspector Panel -->
+      <aside class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-4">
+        <div id="graph-inspector-empty" class="space-y-3">
+          <span class="kicker">Düğüm İnceleyici</span>
+          <h2 class="font-serif text-2xl font-bold text-[var(--ink-primary)]">
+            Keşfetmek için bir düğüme tıklayın
+          </h2>
+          <p class="text-xs leading-relaxed text-[var(--ink-secondary)]">
+            Harita üzerindeki herhangi bir disiplin, makale, yazar veya kavram düğümüne tıkladığınızda
+            özet bilgisi, doğrudan bağlantısı ve ilişkili tüm sinaptik düğümler burada listelenir.
+          </p>
+          <div class="border-t border-[var(--rule-hairline)] pt-4">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Hızlı Başlangıç Düğümleri
+            </p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              {
+                CATEGORIES.map((cat) => (
+                  <button
+                    type="button"
+                    data-focus-node={`cat:${cat.slug}`}
+                    class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                  >
+                    {cat.shortName}
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div id="graph-inspector-detail" class="hidden space-y-4">
+          <div>
+            <span id="insp-type" class="kicker">Makale</span>
+            <h2 id="insp-title" class="mt-1 font-serif text-2xl font-bold leading-snug text-[var(--ink-primary)]"></h2>
+            <p id="insp-subtitle" class="mt-1 font-mono text-[11px] text-[var(--ink-muted)]"></p>
+          </div>
+
+          <p id="insp-summary" class="text-xs leading-relaxed text-[var(--ink-secondary)]"></p>
+
+          <div>
+            <a
+              id="insp-link"
+              href="#"
+              class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+            >
+              Sayfaya Git →
+            </a>
+          </div>
+
+          <div class="border-t border-[var(--rule-hairline)] pt-4">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Bağlı Sinaptik Düğümler (<span id="insp-neighbors-count">0</span>)
+            </p>
+            <div id="insp-neighbors" class="mt-2.5 max-h-52 space-y-1.5 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 border-t border-[var(--rule-hairline)] pt-3 font-mono text-[10px] text-[var(--ink-muted)]">
+          HÜNÖR Yayın · Gerçek zamanlı istemci taraflı kuvvet yönelimli grafik
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script type="application/json" id="hunor-graph-payload" set:html={JSON.stringify(graphPayload)} />
+
+  <script>
+    interface RawNode {
+      id: string;
+      label: string;
+      type: 'category' | 'article' | 'author' | 'concept';
+      typeLabel: string;
+      color: string;
+      radius: number;
+      subtitle: string;
+      summary: string;
+      url: string;
+    }
+
+    interface SimNode extends RawNode {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+    }
+
+    interface RawEdge {
+      source: string;
+      target: string;
+      relation: string;
+    }
+
+    (function () {
+      const payloadEl = document.getElementById('hunor-graph-payload');
+      const canvas = document.getElementById('hunor-knowledge-canvas') as HTMLCanvasElement | null;
+      if (!payloadEl || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const data = JSON.parse(payloadEl.textContent || '{"nodes":[],"edges":[]}') as {
+        nodes: RawNode[];
+        edges: RawEdge[];
+      };
+
+      let width = canvas.clientWidth || 800;
+      let height = canvas.clientHeight || 580;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        if (!canvas || !ctx) return;
+        width = canvas.clientWidth || 800;
+        height = canvas.clientHeight || 580;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Initialize nodes in radial rings by type
+      const nodes: SimNode[] = data.nodes.map((n, i) => {
+        const angle = (i / Math.max(1, data.nodes.length)) * Math.PI * 2;
+        const ring =
+          n.type === 'category' ? 110 : n.type === 'article' ? 200 : n.type === 'author' ? 255 : 155;
+        return {
+          ...n,
+          x: Math.cos(angle) * ring + (Math.random() - 0.5) * 30,
+          y: Math.sin(angle) * ring + (Math.random() - 0.5) * 30,
+          vx: 0,
+          vy: 0,
+        };
+      });
+
+      const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+      const edges = data.edges
+        .map((e) => ({
+          source: nodeMap.get(e.source),
+          target: nodeMap.get(e.target),
+          relation: e.relation,
+        }))
+        .filter((e): e is { source: SimNode; target: SimNode; relation: string } =>
+          Boolean(e.source && e.target)
+        );
+
+      const adjacency = new Map<string, Set<string>>();
+      nodes.forEach((n) => adjacency.set(n.id, new Set()));
+      edges.forEach((e) => {
+        adjacency.get(e.source.id)?.add(e.target.id);
+        adjacency.get(e.target.id)?.add(e.source.id);
+      });
+
+      let zoom = 1;
+      let panX = 0;
+      let panY = 0;
+      let hoveredNode: SimNode | null = null;
+      let selectedNode: SimNode | null = null;
+      let draggingNode: SimNode | null = null;
+      let isPanning = false;
+      let lastPointer = { x: 0, y: 0 };
+      let activeFilter: string = 'all';
+      let searchQuery = '';
+
+      function screenToWorld(sx: number, sy: number) {
+        return {
+          x: (sx - width / 2 - panX) / zoom,
+          y: (sy - height / 2 - panY) / zoom,
+        };
+      }
+
+      function nodeMatchesFilter(n: SimNode): boolean {
+        const typeOk = activeFilter === 'all' || n.type === activeFilter;
+        const queryOk =
+          !searchQuery ||
+          n.label.toLocaleLowerCase('tr-TR').includes(searchQuery) ||
+          n.subtitle.toLocaleLowerCase('tr-TR').includes(searchQuery);
+        return typeOk && queryOk;
+      }
+
+      function hitTest(wx: number, wy: number): SimNode | null {
+        for (let i = nodes.length - 1; i >= 0; i--) {
+          const n = nodes[i];
+          const dx = wx - n.x;
+          const dy = wy - n.y;
+          const hitR = n.radius + 6 / zoom;
+          if (dx * dx + dy * dy <= hitR * hitR) return n;
+        }
+        return null;
+      }
+
+      function renderInspector(node: SimNode | null) {
+        const emptyEl = document.getElementById('graph-inspector-empty');
+        const detailEl = document.getElementById('graph-inspector-detail');
+        if (!emptyEl || !detailEl) return;
+        if (!node) {
+          emptyEl.classList.remove('hidden');
+          detailEl.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        detailEl.classList.remove('hidden');
+
+        const setTxt = (id: string, val: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        setTxt('insp-type', node.typeLabel);
+        setTxt('insp-title', node.label);
+        setTxt('insp-subtitle', node.subtitle);
+        setTxt('insp-summary', node.summary);
+
+        const linkEl = document.getElementById('insp-link') as HTMLAnchorElement | null;
+        if (linkEl) linkEl.href = node.url;
+
+        const neighborIds = Array.from(adjacency.get(node.id) || []);
+        setTxt('insp-neighbors-count', String(neighborIds.length));
+        const listEl = document.getElementById('insp-neighbors');
+        if (listEl) {
+          listEl.innerHTML = neighborIds
+            .map((nid) => nodeMap.get(nid))
+            .filter((x): x is SimNode => Boolean(x))
+            .map(
+              (nb) => `
+              <button
+                type="button"
+                data-insp-jump="${nb.id.replace(/"/g, '&quot;')}"
+                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 text-left text-xs transition-colors hover:border-[var(--accent-crimson)]"
+              >
+                <span class="truncate font-medium text-[var(--ink-primary)]">${nb.label.replace(/</g, '&lt;')}</span>
+                <span class="shrink-0 font-mono text-[10px] uppercase text-[var(--ink-muted)]">${nb.typeLabel}</span>
+              </button>
+            `
+            )
+            .join('');
+
+          listEl.querySelectorAll<HTMLButtonElement>('[data-insp-jump]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = nodeMap.get(btn.dataset.inspJump || '');
+              if (target) {
+                selectedNode = target;
+                panX = -target.x * zoom;
+                panY = -target.y * zoom;
+                renderInspector(target);
+              }
+            });
+          });
+        }
+      }
+
+      // Physics step
+      function stepPhysics() {
+        const repulsion = 2100;
+        const springLen = 105;
+        const springK = 0.018;
+        const centerPull = 0.008;
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let distSq = dx * dx + dy * dy + 16;
+            const force = repulsion / distSq;
+            const dist = Math.sqrt(distSq);
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            a.vx -= fx;
+            a.vy -= fy;
+            b.vx += fx;
+            b.vy += fy;
+          }
+        }
+
+        for (const e of edges) {
+          const dx = e.target.x - e.source.x;
+          const dy = e.target.y - e.source.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const diff = dist - springLen;
+          const f = diff * springK;
+          const fx = (dx / dist) * f;
+          const fy = (dy / dist) * f;
+          e.source.vx += fx;
+          e.source.vy += fy;
+          e.target.vx -= fx;
+          e.target.vy -= fy;
+        }
+
+        for (const n of nodes) {
+          if (n === draggingNode) {
+            n.vx = 0;
+            n.vy = 0;
+            continue;
+          }
+          n.vx -= n.x * centerPull;
+          n.vy -= n.y * centerPull;
+          n.vx *= 0.84;
+          n.vy *= 0.84;
+          n.x += n.vx;
+          n.y += n.vy;
+        }
+      }
+
+      function draw() {
+        if (!ctx) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const bgColor = isDark ? '#15181C' : '#FFFFFF';
+        const inkPrimary = isDark ? '#F2EFE9' : '#141312';
+        const edgeBase = isDark ? 'rgba(228, 223, 214, 0.14)' : 'rgba(28, 25, 23, 0.14)';
+        const edgeActive = isDark ? 'rgba(224, 82, 82, 0.72)' : 'rgba(139, 0, 0, 0.65)';
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle coordinate grid
+        ctx.strokeStyle = isDark ? 'rgba(228,223,214,0.035)' : 'rgba(28,25,23,0.035)';
+        ctx.lineWidth = 1;
+        const step = 36;
+        for (let x = (panX % step + step) % step; x < width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = (panY % step + step) % step; y < height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        ctx.translate(width / 2 + panX, height / 2 + panY);
+        ctx.scale(zoom, zoom);
+
+        const focusNode = hoveredNode || selectedNode;
+        const focusNeighbors = focusNode ? adjacency.get(focusNode.id) : null;
+
+        // Draw edges
+        for (const e of edges) {
+          const isHighlighted =
+            focusNode && (e.source.id === focusNode.id || e.target.id === focusNode.id);
+          const visible = nodeMatchesFilter(e.source) && nodeMatchesFilter(e.target);
+          ctx.beginPath();
+          ctx.moveTo(e.source.x, e.source.y);
+          ctx.lineTo(e.target.x, e.target.y);
+          ctx.strokeStyle = isHighlighted ? edgeActive : edgeBase;
+          ctx.globalAlpha = !visible ? 0.08 : focusNode && !isHighlighted ? 0.18 : 1;
+          ctx.lineWidth = isHighlighted ? 1.8 / zoom : 1 / zoom;
+          ctx.stroke();
+        }
+
+        // Draw nodes
+        for (const n of nodes) {
+          const isFocus = focusNode?.id === n.id;
+          const isNeighbor = Boolean(focusNeighbors?.has(n.id));
+          const visible = nodeMatchesFilter(n);
+          const dimmed = !visible || (focusNode && !isFocus && !isNeighbor);
+
+          ctx.globalAlpha = dimmed ? 0.2 : 1;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.radius + (isFocus ? 2.5 : 0), 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.fill();
+
+          if (isFocus || n.type === 'category') {
+            ctx.lineWidth = 2 / zoom;
+            ctx.strokeStyle = inkPrimary;
+            ctx.stroke();
+          }
+
+          // Labels
+          const showLabel =
+            n.type === 'category' || isFocus || isNeighbor || zoom >= 1.15 || Boolean(searchQuery && visible);
+          if (showLabel) {
+            ctx.font =
+              n.type === 'category'
+                ? `600 ${Math.max(10, 12 / Math.sqrt(zoom))}px Inter, sans-serif`
+                : `500 ${Math.max(9, 10.5 / Math.sqrt(zoom))}px Inter, sans-serif`;
+            ctx.fillStyle = inkPrimary;
+            ctx.textAlign = 'center';
+            ctx.fillText(n.label, n.x, n.y + n.radius + 13 / Math.sqrt(zoom));
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      let rafId = 0;
+      function loop() {
+        stepPhysics();
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+      loop();
+
+      // Pointer interactions
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        lastPointer = { x: sx, y: sy };
+        const w = screenToWorld(sx, sy);
+        const hit = hitTest(w.x, w.y);
+        if (hit) {
+          draggingNode = hit;
+          selectedNode = hit;
+          renderInspector(hit);
+        } else {
+          isPanning = true;
+        }
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const w = screenToWorld(sx, sy);
+
+        if (draggingNode) {
+          draggingNode.x = w.x;
+          draggingNode.y = w.y;
+        } else if (isPanning) {
+          panX += sx - lastPointer.x;
+          panY += sy - lastPointer.y;
+        } else {
+          hoveredNode = hitTest(w.x, w.y);
+          canvas.style.cursor = hoveredNode ? 'pointer' : 'grab';
+        }
+        lastPointer = { x: sx, y: sy };
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        draggingNode = null;
+        isPanning = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch {}
+      });
+
+      canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.1 : 0.91;
+          zoom = Math.max(0.45, Math.min(2.4, zoom * factor));
+        },
+        { passive: false }
+      );
+
+      // Filter buttons
+      const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-graph-filter]'));
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.graphFilter || 'all';
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--surface-page)]'
+              : 'graph-filter-btn cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)]';
+          });
+        });
+      });
+
+      // Search & Reset
+      document.getElementById('graph-search-input')?.addEventListener('input', (e) => {
+        searchQuery = ((e.target as HTMLInputElement).value || '').trim().toLocaleLowerCase('tr-TR');
+      });
+
+      document.getElementById('graph-reset-btn')?.addEventListener('click', () => {
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+        selectedNode = null;
+        activeFilter = 'all';
+        searchQuery = '';
+        const input = document.getElementById('graph-search-input') as HTMLInputElement | null;
+        if (input) input.value = '';
+        filterBtns[0]?.click();
+        renderInspector(null);
+      });
+
+      // Quick focus buttons in inspector
+      document.querySelectorAll<HTMLButtonElement>('[data-focus-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = nodeMap.get(btn.dataset.focusNode || '');
+          if (target) {
+            selectedNode = target;
+            panX = -target.x * zoom;
+            panY = -target.y * zoom;
+            renderInspector(target);
+          }
+        });
+      });
+
+      window.addEventListener('beforeunload', () => cancelAnimationFrame(rafId));
+    })();
+  </script>
+</BaseLayout>

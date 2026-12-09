@@ -333,6 +333,70 @@ dialog.hunor-lightbox::backdrop {
   background: rgba(10, 12, 14, 0.84);
 }
 
+/* ==========================================================================
+   Elevated Editorial Craft, Motion & Interactive Overlays
+   ========================================================================== */
+@keyframes hunorFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hunor-enter {
+  animation: hunorFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.editorial-card {
+  transition:
+    border-color 0.2s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s ease;
+}
+
+.editorial-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px -18px rgba(20, 19, 18, 0.28);
+}
+
+.dark .editorial-card:hover {
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.72);
+}
+
+/* Active TTS spoken paragraph highlight */
+.prose-hunor .tts-speaking {
+  background-color: rgba(139, 0, 0, 0.07);
+  box-shadow: -3px 0 0 0 var(--accent-crimson);
+  padding-left: 0.75rem;
+  border-radius: 0 2px 2px 0;
+  transition: background-color 0.2s ease;
+}
+
+.dark .prose-hunor .tts-speaking {
+  background-color: rgba(224, 82, 82, 0.12);
+}
+
+/* Global Toast Container */
+#hunor-global-toast {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunor-enter,
+  .editorial-card,
+  #hunor-global-toast {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 @media print {
   header,
   footer,
