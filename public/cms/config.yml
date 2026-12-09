@@ -1,0 +1,142 @@
+# Sveltia CMS Configuration for HÜNÖR Yayın
+backend:
+  name: github
+  repo: bahattinyunus/hunorobilim-yayin
+  branch: main
+
+site_url: https://bahattinyunus.github.io/hunorobilim-yayin
+media_folder: public/images/articles
+public_folder: /images/articles
+locale: tr
+
+collections:
+  - name: articles
+    label: Makaleler
+    label_singular: Makale
+    folder: content/articles
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Başlık", name: "title", widget: "string" }
+      - { label: "Alt Başlık", name: "subtitle", widget: "string", required: false }
+      - label: "Yazarlar"
+        name: "authors"
+        widget: "relation"
+        collection: "authors"
+        value_field: "{{slug}}"
+        search_fields: ["name", "department"]
+        display_fields: ["name", "campus"]
+        multiple: true
+      - { label: "Yayın Tarihi", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "Yerleşke", name: "campus", widget: "select", options: ["Beytepe", "Sıhhiye", "Ortak"] }
+      - label: "Kategori"
+        name: "category"
+        widget: "select"
+        options:
+          - "Bilişsel Nörobilim"
+          - "Hesaplamalı Nörobilim ve Yapay Zeka"
+          - "Klinik Nöroloji ve Psikiyatri"
+          - "Hücresel ve Moleküler Nörobiyoloji"
+          - "Nöroetik ve Nörofelsefe"
+      - label: "Makale Türü"
+        name: "articleType"
+        widget: "select"
+        options:
+          - "Literatür Derlemesi"
+          - "Makale Analizi"
+          - "Popüler Bilim Yazısı"
+          - "Etkinlik / Okuma Grubu Özeti"
+      - label: "Yayın Serisi"
+        name: "series"
+        widget: "select"
+        required: false
+        options:
+          - "Beynin Perde Arkası"
+          - "Nöropsikolojik Hastalıklar"
+          - "Nöromitler"
+          - "Filmler ve Kitaplardan Vakalar"
+          - "Beyin Bölgeleri ve Duyu Sistemleri"
+          - "Akademik Derlemeler"
+      - { label: "Etiketler", name: "tags", widget: "list", default: [] }
+      - { label: "Özet", name: "summary", widget: "text" }
+      - { label: "Kapak Görseli", name: "coverImage", widget: "image" }
+      - { label: "Kapak Alt Metni", name: "coverAlt", widget: "string" }
+      - { label: "Kaynakça (APA)", name: "references", widget: "list", default: [] }
+      - { label: "Öne Çıkan", name: "featured", widget: "boolean", default: false }
+      - { label: "Taslak", name: "draft", widget: "boolean", default: true }
+      - { label: "Makale İçeriği", name: "body", widget: "markdown" }
+
+  - name: authors
+    label: Yazarlar & Editörler
+    label_singular: Yazar
+    folder: content/authors
+    extension: json
+    format: json
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Ad Soyad", name: "name", widget: "string" }
+      - { label: "Rol", name: "role", widget: "string" }
+      - { label: "Bölüm", name: "department", widget: "string" }
+      - { label: "Sınıf / Unvan", name: "grade", widget: "string" }
+      - { label: "Yerleşke", name: "campus", widget: "select", options: ["Beytepe", "Sıhhiye", "Ortak"] }
+      - { label: "Biyografi", name: "bio", widget: "text" }
+      - { label: "İlgi Alanları", name: "interests", widget: "list", default: [] }
+      - { label: "E-posta", name: "email", widget: "string", required: false }
+      - { label: "ORCID", name: "orcid", widget: "string", required: false }
+      - { label: "GitHub", name: "github", widget: "string", required: false }
+      - { label: "LinkedIn", name: "linkedin", widget: "string", required: false }
+      - { label: "Yayın Kurulu Üyesi", name: "editorialBoard", widget: "boolean", default: false }
+
+  - name: events
+    label: Etkinlikler
+    label_singular: Etkinlik
+    folder: content/events
+    extension: json
+    format: json
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Başlık", name: "title", widget: "string" }
+      - { label: "Tür", name: "type", widget: "select", options: ["Sempozyum", "Seminer", "Okuma Grubu", "Atölye"] }
+      - { label: "Tarih", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "Saat", name: "time", widget: "string" }
+      - { label: "Konum", name: "location", widget: "string" }
+      - { label: "Yerleşke", name: "campus", widget: "select", options: ["Beytepe", "Sıhhiye", "Ortak"] }
+      - { label: "Konuşmacı", name: "speaker", widget: "string" }
+      - { label: "Özet", name: "summary", widget: "text" }
+      - { label: "Kapak Görseli", name: "coverImage", widget: "image" }
+      - { label: "Durum", name: "status", widget: "select", options: ["Yaklaşan", "Tamamlandı"] }
+      - { label: "Kayıt URL", name: "registrationUrl", widget: "string", required: false }
+
+  - name: icymi
+    label: ICYMI Özetleri
+    label_singular: ICYMI
+    folder: content/icymi
+    extension: json
+    format: json
+    create: true
+    slug: "{{year}}-{{month}}-icymi-{{slug}}"
+    fields:
+      - { label: "Türkçe Başlık", name: "title", widget: "string" }
+      - { label: "Orijinal Başlık", name: "originalTitle", widget: "string" }
+      - { label: "Dergi", name: "journal", widget: "string" }
+      - { label: "Yıl", name: "year", widget: "number", value_type: "int" }
+      - { label: "DOI", name: "doi", widget: "string" }
+      - { label: "Tarih", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - label: "Kategori"
+        name: "category"
+        widget: "select"
+        options:
+          - "Bilişsel Nörobilim"
+          - "Hesaplamalı Nörobilim ve Yapay Zeka"
+          - "Klinik Nöroloji ve Psikiyatri"
+          - "Hücresel ve Moleküler Nörobiyoloji"
+          - "Nöroetik ve Nörofelsefe"
+      - { label: "Yerleşke", name: "campus", widget: "select", options: ["Beytepe", "Sıhhiye", "Ortak"] }
+      - { label: "Ana Çıkarım", name: "takeaway", widget: "text" }
+      - { label: "Temel Bulgular", name: "keyFindings", widget: "list" }
+      - { label: "Neden Önemli?", name: "whyItMatters", widget: "text" }
+      - { label: "İlgili Makale Slug", name: "relatedSlug", widget: "string", required: false }

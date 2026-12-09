@@ -1,0 +1,300 @@
+# Pages CMS Configuration for HÜNÖR Yayın
+# Open https://app.pagescms.org and connect bahattinyunus/hunorobilim-yayin
+media:
+  input: public/images/articles
+  output: /images/articles
+
+content:
+  - name: articles
+    label: Makaleler
+    type: collection
+    path: content/articles
+    filename: "{year}-{month}-{day}-{primary}.mdx"
+    view:
+      fields: [title, category, campus, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Başlık
+        type: string
+        required: true
+      - name: subtitle
+        label: Alt Başlık
+        type: string
+      - name: authors
+        label: Yazarlar (slug listesi)
+        type: string
+        list: true
+        required: true
+      - name: date
+        label: Yayın Tarihi
+        type: date
+        required: true
+      - name: campus
+        label: Yerleşke
+        type: select
+        required: true
+        options:
+          values: [Beytepe, Sıhhiye, Ortak]
+      - name: category
+        label: Kategori
+        type: select
+        required: true
+        options:
+          values:
+            - Bilişsel Nörobilim
+            - Hesaplamalı Nörobilim ve Yapay Zeka
+            - Klinik Nöroloji ve Psikiyatri
+            - Hücresel ve Moleküler Nörobiyoloji
+            - Nöroetik ve Nörofelsefe
+      - name: articleType
+        label: Makale Türü
+        type: select
+        required: true
+        options:
+          values:
+            - Literatür Derlemesi
+            - Makale Analizi
+            - Popüler Bilim Yazısı
+            - Etkinlik / Okuma Grubu Özeti
+      - name: series
+        label: Yayın Serisi
+        type: select
+        options:
+          values:
+            - Beynin Perde Arkası
+            - Nöropsikolojik Hastalıklar
+            - Nöromitler
+            - Filmler ve Kitaplardan Vakalar
+            - Beyin Bölgeleri ve Duyu Sistemleri
+            - Akademik Derlemeler
+      - name: brainFactsPillar
+        label: BrainFacts Sütunu
+        type: select
+        options:
+          values:
+            - Düşünme, Algı ve Davranış
+            - Hastalıklar ve Bozukluklar
+            - Beyin Anatomisi ve İşlevi
+            - Toplumda Nörobilim
+            - Laboratuvarda
+      - name: tags
+        label: Etiketler
+        type: string
+        list: true
+      - name: summary
+        label: Özet
+        type: text
+        required: true
+      - name: coverImage
+        label: Kapak Görseli
+        type: image
+        required: true
+      - name: coverAlt
+        label: Kapak Alt Metni
+        type: string
+        required: true
+      - name: references
+        label: Kaynakça (APA)
+        type: string
+        list: true
+      - name: featured
+        label: Öne Çıkan
+        type: boolean
+        default: false
+      - name: draft
+        label: Taslak
+        type: boolean
+        default: true
+      - name: body
+        label: Makale İçeriği
+        type: rich-text
+
+  - name: authors
+    label: Yazarlar & Editörler
+    type: collection
+    path: content/authors
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [name, role, campus, editorialBoard]
+      primary: name
+    fields:
+      - name: name
+        label: Ad Soyad
+        type: string
+        required: true
+      - name: role
+        label: Rol
+        type: string
+        required: true
+      - name: department
+        label: Bölüm
+        type: string
+        required: true
+      - name: grade
+        label: Sınıf / Unvan
+        type: string
+        required: true
+      - name: campus
+        label: Yerleşke
+        type: select
+        required: true
+        options:
+          values: [Beytepe, Sıhhiye, Ortak]
+      - name: bio
+        label: Biyografi
+        type: text
+        required: true
+      - name: interests
+        label: İlgi Alanları
+        type: string
+        list: true
+      - name: email
+        label: E-posta
+        type: string
+      - name: orcid
+        label: ORCID
+        type: string
+      - name: github
+        label: GitHub
+        type: string
+      - name: linkedin
+        label: LinkedIn
+        type: string
+      - name: editorialBoard
+        label: Yayın Kurulu Üyesi
+        type: boolean
+        default: false
+
+  - name: events
+    label: Etkinlikler
+    type: collection
+    path: content/events
+    format: json
+    filename: "{year}-{month}-{day}-{primary}.json"
+    view:
+      fields: [title, type, date, campus, status]
+      primary: title
+    fields:
+      - name: title
+        label: Başlık
+        type: string
+        required: true
+      - name: type
+        label: Tür
+        type: select
+        required: true
+        options:
+          values: [Sempozyum, Seminer, Okuma Grubu, Atölye]
+      - name: date
+        label: Tarih
+        type: date
+        required: true
+      - name: time
+        label: Saat
+        type: string
+        required: true
+      - name: location
+        label: Konum
+        type: string
+        required: true
+      - name: campus
+        label: Yerleşke
+        type: select
+        required: true
+        options:
+          values: [Beytepe, Sıhhiye, Ortak]
+      - name: speaker
+        label: Konuşmacı
+        type: string
+        required: true
+      - name: summary
+        label: Özet
+        type: text
+        required: true
+      - name: coverImage
+        label: Kapak Görseli
+        type: image
+        required: true
+      - name: status
+        label: Durum
+        type: select
+        required: true
+        options:
+          values: [Yaklaşan, Tamamlandı]
+      - name: registrationUrl
+        label: Kayıt Linki
+        type: string
+
+  - name: icymi
+    label: ICYMI Özetleri
+    type: collection
+    path: content/icymi
+    format: json
+    filename: "{year}-{month}-icymi-{primary}.json"
+    view:
+      fields: [title, journal, year, category]
+      primary: title
+    fields:
+      - name: title
+        label: Türkçe Başlık
+        type: string
+        required: true
+      - name: originalTitle
+        label: Orijinal Başlık
+        type: string
+        required: true
+      - name: journal
+        label: Dergi
+        type: string
+        required: true
+      - name: year
+        label: Yıl
+        type: number
+        required: true
+      - name: doi
+        label: DOI
+        type: string
+        required: true
+      - name: date
+        label: Tarih
+        type: date
+        required: true
+      - name: category
+        label: Kategori
+        type: select
+        required: true
+        options:
+          values:
+            - Bilişsel Nörobilim
+            - Hesaplamalı Nörobilim ve Yapay Zeka
+            - Klinik Nöroloji ve Psikiyatri
+            - Hücresel ve Moleküler Nörobiyoloji
+            - Nöroetik ve Nörofelsefe
+      - name: campus
+        label: Yerleşke
+        type: select
+        required: true
+        options:
+          values: [Beytepe, Sıhhiye, Ortak]
+      - name: takeaway
+        label: Ana Çıkarım
+        type: text
+        required: true
+      - name: keyFindings
+        label: Temel Bulgular
+        type: string
+        list: true
+        required: true
+      - name: whyItMatters
+        label: Neden Önemli?
+        type: text
+        required: true
+      - name: relatedSlug
+        label: İlgili Makale Slug
+        type: string

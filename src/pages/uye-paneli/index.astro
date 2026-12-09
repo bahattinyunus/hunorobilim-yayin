@@ -191,71 +191,90 @@ const categoriesPayload = CATEGORIES.map((c) => ({
       </div>
     </section>
 
-    <!-- Panel Tabs -->
-    <nav
-      aria-label="Üye paneli sekmeleri"
-      class="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-b border-[var(--rule-hairline)]"
-    >
-      <button
-        type="button"
-        data-tab-btn="overview"
-        aria-selected="true"
-        class="member-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]"
-      >
-        Genel Bakış
-      </button>
-      <button
-        type="button"
-        data-tab-btn="bookmarks"
-        aria-selected="false"
-        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-      >
-        Okuma Listem (<span data-tab-count="bookmarks">0</span>)
-      </button>
-      <button
-        type="button"
-        data-tab-btn="history"
-        aria-selected="false"
-        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-      >
-        Okuma Geçmişi (<span data-tab-count="history">0</span>)
-      </button>
-      <button
-        type="button"
-        data-tab-btn="notes"
-        aria-selected="false"
-        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-      >
-        Notlarım (<span data-tab-count="notes">0</span>)
-      </button>
-      <button
-        type="button"
-        data-tab-btn="learning"
-        aria-selected="false"
-        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-      >
-        Flashcards
-      </button>
-      <button
-        type="button"
-        data-tab-btn="settings"
-        aria-selected="false"
-        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-      >
-        Profil &amp; Tercihler
-      </button>
-    </nav>
+    <!-- TailAdmin-Inspired Member Sidebar App Shell -->
+    <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[225px_1fr]">
+      <aside class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3 lg:sticky lg:top-28">
+        <nav aria-label="Üye paneli menüsü" class="space-y-4">
+          <div>
+            <p class="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              Çalışma Masası
+            </p>
+            <div class="mt-1.5 flex flex-row flex-wrap gap-1 lg:flex-col">
+              <button
+                type="button"
+                data-tab-btn="overview"
+                aria-selected="true"
+                class="member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left font-mono text-xs font-semibold text-[var(--ink-primary)] lg:w-full"
+              >
+                <span>Genel Bakış</span>
+              </button>
+              <button
+                type="button"
+                data-tab-btn="bookmarks"
+                aria-selected="false"
+                class="member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+              >
+                <span>Okuma Listem</span>
+                <span data-tab-count="bookmarks" class="rounded bg-[var(--surface-page)] px-1.5 py-0.5 text-[10px] tabular-nums text-[var(--ink-muted)]">0</span>
+              </button>
+              <button
+                type="button"
+                data-tab-btn="history"
+                aria-selected="false"
+                class="member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+              >
+                <span>Okuma Geçmişi</span>
+                <span data-tab-count="history" class="rounded bg-[var(--surface-page)] px-1.5 py-0.5 text-[10px] tabular-nums text-[var(--ink-muted)]">0</span>
+              </button>
+              <button
+                type="button"
+                data-tab-btn="notes"
+                aria-selected="false"
+                class="member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+              >
+                <span>Notlarım</span>
+                <span data-tab-count="notes" class="rounded bg-[var(--surface-page)] px-1.5 py-0.5 text-[10px] tabular-nums text-[var(--ink-muted)]">0</span>
+              </button>
+              <button
+                type="button"
+                data-tab-btn="learning"
+                aria-selected="false"
+                class="member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+              >
+                <span>Flashcards</span>
+              </button>
+            </div>
+          </div>
 
-    <!-- Status Toast -->
-    <div
-      id="member-toast"
-      role="status"
-      aria-live="polite"
-      class="mt-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
-    ></div>
+          <div class="border-t border-[var(--rule-hairline)] pt-3">
+            <p class="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              Hesap
+            </p>
+            <div class="mt-1.5 flex flex-row flex-wrap gap-1 lg:flex-col">
+              <button
+                type="button"
+                data-tab-btn="settings"
+                aria-selected="false"
+                class="member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+              >
+                <span>Profil &amp; Tercihler</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </aside>
 
-    <!-- TAB 1: OVERVIEW -->
-    <div data-tab-panel="overview" class="mt-6 space-y-8">
+      <div class="min-w-0">
+        <!-- Status Toast -->
+        <div
+          id="member-toast"
+          role="status"
+          aria-live="polite"
+          class="mb-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
+        ></div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <div data-tab-panel="overview" class="space-y-6">
       <!-- KPI Strip -->
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
@@ -759,6 +778,8 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </div>
 
   <!-- Server-side Payloads -->
@@ -902,8 +923,8 @@ const categoriesPayload = CATEGORIES.map((c) => ({
           const active = btn.dataset.tabBtn === tabId;
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
           btn.className = active
-            ? 'member-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]'
-            : 'member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+            ? 'member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left font-mono text-xs font-semibold text-[var(--ink-primary)] lg:w-full'
+            : 'member-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full';
         });
         tabPanels.forEach((panel) => {
           panel.classList.toggle('hidden', panel.dataset.tabPanel !== tabId);

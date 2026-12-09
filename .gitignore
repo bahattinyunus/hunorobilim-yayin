@@ -15,3 +15,8 @@ Thumbs.db
 
 # Günlük (log) dosyaları
 *.log
+
+# Yerel referans repo klonları (ağır dış depolar)
+references/sveltia-cms/
+references/pages-cms/
+references/tailadmin/

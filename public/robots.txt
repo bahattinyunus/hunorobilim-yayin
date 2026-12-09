@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /hunorobilim-yayin/admin
+Disallow: /cms
+Disallow: /hunorobilim-yayin/cms
 Disallow: /uye-paneli
 Disallow: /hunorobilim-yayin/uye-paneli
 

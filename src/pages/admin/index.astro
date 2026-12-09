@@ -260,71 +260,110 @@ const todayISO = new Date().toISOString().slice(0, 10);
         </div>
       </div>
 
-      <!-- Admin Navigation Tabs -->
-      <nav
-        aria-label="Yayıncı paneli sekmeleri"
-        class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-b border-[var(--rule-hairline)]"
-      >
-        <button
-          type="button"
-          data-admin-tab="dashboard"
-          aria-selected="true"
-          class="admin-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]"
-        >
-          Yayın Özeti
-        </button>
-        <button
-          type="button"
-          data-admin-tab="articles"
-          aria-selected="false"
-          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-        >
-          Makaleler ({allArticles.length})
-        </button>
-        <button
-          type="button"
-          data-admin-tab="studio"
-          aria-selected="false"
-          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-        >
-          MDX Makale Stüdyosu
-        </button>
-        <button
-          type="button"
-          data-admin-tab="collections"
-          aria-selected="false"
-          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-        >
-          Yazarlar, Etkinlikler &amp; JSON
-        </button>
-        <button
-          type="button"
-          data-admin-tab="reviews"
-          aria-selected="false"
-          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-        >
-          Hakemlik &amp; İnceleme
-        </button>
-        <button
-          type="button"
-          data-admin-tab="github"
-          aria-selected="false"
-          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-        >
-          GitHub Entegrasyonu
-        </button>
-      </nav>
+      <!-- TailAdmin-Inspired Editorial Sidebar App Shell -->
+      <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[235px_1fr]">
+        <aside class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3 lg:sticky lg:top-28">
+          <nav aria-label="Yayıncı paneli menüsü" class="space-y-4">
+            <div>
+              <p class="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                Yönetim
+              </p>
+              <div class="mt-1.5 flex flex-row flex-wrap gap-1 lg:flex-col">
+                <button
+                  type="button"
+                  data-admin-tab="dashboard"
+                  aria-selected="true"
+                  class="admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left font-mono text-xs font-semibold text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>Yayın Özeti</span>
+                </button>
+                <button
+                  type="button"
+                  data-admin-tab="articles"
+                  aria-selected="false"
+                  class="admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>Makaleler</span>
+                  <span class="rounded bg-[var(--surface-page)] px-1.5 py-0.5 text-[10px] tabular-nums text-[var(--ink-muted)]">{allArticles.length}</span>
+                </button>
+                <button
+                  type="button"
+                  data-admin-tab="reviews"
+                  aria-selected="false"
+                  class="admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>Hakemlik</span>
+                </button>
+              </div>
+            </div>
 
-      <!-- Admin Toast -->
-      <div
-        id="admin-toast"
-        role="status"
-        aria-live="polite"
-        class="mt-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
-      ></div>
+            <div class="border-t border-[var(--rule-hairline)] pt-3">
+              <p class="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                İçerik Stüdyosu
+              </p>
+              <div class="mt-1.5 flex flex-row flex-wrap gap-1 lg:flex-col">
+                <button
+                  type="button"
+                  data-admin-tab="studio"
+                  aria-selected="false"
+                  class="admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>MDX Stüdyosu</span>
+                </button>
+                <button
+                  type="button"
+                  data-admin-tab="collections"
+                  aria-selected="false"
+                  class="admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>Yazarlar &amp; JSON</span>
+                </button>
+              </div>
+            </div>
 
-      <!-- TAB 1: DASHBOARD -->
-      <section data-admin-panel="dashboard" class="mt-6 space-y-8">
+            <div class="border-t border-[var(--rule-hairline)] pt-3">
+              <p class="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                Görsel CMS &amp; GitHub
+              </p>
+              <div class="mt-1.5 flex flex-row flex-wrap gap-1 lg:flex-col">
+                <button
+                  type="button"
+                  data-admin-tab="github"
+                  aria-selected="false"
+                  class="admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>GitHub API</span>
+                </button>
+                <a
+                  href={withBase('/cms/')}
+                  class="flex w-auto items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 font-mono text-xs font-medium text-[var(--accent-crimson)] hover:bg-[var(--surface-subtle)]/60 lg:w-full"
+                >
+                  <span>Sveltia CMS ↗</span>
+                </a>
+                <a
+                  href="https://app.pagescms.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex w-auto items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full"
+                >
+                  <span>Pages CMS ↗</span>
+                </a>
+              </div>
+            </div>
+          </nav>
+        </aside>
+
+        <div class="min-w-0">
+          <!-- Admin Toast -->
+          <div
+            id="admin-toast"
+            role="status"
+            aria-live="polite"
+            class="mb-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
+          ></div>
+
+          <!-- TAB 1: DASHBOARD -->
+          <section data-admin-panel="dashboard" class="space-y-6">
         <!-- KPI Cards -->
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
@@ -1210,6 +1249,8 @@ Literatür bulgularını burada sentezleyin.</textarea>
           </form>
         </div>
       </section>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1391,8 +1432,8 @@ Literatür bulgularını burada sentezleyin.</textarea>
           const active = btn.dataset.adminTab === tabId;
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
           btn.className = active
-            ? 'admin-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]'
-            : 'admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+            ? 'admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left font-mono text-xs font-semibold text-[var(--ink-primary)] lg:w-full'
+            : 'admin-tab-btn flex w-auto cursor-pointer items-center justify-between rounded-[2px] border-l-2 border-transparent px-2.5 py-2 text-left font-mono text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)] lg:w-full';
         });
         tabPanels.forEach((panel) => {
           panel.classList.toggle('hidden', panel.dataset.adminPanel !== tabId);
