@@ -536,6 +536,41 @@ const scholarMeta = {
               </button>
             </div>
           </div>
+
+          <!-- Personal Reader Study Note (Synced with /uye-paneli) -->
+          <div class="border-t border-[var(--rule-hairline)] pt-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                Kişisel Çalışma Notum
+              </h2>
+              <a
+                href={withBase('/uye-paneli')}
+                class="font-mono text-[10px] text-[var(--accent-crimson)] hover:underline"
+              >
+                Üye Paneli →
+              </a>
+            </div>
+            <textarea
+              id="quick-article-note"
+              data-note-slug={article.id}
+              data-note-title={data.title}
+              rows="3"
+              placeholder="Bu makaleyle ilgili hızlı notunuzu yazın..."
+              class="mt-2.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-2 text-xs leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            ></textarea>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <span id="quick-note-status" class="font-mono text-[10px] text-[var(--ink-muted)]">
+                Üye panelinizle senkronize
+              </span>
+              <button
+                type="button"
+                id="save-quick-note-btn"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                Notu Kaydet
+              </button>
+            </div>
+          </div>
         </div>
       </aside>
     </div>
@@ -931,5 +966,56 @@ const scholarMeta = {
         localStorage.setItem('hunor-read-articles', JSON.stringify(hist));
       }
     } catch (e) {}
+
+    // 9. Quick personal article study note ('hunor-article-notes')
+    var noteBox = document.getElementById('quick-article-note');
+    var noteSaveBtn = document.getElementById('save-quick-note-btn');
+    var noteStatus = document.getElementById('quick-note-status');
+    if (noteBox && noteSaveBtn) {
+      var nSlug = noteBox.getAttribute('data-note-slug') || '';
+      var nTitle = noteBox.getAttribute('data-note-title') || nSlug;
+      try {
+        var existingNotes = JSON.parse(localStorage.getItem('hunor-article-notes') || '[]');
+        if (Array.isArray(existingNotes)) {
+          var found = existingNotes.find(function (n) {
+            return n && n.slug === nSlug;
+          });
+          if (found && typeof found.content === 'string') {
+            noteBox.value = found.content;
+          }
+        }
+      } catch (e) {}
+
+      noteSaveBtn.addEventListener('click', function () {
+        var content = (noteBox.value || '').trim();
+        try {
+          var list = JSON.parse(localStorage.getItem('hunor-article-notes') || '[]');
+          if (!Array.isArray(list)) list = [];
+          var idx = list.findIndex(function (n) {
+            return n && n.slug === nSlug;
+          });
+          if (!content) {
+            if (idx >= 0) list.splice(idx, 1);
+            localStorage.setItem('hunor-article-notes', JSON.stringify(list));
+            if (noteStatus) noteStatus.textContent = 'Not temizlendi';
+            return;
+          }
+          var entry = {
+            id: idx >= 0 && list[idx].id ? list[idx].id : 'note-' + Date.now(),
+            slug: nSlug,
+            articleTitle: nTitle,
+            content: content,
+            updatedAt: new Date().toISOString(),
+          };
+          if (idx >= 0) list[idx] = entry;
+          else list.unshift(entry);
+          localStorage.setItem('hunor-article-notes', JSON.stringify(list));
+          if (noteStatus) noteStatus.textContent = 'Kaydedildi ✓';
+          window.setTimeout(function () {
+            if (noteStatus) noteStatus.textContent = 'Üye panelinizle senkronize';
+          }, 2200);
+        } catch (e) {}
+      });
+    }
   })();
 </script>

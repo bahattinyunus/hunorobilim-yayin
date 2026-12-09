@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "validate": "node scripts/validate-content.mjs"
+    "validate": "node scripts/validate-content.mjs",
+    "import:authors": "node scripts/import-authors-from-csv.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.2.5",

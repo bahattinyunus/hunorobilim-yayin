@@ -520,6 +520,18 @@ const todayISO = new Date().toISOString().slice(0, 10);
               </div>
             </div>
 
+            <!-- 3-Step Writer Quick Guide -->
+            <details class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/70 px-3.5 py-2.5 text-xs">
+              <summary class="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-primary)]">
+                Yazarlar İçin 3 Adımda Yayın Rehberi
+              </summary>
+              <ol class="mt-2 list-decimal space-y-1 pl-4 leading-relaxed text-[var(--ink-secondary)]">
+                <li><strong>Bilgileri doldurun:</strong> Başlık, yazar(lar), kategori, yerleşke, özet ve makale metninizi yazın.</li>
+                <li><strong>Şema kontrolünü doğrulayın:</strong> Sağ üstteki kutu <span class="font-mono font-semibold text-emerald-700 dark:text-emerald-400">Şema Geçerli ✓</span> olduğunda dosyanız yayına hazırdır.</li>
+                <li><strong>Gönderin:</strong> <em>.mdx Dosyasını İndir</em> ile editöre iletin veya GitHub hesabınızla <em>GitHub'da Yeni Dosya</em> üzerinden tek tıkla gönderin.</li>
+              </ol>
+            </details>
+
             <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div class="sm:col-span-2">
                 <label for="st-title" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
@@ -808,12 +820,36 @@ Literatür bulgularını burada sentezleyin.</textarea>
               </div>
             </div>
 
-            <!-- Live Generated MDX Preview -->
+            <!-- Live Generated MDX & Visual Preview -->
             <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
-              <span class="kicker">Üretilen MDX Çıktısı</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="kicker">Canlı Önizleme &amp; Çıktı</span>
+                <div class="inline-flex rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-0.5 font-mono text-[10px]">
+                  <button
+                    type="button"
+                    id="btn-preview-visual"
+                    aria-pressed="true"
+                    class="cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-2 py-0.5 font-semibold text-[var(--ink-primary)]"
+                  >
+                    Görsel
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-preview-raw"
+                    aria-pressed="false"
+                    class="cursor-pointer rounded-[2px] px-2 py-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                  >
+                    Ham MDX
+                  </button>
+                </div>
+              </div>
+              <div
+                id="studio-visual-preview"
+                class="mt-2.5 max-h-80 overflow-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-4 text-sm leading-relaxed text-[var(--ink-secondary)]"
+              ></div>
               <pre
                 id="studio-mdx-preview"
-                class="mt-2 max-h-72 overflow-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]"
+                class="mt-2.5 hidden max-h-80 overflow-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]"
               ></pre>
             </div>
 
@@ -1414,6 +1450,8 @@ Literatür bulgularını burada sentezleyin.</textarea>
                   </span>
                 </td>
                 <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-[11px]">
+                  <button type="button" data-open-in-studio="${escapeHtml(a.id)}" class="cursor-pointer text-[var(--ink-primary)] hover:text-[var(--accent-crimson)]">Stüdyo</button>
+                  <span class="mx-1.5 text-[var(--rule-hairline)]">|</span>
                   <a href="${escapeHtml(a.url)}" class="text-[var(--ink-secondary)] hover:text-[var(--accent-crimson)]">Gör</a>
                   <span class="mx-1.5 text-[var(--rule-hairline)]">|</span>
                   <a href="${escapeHtml(a.githubEditUrl)}" target="_blank" rel="noopener noreferrer" class="text-[var(--accent-crimson)] hover:underline">GitHub ↗</a>
@@ -1422,6 +1460,41 @@ Literatür bulgularını burada sentezleyin.</textarea>
             `;
           })
           .join('');
+
+        tbody.querySelectorAll<HTMLButtonElement>('[data-open-in-studio]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const art = articleMap.get(btn.dataset.openInStudio || '');
+            if (!art) return;
+            const setV = (id: string, val: string) => {
+              const el = stEl(id);
+              if (el) el.value = val;
+            };
+            setV('st-title', art.title);
+            setV('st-subtitle', art.subtitle);
+            setV('st-date', art.date);
+            setV('st-slug', art.id);
+            setV('st-campus', art.campus);
+            setV('st-category', art.category);
+            setV('st-type', art.articleType);
+            setV('st-series', art.series);
+            setV('st-pillar', art.brainFactsPillar);
+            setV('st-tags', art.tags.join(', '));
+            setV('st-summary', art.summary);
+            setV('st-cover', art.coverImage);
+            setV('st-cover-alt', art.coverAlt);
+            const featEl = document.getElementById('st-featured') as HTMLInputElement | null;
+            const draftEl = document.getElementById('st-draft') as HTMLInputElement | null;
+            if (featEl) featEl.checked = art.featured;
+            if (draftEl) draftEl.checked = art.draft;
+            document.querySelectorAll<HTMLInputElement>('input[name="st-authors"]').forEach((cb) => {
+              cb.checked = art.authors.includes(cb.value);
+            });
+            slugManuallyEdited = true;
+            updateStudioPreview();
+            switchTab('studio');
+            showToast(`"${art.title}" üst verileri stüdyoya yüklendi.`);
+          });
+        });
       }
 
       document.getElementById('admin-article-search')?.addEventListener('input', renderArticlesTable);
@@ -1518,6 +1591,57 @@ Literatür bulgularını burada sentezleyin.</textarea>
         return { mdx: lines.join('\n'), filename, data: d };
       }
 
+      function renderMarkdownLite(md: string): string {
+        const escaped = escapeHtml(md);
+        const lines = escaped.split('\n');
+        const out: string[] = [];
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            out.push('<div class="h-2"></div>');
+          } else if (trimmed.startsWith('### ')) {
+            out.push(`<h4 class="mt-3 font-serif text-base font-bold text-[var(--ink-primary)]">${trimmed.slice(4)}</h4>`);
+          } else if (trimmed.startsWith('## ')) {
+            out.push(`<h3 class="mt-4 border-b border-[var(--rule-hairline)] pb-1 font-serif text-lg font-bold text-[var(--ink-primary)]">${trimmed.slice(3)}</h3>`);
+          } else if (trimmed.startsWith('&gt; ')) {
+            out.push(`<blockquote class="my-2 border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-3 py-1.5 italic text-[var(--ink-primary)]">${trimmed.slice(5)}</blockquote>`);
+          } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+            out.push(`<p class="pl-3">• ${trimmed.slice(2)}</p>`);
+          } else {
+            const inline = trimmed
+              .replace(/\*\*(.+?)\*\*/g, '<strong class="text-[var(--ink-primary)]">$1</strong>')
+              .replace(/\*(.+?)\*/g, '<em>$1</em>')
+              .replace(/`([^`]+)`/g, '<code class="rounded bg-[var(--surface-subtle)] px-1 font-mono text-[11px] text-[var(--accent-crimson)]">$1</code>');
+            out.push(`<p class="font-serif">${inline}</p>`);
+          }
+        }
+        return out.join('');
+      }
+
+      const previewVisualBtn = document.getElementById('btn-preview-visual');
+      const previewRawBtn = document.getElementById('btn-preview-raw');
+      const visualPreviewEl = document.getElementById('studio-visual-preview');
+      const rawPreviewEl = document.getElementById('studio-mdx-preview');
+
+      function setPreviewMode(mode: 'visual' | 'raw') {
+        const isVisual = mode === 'visual';
+        visualPreviewEl?.classList.toggle('hidden', !isVisual);
+        rawPreviewEl?.classList.toggle('hidden', isVisual);
+        if (previewVisualBtn && previewRawBtn) {
+          previewVisualBtn.setAttribute('aria-pressed', isVisual ? 'true' : 'false');
+          previewRawBtn.setAttribute('aria-pressed', isVisual ? 'false' : 'true');
+          previewVisualBtn.className = isVisual
+            ? 'cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-2 py-0.5 font-semibold text-[var(--ink-primary)]'
+            : 'cursor-pointer rounded-[2px] px-2 py-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+          previewRawBtn.className = !isVisual
+            ? 'cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-2 py-0.5 font-semibold text-[var(--ink-primary)]'
+            : 'cursor-pointer rounded-[2px] px-2 py-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+        }
+      }
+
+      previewVisualBtn?.addEventListener('click', () => setPreviewMode('visual'));
+      previewRawBtn?.addEventListener('click', () => setPreviewMode('raw'));
+
       function updateStudioPreview() {
         const { mdx, filename, data } = generateMdxOutput();
         const previewEl = document.getElementById('studio-mdx-preview');
@@ -1525,6 +1649,17 @@ Literatür bulgularını burada sentezleyin.</textarea>
         const ghNewLink = document.getElementById('btn-studio-github-new') as HTMLAnchorElement | null;
 
         if (previewEl) previewEl.textContent = mdx;
+        if (visualPreviewEl) {
+          visualPreviewEl.innerHTML = `
+            <div class="border-b border-[var(--rule-hairline)] pb-3 mb-3">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-crimson)]">${escapeHtml(data.category)} · ${escapeHtml(data.campus)}</p>
+              <h2 class="mt-1 font-serif text-xl font-bold leading-snug text-[var(--ink-primary)]">${escapeHtml(data.title || 'Başlıksız Makale')}</h2>
+              ${data.subtitle ? `<p class="mt-1 font-serif italic text-xs text-[var(--ink-secondary)]">${escapeHtml(data.subtitle)}</p>` : ''}
+              ${data.summary ? `<p class="mt-2 text-xs text-[var(--ink-muted)]">${escapeHtml(data.summary)}</p>` : ''}
+            </div>
+            <div class="space-y-1.5 text-xs">${renderMarkdownLite(data.body)}</div>
+          `;
+        }
         if (targetPathEl) targetPathEl.textContent = `content/articles/${filename}`;
         if (ghNewLink) {
           ghNewLink.href = `${GITHUB_REPO_URL}/new/${GITHUB_DEFAULT_BRANCH}/content/articles?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(mdx)}`;
