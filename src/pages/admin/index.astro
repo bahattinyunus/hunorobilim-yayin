@@ -1,0 +1,2105 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ARTICLE_CATEGORIES,
+  ARTICLE_TYPES,
+  ARTICLE_SERIES,
+  BRAINFACTS_PILLARS,
+  CAMPUSES,
+} from '../../content.config';
+import { CATEGORIES } from '../../utils/categories';
+import { formatDateTR, toISODate } from '../../utils/formatDate';
+import { getReadingTime } from '../../utils/readingTime';
+import { withBase } from '../../utils/url';
+import {
+  AVAILABLE_COVER_IMAGES,
+  GITHUB_REPO_URL,
+  GITHUB_DEFAULT_BRANCH,
+} from '../../utils/panelStorage';
+import { FLASHCARDS } from '../../data/flashcards';
+import { GLOSSARY_TERMS } from '../../data/glossary';
+
+const allArticles = (await getCollection('articles')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allAuthors = (await getCollection('authors')).sort((a, b) =>
+  a.data.name.localeCompare(b.data.name, 'tr')
+);
+const allEvents = (await getCollection('events')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allInterviews = (await getCollection('interviews')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allIcymi = (await getCollection('icymi')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const authorMap = new Map(allAuthors.map((a) => [a.id, a.data.name]));
+
+const publishedArticles = allArticles.filter((a) => !a.data.draft);
+const draftArticles = allArticles.filter((a) => a.data.draft);
+const featuredArticles = allArticles.filter((a) => a.data.featured);
+const editorialBoardAuthors = allAuthors.filter((a) => a.data.editorialBoard);
+const upcomingEventsCount = allEvents.filter((e) => e.data.status === 'Yaklaşan').length;
+
+const categoryStats = CATEGORIES.map((cat) => {
+  const count = allArticles.filter((a) => a.data.category === cat.name).length;
+  return {
+    name: cat.name,
+    shortName: cat.shortName,
+    accentColor: cat.accentColor,
+    count,
+    pct: allArticles.length > 0 ? Math.round((count / allArticles.length) * 100) : 0,
+  };
+});
+
+const campusStats = CAMPUSES.map((campus) => {
+  const count = allArticles.filter((a) => a.data.campus === campus).length;
+  return {
+    name: campus,
+    count,
+    pct: allArticles.length > 0 ? Math.round((count / allArticles.length) * 100) : 0,
+  };
+});
+
+const articlesPayload = allArticles.map((article) => {
+  const rt = getReadingTime(article.body || '');
+  return {
+    id: article.id,
+    title: article.data.title,
+    subtitle: article.data.subtitle || '',
+    authors: article.data.authors,
+    authorNames: article.data.authors.map((id) => authorMap.get(id) || id),
+    date: toISODate(article.data.date),
+    dateFormatted: formatDateTR(article.data.date),
+    campus: article.data.campus,
+    category: article.data.category,
+    articleType: article.data.articleType,
+    series: article.data.series || '',
+    brainFactsPillar: article.data.brainFactsPillar || '',
+    tags: article.data.tags,
+    summary: article.data.summary,
+    coverImage: article.data.coverImage,
+    coverAlt: article.data.coverAlt,
+    referencesCount: article.data.references.length,
+    featured: article.data.featured,
+    draft: article.data.draft,
+    readingText: rt.text,
+    words: rt.words,
+    url: withBase(`/makaleler/${article.id}`),
+    githubEditUrl: `${GITHUB_REPO_URL}/edit/${GITHUB_DEFAULT_BRANCH}/content/articles/${article.id}.mdx`,
+  };
+});
+
+const authorsPayload = allAuthors.map((a) => ({
+  id: a.id,
+  name: a.data.name,
+  role: a.data.role,
+  department: a.data.department,
+  grade: a.data.grade,
+  campus: a.data.campus,
+  editorialBoard: a.data.editorialBoard,
+  articleCount: allArticles.filter((art) => art.data.authors.includes(a.id)).length,
+  githubEditUrl: `${GITHUB_REPO_URL}/edit/${GITHUB_DEFAULT_BRANCH}/content/authors/${a.id}.json`,
+}));
+
+const todayISO = new Date().toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title="Yayıncı & Editör Admin Paneli | HÜNÖR Yayın"
+  description="HÜNÖR Yayın editörleri ve yazarları için içerik yönetim paneli, şema doğrulamalı MDX makale stüdyosu, hakemlik takibi ve GitHub yayın akışı."
+  canonicalPath="/admin"
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <!-- Editorial Masthead -->
+    <header class="editorial-rule-strong pb-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="kicker">Yayıncı &amp; Editör Paneli</span>
+            <span class="font-mono text-[11px] text-[var(--ink-muted)]">·</span>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Docs-as-Code Yayın Stüdyosu
+            </span>
+          </div>
+          <h1 class="font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+            HÜNÖR Yayın Yönetim Merkezi
+          </h1>
+          <p class="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Makaleleri, yazar profillerini, etkinlikleri ve ICYMI özetlerini yönetin; şema doğrulamalı
+            MDX/JSON içerikler üretip doğrudan GitHub deposuna aktarın.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href={withBase('/uye-paneli')}
+            class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+          >
+            Okuyucu Üye Paneli
+          </a>
+          <button
+            type="button"
+            id="btn-admin-lock"
+            class="hidden cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)]/40 bg-[var(--surface-subtle)] px-3 py-2 font-mono text-xs font-semibold text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson-fill)] hover:text-white"
+          >
+            Oturumu Kilitle
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ACCESS GATE (Shown until unlocked) -->
+    <section id="admin-gate" class="mx-auto mt-10 max-w-xl">
+      <div class="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6 sm:p-8">
+        <span class="kicker">Yayın Kurulu Erişimi</span>
+        <h2 class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+          Editör Oturumu Açın
+        </h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+          Bu panel HÜNÖR Yayın editörleri ve yazarları için tasarlanmıştır. Gerçek yayın değişiklikleri
+          GitHub deposu üzerinden (PR veya yetkilendirilmiş GitHub Token ile) gerçekleştirilir.
+        </p>
+
+        <form id="admin-login-form" class="mt-6 space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="gate-editor-name" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Editör / Yazar Adı *
+              </label>
+              <input
+                type="text"
+                id="gate-editor-name"
+                required
+                placeholder="Örn. Ayşe Demir"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="gate-editor-role" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Yayın Rolü
+              </label>
+              <select
+                id="gate-editor-role"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              >
+                <option value="Baş Editör">Baş Editör</option>
+                <option value="Alan Editörü">Alan Editörü</option>
+                <option value="Yazar / Katkıcı">Yazar / Katkıcı</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="gate-passkey" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Editoryal Erişim Kodu *
+            </label>
+            <input
+              type="password"
+              id="gate-passkey"
+              required
+              placeholder="HUNOR-EDITOR-2026"
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            />
+            <p class="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
+              Demo / varsayılan erişim kodu: <code class="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--ink-primary)]">HUNOR-EDITOR-2026</code>
+            </p>
+          </div>
+
+          <p id="gate-error" class="hidden font-mono text-xs text-[var(--accent-crimson)]"></p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button
+              type="submit"
+              class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+            >
+              Panele Giriş Yap
+            </button>
+            <button
+              type="button"
+              id="btn-gate-quick-demo"
+              class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+            >
+              Hızlı Demo Girişi
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ADMIN WORKSPACE (Shown when unlocked) -->
+    <div id="admin-workspace" class="mt-6 hidden">
+      <!-- Active Editor Session Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-3">
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+          <span class="inline-block h-2 w-2 rounded-full bg-emerald-600"></span>
+          <span class="text-[var(--ink-muted)]">Aktif Oturum:</span>
+          <strong id="admin-session-name" class="text-[var(--ink-primary)]">Editör</strong>
+          <span id="admin-session-role" class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[10px] uppercase text-[var(--accent-crimson)]">
+            Baş Editör
+          </span>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-[11px] text-[var(--ink-muted)]">
+          <span id="admin-github-status">GitHub API: Bağlı Değil (İndirme / PR Modu)</span>
+          <button
+            type="button"
+            data-admin-switch="github"
+            class="cursor-pointer text-[var(--accent-crimson)] hover:underline"
+          >
+            Yapılandır
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <nav
+        aria-label="Yayıncı paneli sekmeleri"
+        class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-b border-[var(--rule-hairline)]"
+      >
+        <button
+          type="button"
+          data-admin-tab="dashboard"
+          aria-selected="true"
+          class="admin-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]"
+        >
+          Yayın Özeti
+        </button>
+        <button
+          type="button"
+          data-admin-tab="articles"
+          aria-selected="false"
+          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+        >
+          Makaleler ({allArticles.length})
+        </button>
+        <button
+          type="button"
+          data-admin-tab="studio"
+          aria-selected="false"
+          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+        >
+          MDX Makale Stüdyosu
+        </button>
+        <button
+          type="button"
+          data-admin-tab="collections"
+          aria-selected="false"
+          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+        >
+          Yazarlar, Etkinlikler &amp; JSON
+        </button>
+        <button
+          type="button"
+          data-admin-tab="reviews"
+          aria-selected="false"
+          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+        >
+          Hakemlik &amp; İnceleme
+        </button>
+        <button
+          type="button"
+          data-admin-tab="github"
+          aria-selected="false"
+          class="admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+        >
+          GitHub Entegrasyonu
+        </button>
+      </nav>
+
+      <!-- Admin Toast -->
+      <div
+        id="admin-toast"
+        role="status"
+        aria-live="polite"
+        class="mt-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
+      ></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section data-admin-panel="dashboard" class="mt-6 space-y-8">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">Makaleler</p>
+            <p class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+              {publishedArticles.length}
+            </p>
+            <p class="mt-1 text-xs text-[var(--ink-secondary)]">
+              {draftArticles.length} taslak · {featuredArticles.length} öne çıkan
+            </p>
+          </div>
+          <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">Yazar Kadrosu</p>
+            <p class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+              {allAuthors.length}
+            </p>
+            <p class="mt-1 text-xs text-[var(--ink-secondary)]">
+              {editorialBoardAuthors.length} Yayın Kurulu üyesi
+            </p>
+          </div>
+          <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">Etkinlik &amp; Söyleşi</p>
+            <p class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+              {allEvents.length + allInterviews.length}
+            </p>
+            <p class="mt-1 text-xs text-[var(--ink-secondary)]">
+              {upcomingEventsCount} yaklaşan etkinlik · {allInterviews.length} söyleşi
+            </p>
+          </div>
+          <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">Bilgi Bankaları</p>
+            <p class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+              {allIcymi.length + FLASHCARDS.length + GLOSSARY_TERMS.length}
+            </p>
+            <p class="mt-1 text-xs text-[var(--ink-secondary)]">
+              {allIcymi.length} ICYMI · {FLASHCARDS.length} kart · {GLOSSARY_TERMS.length} terim
+            </p>
+          </div>
+        </div>
+
+        <!-- Distributions & Quick Actions -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-6">
+            <span class="kicker">Disiplin Dağılımı</span>
+            <h2 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+              Kategorilere Göre Yayınlar
+            </h2>
+            <div class="mt-4 space-y-3">
+              {
+                categoryStats.map((cat) => (
+                  <div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium text-[var(--ink-primary)]">{cat.name}</span>
+                      <span class="font-mono text-[11px] text-[var(--ink-muted)]">
+                        {cat.count} ({cat.pct}%)
+                      </span>
+                    </div>
+                    <div class="mt-1 h-2 w-full overflow-hidden rounded-[2px] bg-[var(--surface-subtle)]">
+                      <div
+                        class="h-full"
+                        style={`width: ${cat.pct}%; background-color: ${cat.accentColor}`}
+                      />
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="space-y-6 lg:col-span-6">
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+              <span class="kicker">Yerleşke Dengesi</span>
+              <h2 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+                Beytepe &amp; Sıhhiye Katkısı
+              </h2>
+              <div class="mt-4 grid grid-cols-3 gap-3">
+                {
+                  campusStats.map((c) => (
+                    <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3 text-center">
+                      <p class="font-mono text-[11px] uppercase text-[var(--ink-muted)]">{c.name}</p>
+                      <p class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)]">{c.count}</p>
+                      <p class="font-mono text-[10px] text-[var(--accent-crimson)]">%{c.pct}</p>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+              <span class="kicker">Hızlı Editoryal İşlemler</span>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-admin-switch="studio"
+                  class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-3.5 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
+                >
+                  + Yeni Makale Yaz (MDX)
+                </button>
+                <button
+                  type="button"
+                  data-admin-switch="collections"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                >
+                  + Yazar / Etkinlik / ICYMI Ekle
+                </button>
+                <a
+                  href={`${GITHUB_REPO_URL}/pulls`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+                >
+                  GitHub Pull Request'leri ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ARTICLES MANAGEMENT -->
+      <section data-admin-panel="articles" class="mt-6 hidden space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              id="admin-article-search"
+              placeholder="Başlık, slug veya yazar ara..."
+              class="w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none sm:w-64"
+            />
+            <select
+              id="admin-article-category"
+              class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
+            >
+              <option value="all">Tüm Kategoriler</option>
+              {ARTICLE_CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+            </select>
+            <select
+              id="admin-article-status"
+              class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
+            >
+              <option value="all">Tüm Durumlar</option>
+              <option value="published">Yayında</option>
+              <option value="draft">Taslak</option>
+              <option value="featured">Öne Çıkan</option>
+            </select>
+          </div>
+          <button
+            type="button"
+            data-admin-switch="studio"
+            class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-3.5 py-1.5 font-mono text-xs font-semibold text-white hover:opacity-90"
+          >
+            + Yeni Makale
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[var(--rule-strong)] bg-[var(--surface-subtle)] font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              <tr>
+                <th class="px-4 py-3">Makale</th>
+                <th class="px-4 py-3">Kategori / Yerleşke</th>
+                <th class="px-4 py-3">Tarih</th>
+                <th class="px-4 py-3">Editoryal Durum</th>
+                <th class="px-4 py-3 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="admin-articles-tbody" class="divide-y divide-[var(--rule-hairline)]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: MDX ARTICLE STUDIO -->
+      <section data-admin-panel="studio" class="mt-6 hidden space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Left: Form & Editor -->
+          <div class="space-y-4 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-hairline)] pb-3">
+              <div>
+                <span class="kicker">MDX Makale Stüdyosu</span>
+                <h2 class="font-serif text-xl font-bold text-[var(--ink-primary)]">
+                  Yeni Makale Oluştur / Düzenle
+                </h2>
+              </div>
+              <div class="flex gap-1.5">
+                <button
+                  type="button"
+                  id="btn-studio-save-draft"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+                >
+                  Taslağı Kaydet
+                </button>
+                <button
+                  type="button"
+                  id="btn-studio-reset"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-muted)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                >
+                  Temizle
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="st-title" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Başlık * (en az 5 karakter)
+                </label>
+                <input
+                  type="text"
+                  id="st-title"
+                  placeholder="Örn. Prefrontal Korteks ve Yürütücü İşlevlerin Nörobiyolojisi"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="st-subtitle" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Alt Başlık (Opsiyonel)
+                </label>
+                <input
+                  type="text"
+                  id="st-subtitle"
+                  placeholder="Kısa akademik alt başlık"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="st-date" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Yayın Tarihi *
+                </label>
+                <input
+                  type="date"
+                  id="st-date"
+                  value={todayISO}
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+
+              <div>
+                <label for="st-slug" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Dosya Adı (Otomatik YYYY-MM-DD-slug) *
+                </label>
+                <input
+                  type="text"
+                  id="st-slug"
+                  placeholder={`${todayISO}-yeni-makale`}
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+
+              <div>
+                <label for="st-category" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Kategori *
+                </label>
+                <select
+                  id="st-category"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                >
+                  {ARTICLE_CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label for="st-campus" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Yerleşke *
+                </label>
+                <select
+                  id="st-campus"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                >
+                  {CAMPUSES.map((c) => <option value={c}>{c}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label for="st-type" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Makale Türü *
+                </label>
+                <select
+                  id="st-type"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                >
+                  {ARTICLE_TYPES.map((t) => <option value={t}>{t}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label for="st-series" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Yayın Serisi (Opsiyonel)
+                </label>
+                <select
+                  id="st-series"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                >
+                  <option value="">— Seçilmedi —</option>
+                  {ARTICLE_SERIES.map((s) => <option value={s}>{s}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label for="st-pillar" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  BrainFacts Sütunu (Opsiyonel)
+                </label>
+                <select
+                  id="st-pillar"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                >
+                  <option value="">— Seçilmedi —</option>
+                  {BRAINFACTS_PILLARS.map((p) => <option value={p}>{p}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label for="st-tags" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Etiketler (virgülle ayırın)
+                </label>
+                <input
+                  type="text"
+                  id="st-tags"
+                  placeholder="prefrontal korteks, bellek, fMRI"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <span class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Yazarlar * (en az 1 yazar seçin)
+                </span>
+                <div class="mt-1.5 flex flex-wrap gap-2">
+                  {
+                    allAuthors.map((author) => (
+                      <label class="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 text-xs text-[var(--ink-primary)]">
+                        <input
+                          type="checkbox"
+                          name="st-authors"
+                          value={author.id}
+                          class="accent-[var(--accent-crimson)]"
+                        />
+                        <span>{author.data.name}</span>
+                      </label>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div>
+                <label for="st-cover" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Kapak Görseli *
+                </label>
+                <select
+                  id="st-cover"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                >
+                  {
+                    AVAILABLE_COVER_IMAGES.map((img) => (
+                      <option value={img.path}>{img.label} ({img.path})</option>
+                    ))
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label for="st-cover-alt" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Kapak Alt Metni *
+                </label>
+                <input
+                  type="text"
+                  id="st-cover-alt"
+                  placeholder="Erişilebilirlik için görsel açıklaması"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="st-summary" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Özet * (en az 20 karakter)
+                </label>
+                <textarea
+                  id="st-summary"
+                  rows="2"
+                  placeholder="Makalenin kapsamını ve ana bulgularını özetleyen 1-2 cümle..."
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                ></textarea>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="st-references" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Kaynakça (her satıra bir APA kaynak)
+                </label>
+                <textarea
+                  id="st-references"
+                  rows="3"
+                  placeholder="Kandel, E. R., et al. (2021). Principles of Neural Science (6th ed.). McGraw-Hill."
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[11px] text-[var(--ink-primary)]"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-5 sm:col-span-2">
+                <label class="flex cursor-pointer items-center gap-2 text-xs text-[var(--ink-primary)]">
+                  <input type="checkbox" id="st-featured" class="accent-[var(--accent-crimson)]" />
+                  <span>Öne Çıkan (Featured)</span>
+                </label>
+                <label class="flex cursor-pointer items-center gap-2 text-xs text-[var(--ink-primary)]">
+                  <input type="checkbox" id="st-draft" checked class="accent-[var(--accent-crimson)]" />
+                  <span>Taslak (Draft — yayına almadan önce kaldırın)</span>
+                </label>
+              </div>
+
+              <!-- MDX Body Editor -->
+              <div class="sm:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label for="st-body" class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Makale İçeriği (MDX / Markdown + KaTeX)
+                  </label>
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" data-mdx-snippet="h2" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">## Başlık</button>
+                    <button type="button" data-mdx-snippet="callout" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">&lt;Callout&gt;</button>
+                    <button type="button" data-mdx-snippet="math" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">$$KaTeX$$</button>
+                    <button type="button" data-mdx-snippet="table" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">Tablo</button>
+                  </div>
+                </div>
+                <textarea
+                  id="st-body"
+                  rows="11"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                >## Giriş
+
+Makale metninizi buraya yazabilirsiniz. Akademik formüller için $V_m = -70\text&#123; mV&#125;$ gibi satır içi veya blok KaTeX ifadeleri kullanabilirsiniz.
+
+## Bulgular ve Tartışma
+
+Literatür bulgularını burada sentezleyin.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Validation, MDX Output, Actions & Saved Drafts -->
+          <div class="space-y-4 lg:col-span-5">
+            <!-- Real-time Schema Validator -->
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+              <div class="flex items-center justify-between">
+                <span class="kicker">Şema Doğrulama (validate-content)</span>
+                <span id="studio-valid-badge" class="rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                  Kontrol Ediliyor
+                </span>
+              </div>
+              <ul id="studio-validation-list" class="mt-3 space-y-1.5 font-mono text-[11px]"></ul>
+            </div>
+
+            <!-- Publishing Actions -->
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 space-y-3">
+              <span class="kicker">Yayınlama &amp; Dışa Aktarma</span>
+              <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                Hedef dosya: <code id="studio-target-path" class="text-[var(--ink-primary)]">content/articles/...mdx</code>
+              </p>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  id="btn-studio-download"
+                  class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-3 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
+                >
+                  .mdx Dosyasını İndir
+                </button>
+                <button
+                  type="button"
+                  id="btn-studio-copy"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                >
+                  MDX Kopyala
+                </button>
+                <a
+                  id="btn-studio-github-new"
+                  href={`${GITHUB_REPO_URL}/new/${GITHUB_DEFAULT_BRANCH}/content/articles`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+                >
+                  GitHub'da Yeni Dosya ↗
+                </a>
+                <button
+                  type="button"
+                  id="btn-studio-github-push"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                >
+                  GitHub API ile Gönder
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Generated MDX Preview -->
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+              <span class="kicker">Üretilen MDX Çıktısı</span>
+              <pre
+                id="studio-mdx-preview"
+                class="mt-2 max-h-72 overflow-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]"
+              ></pre>
+            </div>
+
+            <!-- Local Saved Drafts -->
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+              <div class="flex items-center justify-between">
+                <span class="kicker">Yerel Stüdyo Taslakları</span>
+                <span id="studio-drafts-count" class="font-mono text-[11px] text-[var(--ink-muted)]">0</span>
+              </div>
+              <div id="studio-drafts-list" class="mt-2.5 space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AUTHORS, EVENTS, ICYMI & JSON BUILDER -->
+      <section data-admin-panel="collections" class="mt-6 hidden space-y-8">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Existing Authors & Events Directory -->
+          <div class="space-y-6 lg:col-span-6">
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+              <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-2.5">
+                <h2 class="font-serif text-xl font-bold text-[var(--ink-primary)]">
+                  Yazarlar ({allAuthors.length})
+                </h2>
+                <a
+                  href={`${GITHUB_REPO_URL}/tree/${GITHUB_DEFAULT_BRANCH}/content/authors`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-[11px] text-[var(--accent-crimson)] hover:underline"
+                >
+                  Klasörü Aç ↗
+                </a>
+              </div>
+              <ul class="mt-3 divide-y divide-[var(--rule-hairline)] text-xs">
+                {
+                  authorsPayload.map((a) => (
+                    <li class="flex items-center justify-between gap-3 py-2.5">
+                      <div>
+                        <p class="font-semibold text-[var(--ink-primary)]">
+                          {a.name}
+                          {a.editorialBoard && (
+                            <span class="ml-1.5 rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent-crimson)]">
+                              Yayın Kurulu
+                            </span>
+                          )}
+                        </p>
+                        <p class="text-[11px] text-[var(--ink-muted)]">
+                          {a.role} · {a.campus} · {a.articleCount} makale
+                        </p>
+                      </div>
+                      <a
+                        href={a.githubEditUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="shrink-0 font-mono text-[11px] text-[var(--ink-secondary)] hover:text-[var(--accent-crimson)]"
+                      >
+                        Düzenle ↗
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+              <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-2.5">
+                <h2 class="font-serif text-xl font-bold text-[var(--ink-primary)]">
+                  Etkinlikler ({allEvents.length}) &amp; ICYMI ({allIcymi.length})
+                </h2>
+                <a
+                  href={`${GITHUB_REPO_URL}/tree/${GITHUB_DEFAULT_BRANCH}/content/events`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-[11px] text-[var(--accent-crimson)] hover:underline"
+                >
+                  Etkinlikler ↗
+                </a>
+              </div>
+              <ul class="mt-3 divide-y divide-[var(--rule-hairline)] text-xs">
+                {
+                  allEvents.map((ev) => (
+                    <li class="flex items-center justify-between gap-3 py-2.5">
+                      <div>
+                        <p class="font-semibold text-[var(--ink-primary)]">{ev.data.title}</p>
+                        <p class="text-[11px] text-[var(--ink-muted)]">
+                          {ev.data.type} · {formatDateTR(ev.data.date)} · {ev.data.status}
+                        </p>
+                      </div>
+                      <a
+                        href={`${GITHUB_REPO_URL}/edit/${GITHUB_DEFAULT_BRANCH}/content/events/${ev.id}.json`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="shrink-0 font-mono text-[11px] text-[var(--ink-secondary)] hover:text-[var(--accent-crimson)]"
+                      >
+                        Düzenle ↗
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+
+          <!-- JSON Content Builder -->
+          <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-hairline)] pb-3">
+              <div>
+                <span class="kicker">JSON İçerik Oluşturucu</span>
+                <h2 class="font-serif text-xl font-bold text-[var(--ink-primary)]">
+                  Yazar / Etkinlik / ICYMI Şablonu
+                </h2>
+              </div>
+              <select
+                id="json-builder-type"
+                class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
+              >
+                <option value="author">Yeni Yazar (content/authors/)</option>
+                <option value="event">Yeni Etkinlik (content/events/)</option>
+                <option value="icymi">Yeni ICYMI (content/icymi/)</option>
+              </select>
+            </div>
+
+            <div id="json-builder-fields" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+
+            <div>
+              <span class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Oluşturulan JSON (<code id="json-builder-filename">dosya.json</code>)
+              </span>
+              <pre
+                id="json-builder-output"
+                class="mt-1.5 max-h-64 overflow-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3 font-mono text-[11px] text-[var(--ink-secondary)]"
+              ></pre>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="btn-json-download"
+                class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-3.5 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
+              >
+                .json İndir
+              </button>
+              <button
+                type="button"
+                id="btn-json-copy"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)]"
+              >
+                JSON Kopyala
+              </button>
+              <button
+                type="button"
+                id="btn-json-github-push"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                GitHub API ile Gönder
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EDITORIAL REVIEWS & QUEUE -->
+      <section data-admin-panel="reviews" class="mt-6 hidden space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <form
+            id="review-form"
+            class="space-y-4 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-5"
+          >
+            <div>
+              <span class="kicker">Hakemlik &amp; Yayın Kurulu Akışı</span>
+              <h2 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+                İnceleme Durumu Güncelle
+              </h2>
+            </div>
+
+            <div>
+              <label for="rev-article" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Makale Seçin
+              </label>
+              <select
+                id="rev-article"
+                class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+              >
+                {articlesPayload.map((a) => <option value={a.id}>{a.title}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label for="rev-status" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Durum
+              </label>
+              <select
+                id="rev-status"
+                class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+              >
+                <option value="incelemede">İncelemede</option>
+                <option value="revizyon">Revizyon Bekliyor</option>
+                <option value="onaylandi">Onaylandı</option>
+                <option value="yayinda">Yayında</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="rev-note" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Editör / Hakem Notu
+              </label>
+              <textarea
+                id="rev-note"
+                rows="4"
+                placeholder="Kaynakça kontrolü, metodoloji geribildirimi veya yayın tarihi notu..."
+                class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:opacity-90"
+            >
+              İnceleme Kaydını Kaydet
+            </button>
+          </form>
+
+          <div class="space-y-4 lg:col-span-7">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-serif text-xl font-bold text-[var(--ink-primary)]">Kayıtlı İnceleme Notları</h2>
+              <button
+                type="button"
+                id="btn-export-reviews"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+              >
+                JSON Dışa Aktar
+              </button>
+            </div>
+            <div id="admin-reviews-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: GITHUB API INTEGRATION -->
+      <section data-admin-panel="github" class="mt-6 hidden">
+        <div class="max-w-2xl space-y-5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
+          <div>
+            <span class="kicker">Doğrudan Depo Yayını</span>
+            <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+              GitHub API Bağlantısı (Opsiyonel)
+            </h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              HÜNÖR Yayın statik bir Docs-as-Code platformudur. Fine-grained GitHub Personal Access Token
+              (Contents: Read &amp; Write) girerek MDX Stüdyosu ve JSON Oluşturucu üzerinden doğrudan depoya
+              dosya gönderebilirsiniz. Token yalnızca kendi tarayıcınızda (localStorage) saklanır.
+            </p>
+          </div>
+
+          <form id="github-cfg-form" class="space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="gh-owner" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Depo Sahibi
+                </label>
+                <input
+                  type="text"
+                  id="gh-owner"
+                  value="bahattinyunus"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+              <div>
+                <label for="gh-repo" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Depo Adı
+                </label>
+                <input
+                  type="text"
+                  id="gh-repo"
+                  value="hunorobilim-yayin"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="gh-branch" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Hedef Dal (Branch)
+                </label>
+                <input
+                  type="text"
+                  id="gh-branch"
+                  value="main"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+              <div>
+                <label for="gh-token" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  GitHub Personal Access Token
+                </label>
+                <input
+                  type="password"
+                  id="gh-token"
+                  placeholder="github_pat_..."
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="submit"
+                class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
+              >
+                Ayarları Kaydet
+              </button>
+              <button
+                type="button"
+                id="btn-gh-test"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-4 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)]"
+              >
+                Bağlantıyı Test Et
+              </button>
+              <button
+                type="button"
+                id="btn-gh-clear"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-3 py-2 font-mono text-xs text-[var(--ink-muted)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                Tokenı Sil
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Server-side Payloads -->
+  <script type="application/json" id="admin-articles-payload" set:html={JSON.stringify(articlesPayload)} />
+  <script type="application/json" id="admin-authors-payload" set:html={JSON.stringify(authorsPayload)} />
+
+  <script>
+    import {
+      STORAGE_KEYS,
+      GITHUB_REPO_OWNER,
+      GITHUB_REPO_NAME,
+      GITHUB_DEFAULT_BRANCH,
+      GITHUB_REPO_URL,
+      slugifyTR,
+      type EditorialDraft,
+      type EditorialReviewRecord,
+    } from '../../utils/panelStorage';
+
+    interface AdminArticle {
+      id: string;
+      title: string;
+      subtitle: string;
+      authors: string[];
+      authorNames: string[];
+      date: string;
+      dateFormatted: string;
+      campus: string;
+      category: string;
+      articleType: string;
+      series: string;
+      brainFactsPillar: string;
+      tags: string[];
+      summary: string;
+      coverImage: string;
+      coverAlt: string;
+      referencesCount: number;
+      featured: boolean;
+      draft: boolean;
+      readingText: string;
+      words: number;
+      url: string;
+      githubEditUrl: string;
+    }
+
+    interface AdminSession {
+      name: string;
+      role: string;
+      loggedInAt: string;
+    }
+
+    interface GitHubConfig {
+      owner: string;
+      repo: string;
+      branch: string;
+      token: string;
+    }
+
+    (function () {
+      const DEFAULT_PASSKEY = 'HUNOR-EDITOR-2026';
+      const articlesEl = document.getElementById('admin-articles-payload');
+      if (!articlesEl) return;
+
+      const articles: AdminArticle[] = JSON.parse(articlesEl.textContent || '[]');
+      const articleMap = new Map(articles.map((a) => [a.id, a]));
+
+      function readJSON<T>(key: string, fallback: T): T {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? (JSON.parse(raw) as T) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key: string, val: unknown) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // ignore
+        }
+      }
+
+      function escapeHtml(str: string): string {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const toastEl = document.getElementById('admin-toast');
+      let toastTimer: number | null = null;
+      function showToast(msg: string) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastEl.classList.add('hidden'), 3600);
+      }
+
+      // Session Gate
+      const gateEl = document.getElementById('admin-gate');
+      const workspaceEl = document.getElementById('admin-workspace');
+      const lockBtn = document.getElementById('btn-admin-lock');
+
+      function getSession(): AdminSession | null {
+        return readJSON<AdminSession | null>(STORAGE_KEYS.ADMIN_SESSION, null);
+      }
+
+      function syncGateUI() {
+        const session = getSession();
+        if (!gateEl || !workspaceEl || !lockBtn) return;
+        if (session) {
+          gateEl.classList.add('hidden');
+          workspaceEl.classList.remove('hidden');
+          lockBtn.classList.remove('hidden');
+          lockBtn.classList.add('inline-flex');
+          const nameEl = document.getElementById('admin-session-name');
+          const roleEl = document.getElementById('admin-session-role');
+          if (nameEl) nameEl.textContent = session.name;
+          if (roleEl) roleEl.textContent = session.role;
+        } else {
+          gateEl.classList.remove('hidden');
+          workspaceEl.classList.add('hidden');
+          lockBtn.classList.add('hidden');
+          lockBtn.classList.remove('inline-flex');
+        }
+        syncGitHubStatusUI();
+      }
+
+      document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = ((document.getElementById('gate-editor-name') as HTMLInputElement | null)?.value || '').trim();
+        const role = (document.getElementById('gate-editor-role') as HTMLSelectElement | null)?.value || 'Baş Editör';
+        const pass = ((document.getElementById('gate-passkey') as HTMLInputElement | null)?.value || '').trim();
+        const errEl = document.getElementById('gate-error');
+
+        if (!name) return;
+        if (pass !== DEFAULT_PASSKEY) {
+          if (errEl) {
+            errEl.textContent = 'Erişim kodu hatalı. Demo kodu: HUNOR-EDITOR-2026';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (errEl) errEl.classList.add('hidden');
+        writeJSON(STORAGE_KEYS.ADMIN_SESSION, {
+          name,
+          role,
+          loggedInAt: new Date().toISOString(),
+        });
+        syncGateUI();
+        showToast(`Hoş geldiniz, ${name} (${role}).`);
+      });
+
+      document.getElementById('btn-gate-quick-demo')?.addEventListener('click', () => {
+        writeJSON(STORAGE_KEYS.ADMIN_SESSION, {
+          name: 'Ayşe Demir',
+          role: 'Baş Editör',
+          loggedInAt: new Date().toISOString(),
+        });
+        syncGateUI();
+        showToast('Demo editör oturumu açıldı.');
+      });
+
+      lockBtn?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+        syncGateUI();
+      });
+
+      // Tab Switching
+      const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]'));
+      const tabPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-admin-panel]'));
+
+      function switchTab(tabId: string) {
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.adminTab === tabId;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'admin-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]'
+            : 'admin-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.adminPanel !== tabId);
+        });
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.adminTab) switchTab(btn.dataset.adminTab);
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-admin-switch]').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (el.dataset.adminSwitch) switchTab(el.dataset.adminSwitch);
+        });
+      });
+
+      // Reviews Store
+      function getReviews(): Record<string, EditorialReviewRecord> {
+        return readJSON<Record<string, EditorialReviewRecord>>(STORAGE_KEYS.ADMIN_REVIEWS, {});
+      }
+
+      const statusLabels: Record<EditorialReviewRecord['status'], string> = {
+        incelemede: 'İncelemede',
+        revizyon: 'Revizyon',
+        onaylandi: 'Onaylandı',
+        yayinda: 'Yayında',
+      };
+
+      // Render Articles Table
+      function renderArticlesTable() {
+        const tbody = document.getElementById('admin-articles-tbody');
+        if (!tbody) return;
+
+        const q = ((document.getElementById('admin-article-search') as HTMLInputElement | null)?.value || '')
+          .trim()
+          .toLocaleLowerCase('tr-TR');
+        const cat = (document.getElementById('admin-article-category') as HTMLSelectElement | null)?.value || 'all';
+        const statusFilter = (document.getElementById('admin-article-status') as HTMLSelectElement | null)?.value || 'all';
+        const reviews = getReviews();
+
+        const filtered = articles.filter((a) => {
+          if (cat !== 'all' && a.category !== cat) return false;
+          if (statusFilter === 'published' && a.draft) return false;
+          if (statusFilter === 'draft' && !a.draft) return false;
+          if (statusFilter === 'featured' && !a.featured) return false;
+          if (q) {
+            const hay = `${a.title} ${a.id} ${a.authorNames.join(' ')}`.toLocaleLowerCase('tr-TR');
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-[var(--ink-muted)]">Eşleşen makale bulunamadı.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((a) => {
+            const rev = reviews[a.id];
+            const revText = rev ? statusLabels[rev.status] : a.draft ? 'Taslak' : 'Yayında';
+            return `
+              <tr class="hover:bg-[var(--surface-subtle)]/50">
+                <td class="px-4 py-3">
+                  <div class="font-serif text-sm font-bold text-[var(--ink-primary)]">
+                    ${escapeHtml(a.title)}
+                    ${a.featured ? '<span class="ml-1.5 rounded-[2px] bg-[var(--accent-crimson)]/10 px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent-crimson)]">Öne Çıkan</span>' : ''}
+                  </div>
+                  <div class="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                    ${escapeHtml(a.authorNames.join(', '))} · ${escapeHtml(a.readingText)} · ${a.referencesCount} kaynak
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="text-[var(--ink-primary)]">${escapeHtml(a.category)}</div>
+                  <div class="font-mono text-[10px] text-[var(--ink-muted)]">${escapeHtml(a.campus)} · ${escapeHtml(a.articleType)}</div>
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[var(--ink-secondary)]">
+                  ${escapeHtml(a.dateFormatted)}
+                </td>
+                <td class="whitespace-nowrap px-4 py-3">
+                  <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--ink-primary)]">
+                    ${escapeHtml(revText)}
+                  </span>
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-[11px]">
+                  <a href="${escapeHtml(a.url)}" class="text-[var(--ink-secondary)] hover:text-[var(--accent-crimson)]">Gör</a>
+                  <span class="mx-1.5 text-[var(--rule-hairline)]">|</span>
+                  <a href="${escapeHtml(a.githubEditUrl)}" target="_blank" rel="noopener noreferrer" class="text-[var(--accent-crimson)] hover:underline">GitHub ↗</a>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('admin-article-search')?.addEventListener('input', renderArticlesTable);
+      document.getElementById('admin-article-category')?.addEventListener('change', renderArticlesTable);
+      document.getElementById('admin-article-status')?.addEventListener('change', renderArticlesTable);
+
+      // MDX Studio Logic
+      const stEl = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+      let slugManuallyEdited = false;
+
+      function yamlQuote(val: string): string {
+        return JSON.stringify(val);
+      }
+
+      function collectStudioData() {
+        const title = (stEl('st-title')?.value || '').trim();
+        const subtitle = (stEl('st-subtitle')?.value || '').trim();
+        const date = (stEl('st-date')?.value || new Date().toISOString().slice(0, 10)).trim();
+        const slug = (stEl('st-slug')?.value || '').trim();
+        const campus = stEl('st-campus')?.value || 'Ortak';
+        const category = stEl('st-category')?.value || 'Bilişsel Nörobilim';
+        const articleType = stEl('st-type')?.value || 'Literatür Derlemesi';
+        const series = stEl('st-series')?.value || '';
+        const brainFactsPillar = stEl('st-pillar')?.value || '';
+        const authors = Array.from(
+          document.querySelectorAll<HTMLInputElement>('input[name="st-authors"]:checked')
+        ).map((cb) => cb.value);
+        const tagsRaw = (stEl('st-tags')?.value || '').trim();
+        const tags = tagsRaw
+          ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean)
+          : [];
+        const summary = (stEl('st-summary')?.value || '').trim();
+        const coverImage = stEl('st-cover')?.value || '/images/articles/hipokampal-bellek-kapak.png';
+        const coverAlt = (stEl('st-cover-alt')?.value || '').trim();
+        const referencesRaw = (stEl('st-references')?.value || '').trim();
+        const references = referencesRaw
+          ? referencesRaw.split('\n').map((r) => r.trim()).filter(Boolean)
+          : [];
+        const featured = Boolean((document.getElementById('st-featured') as HTMLInputElement | null)?.checked);
+        const draft = Boolean((document.getElementById('st-draft') as HTMLInputElement | null)?.checked);
+        const body = stEl('st-body')?.value || '';
+
+        return {
+          title,
+          subtitle,
+          date,
+          slug,
+          campus,
+          category,
+          articleType,
+          series,
+          brainFactsPillar,
+          authors,
+          tags,
+          summary,
+          coverImage,
+          coverAlt,
+          references,
+          featured,
+          draft,
+          body,
+        };
+      }
+
+      function generateMdxOutput() {
+        const d = collectStudioData();
+        const lines = [
+          '---',
+          `title: ${yamlQuote(d.title || 'Başlıksız Makale')}`,
+        ];
+        if (d.subtitle) lines.push(`subtitle: ${yamlQuote(d.subtitle)}`);
+        lines.push(`authors: [${d.authors.map(yamlQuote).join(', ')}]`);
+        lines.push(`date: ${yamlQuote(d.date)}`);
+        lines.push(`campus: ${yamlQuote(d.campus)}`);
+        lines.push(`category: ${yamlQuote(d.category)}`);
+        lines.push(`articleType: ${yamlQuote(d.articleType)}`);
+        if (d.series) lines.push(`series: ${yamlQuote(d.series)}`);
+        if (d.brainFactsPillar) lines.push(`brainFactsPillar: ${yamlQuote(d.brainFactsPillar)}`);
+        lines.push(`tags: [${d.tags.map(yamlQuote).join(', ')}]`);
+        lines.push(`summary: ${yamlQuote(d.summary)}`);
+        lines.push(`coverImage: ${yamlQuote(d.coverImage)}`);
+        lines.push(`coverAlt: ${yamlQuote(d.coverAlt)}`);
+        if (d.references.length > 0) {
+          lines.push('references:');
+          d.references.forEach((ref) => lines.push(`  - ${yamlQuote(ref)}`));
+        } else {
+          lines.push('references: []');
+        }
+        lines.push(`featured: ${d.featured}`);
+        lines.push(`draft: ${d.draft}`);
+        lines.push('---', '', d.body.trim(), '');
+
+        const filename = `${d.slug.replace(/\.mdx$/, '') || `${d.date}-yeni-makale`}.mdx`;
+        return { mdx: lines.join('\n'), filename, data: d };
+      }
+
+      function updateStudioPreview() {
+        const { mdx, filename, data } = generateMdxOutput();
+        const previewEl = document.getElementById('studio-mdx-preview');
+        const targetPathEl = document.getElementById('studio-target-path');
+        const ghNewLink = document.getElementById('btn-studio-github-new') as HTMLAnchorElement | null;
+
+        if (previewEl) previewEl.textContent = mdx;
+        if (targetPathEl) targetPathEl.textContent = `content/articles/${filename}`;
+        if (ghNewLink) {
+          ghNewLink.href = `${GITHUB_REPO_URL}/new/${GITHUB_DEFAULT_BRANCH}/content/articles?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(mdx)}`;
+        }
+
+        // Real-time validate-content.mjs rules
+        const filenameRegex = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.mdx$/;
+        const checks = [
+          { ok: filenameRegex.test(filename), msg: 'Dosya adı YYYY-MM-DD-kisa-baslik.mdx biçiminde' },
+          { ok: data.title.length >= 5, msg: 'Başlık en az 5 karakter' },
+          { ok: data.authors.length >= 1, msg: 'En az 1 kayıtlı yazar seçildi' },
+          { ok: data.summary.length >= 20, msg: 'Özet en az 20 karakter' },
+          { ok: data.coverAlt.length >= 3, msg: 'Kapak görseli alt metni (coverAlt) girildi' },
+        ];
+        const allOk = checks.every((c) => c.ok);
+        const badge = document.getElementById('studio-valid-badge');
+        const list = document.getElementById('studio-validation-list');
+        if (badge) {
+          badge.textContent = allOk ? 'Şema Geçerli ✓' : 'Eksik Alanlar Var';
+          badge.className = allOk
+            ? 'rounded-[2px] bg-emerald-600/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400'
+            : 'rounded-[2px] bg-[var(--accent-crimson)]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[var(--accent-crimson)]';
+        }
+        if (list) {
+          list.innerHTML = checks
+            .map(
+              (c) =>
+                `<li class="${c.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--accent-crimson)]'}">${c.ok ? '✓' : '✗'} ${escapeHtml(c.msg)}</li>`
+            )
+            .join('');
+        }
+      }
+
+      stEl('st-title')?.addEventListener('input', () => {
+        if (!slugManuallyEdited) {
+          const title = stEl('st-title')?.value || '';
+          const date = stEl('st-date')?.value || new Date().toISOString().slice(0, 10);
+          const slugEl = stEl('st-slug');
+          if (slugEl) slugEl.value = `${date}-${slugifyTR(title) || 'yeni-makale'}`;
+        }
+        updateStudioPreview();
+      });
+
+      stEl('st-slug')?.addEventListener('input', () => {
+        slugManuallyEdited = true;
+        updateStudioPreview();
+      });
+
+      [
+        'st-subtitle',
+        'st-date',
+        'st-campus',
+        'st-category',
+        'st-type',
+        'st-series',
+        'st-pillar',
+        'st-tags',
+        'st-summary',
+        'st-cover',
+        'st-cover-alt',
+        'st-references',
+        'st-featured',
+        'st-draft',
+        'st-body',
+      ].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', updateStudioPreview);
+        document.getElementById(id)?.addEventListener('change', updateStudioPreview);
+      });
+
+      document.querySelectorAll<HTMLInputElement>('input[name="st-authors"]').forEach((cb) => {
+        cb.addEventListener('change', updateStudioPreview);
+      });
+
+      // Quick MDX Snippets
+      const snippets: Record<string, string> = {
+        h2: '\n\n## Yeni Alt Başlık\n\nParagraf metni...\n',
+        callout: '\n\n<Callout type="info" title="Önemli Not">\nBuraya bilimsel vurgu veya klinik not ekleyin.\n</Callout>\n',
+        math: '\n\n$$\nC_m \\frac{dV}{dt} = -I_{ion} + I_{ext}\n$$\n',
+        table: '\n\n| Yöntem | Uzamsal Çözünürlük | Zamansal Çözünürlük |\n| --- | --- | --- |\n| fMRI | Yüksek (~1 mm) | Düşük (~1 sn) |\n| EEG | Düşük (~cm) | Yüksek (~ms) |\n',
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('[data-mdx-snippet]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.mdxSnippet;
+          const bodyEl = stEl('st-body') as HTMLTextAreaElement | null;
+          if (!key || !bodyEl || !snippets[key]) return;
+          bodyEl.value += snippets[key];
+          bodyEl.focus();
+          updateStudioPreview();
+        });
+      });
+
+      // Download & Copy MDX
+      function triggerDownload(filename: string, content: string, mime: string) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-studio-download')?.addEventListener('click', () => {
+        const { mdx, filename } = generateMdxOutput();
+        triggerDownload(filename, mdx, 'text/markdown;charset=utf-8');
+        showToast(`${filename} indirildi.`);
+      });
+
+      document.getElementById('btn-studio-copy')?.addEventListener('click', async () => {
+        const { mdx } = generateMdxOutput();
+        try {
+          await navigator.clipboard.writeText(mdx);
+          showToast('MDX içeriği panoya kopyalandı.');
+        } catch {
+          showToast('Kopyalama başarısız oldu.');
+        }
+      });
+
+      // Local Studio Drafts
+      function getDrafts(): EditorialDraft[] {
+        return readJSON<EditorialDraft[]>(STORAGE_KEYS.ADMIN_DRAFTS, []);
+      }
+
+      function renderDrafts() {
+        const listEl = document.getElementById('studio-drafts-list');
+        const countEl = document.getElementById('studio-drafts-count');
+        if (!listEl || !countEl) return;
+        const drafts = getDrafts();
+        countEl.textContent = String(drafts.length);
+        if (drafts.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-[var(--ink-muted)]">Henüz yerel taslak kaydedilmedi.</p>`;
+          return;
+        }
+        listEl.innerHTML = drafts
+          .map(
+            (d) => `
+            <div class="flex items-center justify-between gap-2 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs">
+              <div class="min-w-0">
+                <p class="truncate font-semibold text-[var(--ink-primary)]">${escapeHtml(d.title || 'Başlıksız Taslak')}</p>
+                <p class="font-mono text-[10px] text-[var(--ink-muted)]">${escapeHtml(d.slug)}</p>
+              </div>
+              <div class="flex shrink-0 gap-1.5">
+                <button type="button" data-load-draft="${escapeHtml(d.id)}" class="cursor-pointer font-mono text-[10px] text-[var(--accent-crimson)] hover:underline">Yükle</button>
+                <button type="button" data-del-draft="${escapeHtml(d.id)}" class="cursor-pointer font-mono text-[10px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)]">Sil</button>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        listEl.querySelectorAll<HTMLButtonElement>('[data-load-draft]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = getDrafts().find((d) => d.id === btn.dataset.loadDraft);
+            if (!target) return;
+            const setV = (id: string, val: string) => {
+              const el = stEl(id);
+              if (el) el.value = val;
+            };
+            setV('st-title', target.title);
+            setV('st-subtitle', target.subtitle);
+            setV('st-date', target.date);
+            setV('st-slug', target.slug);
+            setV('st-campus', target.campus);
+            setV('st-category', target.category);
+            setV('st-type', target.articleType);
+            setV('st-series', target.series);
+            setV('st-pillar', target.brainFactsPillar);
+            setV('st-tags', target.tags);
+            setV('st-summary', target.summary);
+            setV('st-cover', target.coverImage);
+            setV('st-cover-alt', target.coverAlt);
+            setV('st-references', target.references);
+            setV('st-body', target.body);
+            const featEl = document.getElementById('st-featured') as HTMLInputElement | null;
+            const draftEl = document.getElementById('st-draft') as HTMLInputElement | null;
+            if (featEl) featEl.checked = target.featured;
+            if (draftEl) draftEl.checked = target.draft;
+            document.querySelectorAll<HTMLInputElement>('input[name="st-authors"]').forEach((cb) => {
+              cb.checked = target.authors.includes(cb.value);
+            });
+            slugManuallyEdited = true;
+            updateStudioPreview();
+            showToast('Taslak stüdyoya yüklendi.');
+          });
+        });
+
+        listEl.querySelectorAll<HTMLButtonElement>('[data-del-draft]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            writeJSON(
+              STORAGE_KEYS.ADMIN_DRAFTS,
+              getDrafts().filter((d) => d.id !== btn.dataset.delDraft)
+            );
+            renderDrafts();
+            showToast('Taslak silindi.');
+          });
+        });
+      }
+
+      document.getElementById('btn-studio-save-draft')?.addEventListener('click', () => {
+        const d = collectStudioData();
+        const drafts = getDrafts();
+        drafts.unshift({
+          id: `draft-${Date.now()}`,
+          title: d.title,
+          subtitle: d.subtitle,
+          slug: d.slug,
+          date: d.date,
+          campus: d.campus,
+          category: d.category,
+          articleType: d.articleType,
+          series: d.series,
+          brainFactsPillar: d.brainFactsPillar,
+          authors: d.authors,
+          tags: d.tags.join(', '),
+          summary: d.summary,
+          coverImage: d.coverImage,
+          coverAlt: d.coverAlt,
+          references: d.references.join('\n'),
+          featured: d.featured,
+          draft: d.draft,
+          body: d.body,
+          savedAt: new Date().toISOString(),
+        });
+        writeJSON(STORAGE_KEYS.ADMIN_DRAFTS, drafts);
+        renderDrafts();
+        showToast('Makale taslağı yerel tarayıcıya kaydedildi.');
+      });
+
+      document.getElementById('btn-studio-reset')?.addEventListener('click', () => {
+        slugManuallyEdited = false;
+        ['st-title', 'st-subtitle', 'st-slug', 'st-tags', 'st-summary', 'st-cover-alt', 'st-references'].forEach(
+          (id) => {
+            const el = stEl(id);
+            if (el) el.value = '';
+          }
+        );
+        document.querySelectorAll<HTMLInputElement>('input[name="st-authors"]').forEach((cb) => {
+          cb.checked = false;
+        });
+        updateStudioPreview();
+      });
+
+      // GitHub API Helper
+      function getGitHubCfg(): GitHubConfig {
+        return readJSON<GitHubConfig>(STORAGE_KEYS.ADMIN_GITHUB_CFG, {
+          owner: GITHUB_REPO_OWNER,
+          repo: GITHUB_REPO_NAME,
+          branch: GITHUB_DEFAULT_BRANCH,
+          token: '',
+        });
+      }
+
+      function syncGitHubStatusUI() {
+        const cfg = getGitHubCfg();
+        const statusEl = document.getElementById('admin-github-status');
+        if (statusEl) {
+          statusEl.textContent = cfg.token
+            ? `GitHub API: Bağlı (${cfg.owner}/${cfg.repo}@${cfg.branch})`
+            : 'GitHub API: Bağlı Değil (İndirme / PR Modu)';
+        }
+        const setV = (id: string, val: string) => {
+          const el = document.getElementById(id) as HTMLInputElement | null;
+          if (el) el.value = val;
+        };
+        setV('gh-owner', cfg.owner);
+        setV('gh-repo', cfg.repo);
+        setV('gh-branch', cfg.branch);
+        setV('gh-token', cfg.token);
+      }
+
+      async function pushFileToGitHub(repoPath: string, content: string, commitMessage: string) {
+        const cfg = getGitHubCfg();
+        if (!cfg.token) {
+          showToast('Önce "GitHub Entegrasyonu" sekmesinden GitHub Token girin.');
+          switchTab('github');
+          return;
+        }
+        try {
+          const bytes = new TextEncoder().encode(content);
+          let binary = '';
+          bytes.forEach((b) => {
+            binary += String.fromCharCode(b);
+          });
+          const encoded = btoa(binary);
+          const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${repoPath}`;
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${cfg.token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              message: commitMessage,
+              content: encoded,
+              branch: cfg.branch,
+            }),
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.message || `HTTP ${res.status}`);
+          }
+          showToast(`Başarılı! "${repoPath}" GitHub deposuna (${cfg.branch}) gönderildi.`);
+        } catch (err) {
+          showToast(`GitHub API hatası: ${err instanceof Error ? err.message : 'Bilinmeyen hata'}`);
+        }
+      }
+
+      document.getElementById('btn-studio-github-push')?.addEventListener('click', () => {
+        const { mdx, filename, data } = generateMdxOutput();
+        pushFileToGitHub(
+          `content/articles/${filename}`,
+          mdx,
+          `feat(content): yeni makale ekle - ${data.title || filename}`
+        );
+      });
+
+      document.getElementById('github-cfg-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cfg: GitHubConfig = {
+          owner: ((document.getElementById('gh-owner') as HTMLInputElement | null)?.value || GITHUB_REPO_OWNER).trim(),
+          repo: ((document.getElementById('gh-repo') as HTMLInputElement | null)?.value || GITHUB_REPO_NAME).trim(),
+          branch: ((document.getElementById('gh-branch') as HTMLInputElement | null)?.value || GITHUB_DEFAULT_BRANCH).trim(),
+          token: ((document.getElementById('gh-token') as HTMLInputElement | null)?.value || '').trim(),
+        };
+        writeJSON(STORAGE_KEYS.ADMIN_GITHUB_CFG, cfg);
+        syncGitHubStatusUI();
+        showToast('GitHub API ayarları tarayıcıya kaydedildi.');
+      });
+
+      document.getElementById('btn-gh-clear')?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_GITHUB_CFG);
+        syncGitHubStatusUI();
+        showToast('GitHub Token temizlendi.');
+      });
+
+      document.getElementById('btn-gh-test')?.addEventListener('click', async () => {
+        const cfg = getGitHubCfg();
+        if (!cfg.token) {
+          showToast('Test etmek için önce bir GitHub Token kaydedin.');
+          return;
+        }
+        try {
+          const res = await fetch(
+            `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${cfg.token}`,
+                Accept: 'application/vnd.github+json',
+              },
+            }
+          );
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const repoData = await res.json();
+          showToast(`Bağlantı başarılı: ${repoData.full_name} (Varsayılan dal: ${repoData.default_branch})`);
+        } catch (err) {
+          showToast(`Bağlantı başarısız: ${err instanceof Error ? err.message : 'Hata'}`);
+        }
+      });
+
+      // JSON Builder (Author / Event / ICYMI)
+      const jsonTypeEl = document.getElementById('json-builder-type') as HTMLSelectElement | null;
+      const jsonFieldsEl = document.getElementById('json-builder-fields');
+      const jsonOutEl = document.getElementById('json-builder-output');
+      const jsonFileEl = document.getElementById('json-builder-filename');
+
+      function renderJsonBuilderFields() {
+        if (!jsonFieldsEl || !jsonTypeEl) return;
+        const t = jsonTypeEl.value;
+        const inputCls =
+          'mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]';
+        const labelCls = 'block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]';
+
+        if (t === 'author') {
+          jsonFieldsEl.innerHTML = `
+            <div><label class="${labelCls}">Ad Soyad *</label><input id="jb-name" class="${inputCls}" value="Yeni Yazar" /></div>
+            <div><label class="${labelCls}">Rol *</label><input id="jb-role" class="${inputCls}" value="Yazar & Araştırmacı" /></div>
+            <div><label class="${labelCls}">Bölüm *</label><input id="jb-dept" class="${inputCls}" value="Tıp Fakültesi" /></div>
+            <div><label class="${labelCls}">Sınıf / Unvan *</label><input id="jb-grade" class="${inputCls}" value="3. Sınıf" /></div>
+            <div><label class="${labelCls}">Yerleşke *</label><select id="jb-campus" class="${inputCls}"><option>Beytepe</option><option>Sıhhiye</option><option>Ortak</option></select></div>
+            <div class="flex items-end pb-1.5"><label class="flex items-center gap-2 text-xs"><input type="checkbox" id="jb-board" class="accent-[var(--accent-crimson)]" /> Yayın Kurulu Üyesi</label></div>
+            <div class="sm:col-span-2"><label class="${labelCls}">Biyografi *</label><textarea id="jb-bio" rows="2" class="${inputCls}">Hacettepe Üniversitesi Nörobilim Topluluğu yazarı.</textarea></div>
+          `;
+        } else if (t === 'event') {
+          jsonFieldsEl.innerHTML = `
+            <div class="sm:col-span-2"><label class="${labelCls}">Etkinlik Başlığı *</label><input id="jb-title" class="${inputCls}" value="HÜNÖR Nörobilim Semineri" /></div>
+            <div><label class="${labelCls}">Tür *</label><select id="jb-etype" class="${inputCls}"><option>Seminer</option><option>Sempozyum</option><option>Okuma Grubu</option><option>Atölye</option></select></div>
+            <div><label class="${labelCls}">Tarih *</label><input type="date" id="jb-date" class="${inputCls}" value="${new Date().toISOString().slice(0, 10)}" /></div>
+            <div><label class="${labelCls}">Saat *</label><input id="jb-time" class="${inputCls}" value="17:30" /></div>
+            <div><label class="${labelCls}">Konum *</label><input id="jb-loc" class="${inputCls}" value="Beytepe Kongre Merkezi" /></div>
+            <div><label class="${labelCls}">Yerleşke *</label><select id="jb-campus" class="${inputCls}"><option>Beytepe</option><option>Sıhhiye</option><option>Ortak</option></select></div>
+            <div><label class="${labelCls}">Konuşmacı *</label><input id="jb-speaker" class="${inputCls}" value="Prof. Dr. Konuşmacı" /></div>
+            <div class="sm:col-span-2"><label class="${labelCls}">Özet *</label><textarea id="jb-summary" rows="2" class="${inputCls}">Etkinlik özeti ve gündem başlıkları.</textarea></div>
+          `;
+        } else {
+          jsonFieldsEl.innerHTML = `
+            <div class="sm:col-span-2"><label class="${labelCls}">Türkçe Başlık *</label><input id="jb-title" class="${inputCls}" value="Yeni Nörobilim Bulgusu Özeti" /></div>
+            <div class="sm:col-span-2"><label class="${labelCls}">Orijinal Makale Başlığı *</label><input id="jb-orig" class="${inputCls}" value="Original Paper Title" /></div>
+            <div><label class="${labelCls}">Dergi *</label><input id="jb-journal" class="${inputCls}" value="Nature Neuroscience" /></div>
+            <div><label class="${labelCls}">DOI *</label><input id="jb-doi" class="${inputCls}" value="10.1038/s41593-026-00000-0" /></div>
+            <div><label class="${labelCls}">Tarih *</label><input type="date" id="jb-date" class="${inputCls}" value="${new Date().toISOString().slice(0, 10)}" /></div>
+            <div><label class="${labelCls}">Yerleşke *</label><select id="jb-campus" class="${inputCls}"><option>Ortak</option><option>Beytepe</option><option>Sıhhiye</option></select></div>
+            <div class="sm:col-span-2"><label class="${labelCls}">Ana Çıkarım (Takeaway) *</label><textarea id="jb-takeaway" rows="2" class="${inputCls}">Çalışmanın tek cümlelik ana bulgusu.</textarea></div>
+          `;
+        }
+
+        jsonFieldsEl.querySelectorAll('input, select, textarea').forEach((el) => {
+          el.addEventListener('input', updateJsonBuilderOutput);
+          el.addEventListener('change', updateJsonBuilderOutput);
+        });
+        updateJsonBuilderOutput();
+      }
+
+      function buildJsonContent() {
+        const t = jsonTypeEl?.value || 'author';
+        const val = (id: string) =>
+          ((document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null)?.value || '').trim();
+
+        if (t === 'author') {
+          const name = val('jb-name') || 'yeni-yazar';
+          const obj = {
+            name,
+            role: val('jb-role') || 'Yazar',
+            department: val('jb-dept') || 'Nörobilim',
+            grade: val('jb-grade') || 'Lisans',
+            campus: val('jb-campus') || 'Beytepe',
+            bio: val('jb-bio') || 'HÜNÖR yazarı.',
+            interests: ['Bilişsel Nörobilim'],
+            editorialBoard: Boolean((document.getElementById('jb-board') as HTMLInputElement | null)?.checked),
+          };
+          const filename = `${slugifyTR(name) || 'yeni-yazar'}.json`;
+          return { folder: 'content/authors', filename, json: JSON.stringify(obj, null, 2) };
+        }
+
+        if (t === 'event') {
+          const title = val('jb-title') || 'yeni-etkinlik';
+          const date = val('jb-date') || new Date().toISOString().slice(0, 10);
+          const obj = {
+            title,
+            type: val('jb-etype') || 'Seminer',
+            date,
+            time: val('jb-time') || '17:30',
+            location: val('jb-loc') || 'Beytepe',
+            campus: val('jb-campus') || 'Beytepe',
+            speaker: val('jb-speaker') || 'Konuşmacı',
+            summary: val('jb-summary') || 'Etkinlik özeti.',
+            coverImage: '/images/articles/sempozyum-banner.png',
+            status: 'Yaklaşan',
+          };
+          const filename = `${date}-${slugifyTR(title) || 'etkinlik'}.json`;
+          return { folder: 'content/events', filename, json: JSON.stringify(obj, null, 2) };
+        }
+
+        const title = val('jb-title') || 'icymi-ozeti';
+        const date = val('jb-date') || new Date().toISOString().slice(0, 10);
+        const obj = {
+          title,
+          originalTitle: val('jb-orig') || title,
+          journal: val('jb-journal') || 'Nature Neuroscience',
+          year: Number(date.slice(0, 4)) || 2026,
+          doi: val('jb-doi') || '10.1038/example',
+          date,
+          category: 'Bilişsel Nörobilim',
+          campus: val('jb-campus') || 'Ortak',
+          takeaway: val('jb-takeaway') || 'Ana çıkarım.',
+          keyFindings: ['Birinci temel bulgu', 'İkinci temel bulgu'],
+          whyItMatters: 'Nörobilim literatürü ve klinik uygulamalar açısından önemi.',
+        };
+        const filename = `${date.slice(0, 7)}-icymi-${slugifyTR(title) || 'ozet'}.json`;
+        return { folder: 'content/icymi', filename, json: JSON.stringify(obj, null, 2) };
+      }
+
+      function updateJsonBuilderOutput() {
+        const { folder, filename, json } = buildJsonContent();
+        if (jsonOutEl) jsonOutEl.textContent = json;
+        if (jsonFileEl) jsonFileEl.textContent = `${folder}/${filename}`;
+      }
+
+      jsonTypeEl?.addEventListener('change', renderJsonBuilderFields);
+
+      document.getElementById('btn-json-download')?.addEventListener('click', () => {
+        const { filename, json } = buildJsonContent();
+        triggerDownload(filename, json, 'application/json;charset=utf-8');
+        showToast(`${filename} indirildi.`);
+      });
+
+      document.getElementById('btn-json-copy')?.addEventListener('click', async () => {
+        const { json } = buildJsonContent();
+        try {
+          await navigator.clipboard.writeText(json);
+          showToast('JSON panoya kopyalandı.');
+        } catch {
+          showToast('Kopyalama başarısız oldu.');
+        }
+      });
+
+      document.getElementById('btn-json-github-push')?.addEventListener('click', () => {
+        const { folder, filename, json } = buildJsonContent();
+        pushFileToGitHub(`${folder}/${filename}`, json, `feat(content): ${folder}/${filename} eklendi`);
+      });
+
+      // Reviews Tab
+      function renderReviewsList() {
+        const listEl = document.getElementById('admin-reviews-list');
+        if (!listEl) return;
+        const reviews = getReviews();
+        const entries = Object.entries(reviews);
+        if (entries.length === 0) {
+          listEl.innerHTML = `
+            <div class="rounded-[2px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 text-center text-xs text-[var(--ink-muted)]">
+              Henüz editoryal inceleme notu eklenmedi. Sol formdan herhangi bir makale için hakemlik durumu ekleyebilirsiniz.
+            </div>
+          `;
+          return;
+        }
+        listEl.innerHTML = entries
+          .map(([slug, rec]) => {
+            const art = articleMap.get(slug);
+            return `
+              <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-serif text-base font-bold text-[var(--ink-primary)]">${escapeHtml(art?.title || slug)}</p>
+                    <p class="font-mono text-[10px] text-[var(--ink-muted)]">Editör: ${escapeHtml(rec.reviewer)} · ${new Date(rec.updatedAt).toLocaleDateString('tr-TR')}</p>
+                  </div>
+                  <span class="rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--accent-crimson)]">
+                    ${escapeHtml(statusLabels[rec.status])}
+                  </span>
+                </div>
+                ${rec.note ? `<p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">${escapeHtml(rec.note)}</p>` : ''}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('review-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const slug = (document.getElementById('rev-article') as HTMLSelectElement | null)?.value;
+        const status = (document.getElementById('rev-status') as HTMLSelectElement | null)
+          ?.value as EditorialReviewRecord['status'];
+        const note = ((document.getElementById('rev-note') as HTMLTextAreaElement | null)?.value || '').trim();
+        if (!slug) return;
+        const reviews = getReviews();
+        const session = getSession();
+        reviews[slug] = {
+          status,
+          reviewer: session?.name || 'Editör',
+          note,
+          updatedAt: new Date().toISOString(),
+        };
+        writeJSON(STORAGE_KEYS.ADMIN_REVIEWS, reviews);
+        renderReviewsList();
+        renderArticlesTable();
+        showToast('Editoryal inceleme kaydı güncellendi.');
+      });
+
+      document.getElementById('btn-export-reviews')?.addEventListener('click', () => {
+        const reviews = getReviews();
+        triggerDownload(
+          `hunor-editoryal-incelemeler-${new Date().toISOString().slice(0, 10)}.json`,
+          JSON.stringify(reviews, null, 2),
+          'application/json;charset=utf-8'
+        );
+        showToast('Editoryal inceleme kayıtları JSON olarak indirildi.');
+      });
+
+      // Init
+      syncGateUI();
+      renderArticlesTable();
+      updateStudioPreview();
+      renderDrafts();
+      renderJsonBuilderFields();
+      renderReviewsList();
+    })();
+  </script>
+</BaseLayout>

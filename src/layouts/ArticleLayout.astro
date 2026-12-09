@@ -910,5 +910,26 @@ const scholarMeta = {
         window.print();
       });
     }
+
+    // 8. Record article visit in reader history ('hunor-read-articles')
+    try {
+      var bmEl = document.querySelector('[data-bookmark-btn][data-article-id]');
+      var currentSlug = bmEl ? bmEl.getAttribute('data-article-id') : null;
+      if (currentSlug) {
+        var rawHist = localStorage.getItem('hunor-read-articles');
+        var hist = rawHist ? JSON.parse(rawHist) : [];
+        if (!Array.isArray(hist)) hist = [];
+        hist = hist.filter(function (item) {
+          return item && item.slug !== currentSlug;
+        });
+        hist.unshift({
+          slug: currentSlug,
+          readAt: new Date().toISOString(),
+          completed: false,
+        });
+        if (hist.length > 100) hist = hist.slice(0, 100);
+        localStorage.setItem('hunor-read-articles', JSON.stringify(hist));
+      }
+    } catch (e) {}
   })();
 </script>

@@ -1,0 +1,1624 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../utils/categories';
+import { formatDateTR } from '../../utils/formatDate';
+import { getReadingTime } from '../../utils/readingTime';
+import { withBase } from '../../utils/url';
+import { FLASHCARDS, FLASHCARD_DECKS } from '../../data/flashcards';
+
+const allArticles = (await getCollection('articles'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const allAuthors = await getCollection('authors');
+const authorMap = new Map(allAuthors.map((a) => [a.id, a.data.name]));
+
+const upcomingEvents = (await getCollection('events'))
+  .filter((e) => e.data.status === 'Yaklaşan')
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
+  .slice(0, 3);
+
+const articlesPayload = allArticles.map((article) => {
+  const rt = getReadingTime(article.body || '');
+  return {
+    slug: article.id,
+    title: article.data.title,
+    subtitle: article.data.subtitle || '',
+    category: article.data.category,
+    campus: article.data.campus,
+    articleType: article.data.articleType,
+    date: article.data.date.toISOString(),
+    dateFormatted: formatDateTR(article.data.date),
+    readingMinutes: rt.minutes,
+    readingText: rt.text,
+    summary: article.data.summary,
+    coverImage: withBase(article.data.coverImage),
+    authors: article.data.authors.map((id) => authorMap.get(id) || id),
+    url: withBase(`/makaleler/${article.id}`),
+  };
+});
+
+const decksPayload = FLASHCARD_DECKS.filter((d) => d.id !== 'all').map((deck) => {
+  const cards = FLASHCARDS.filter((c) => c.deck === deck.id);
+  return {
+    id: deck.id,
+    label: deck.label,
+    description: deck.description,
+    cardIds: cards.map((c) => c.id),
+    total: cards.length,
+  };
+});
+
+const categoriesPayload = CATEGORIES.map((c) => ({
+  name: c.name,
+  shortName: c.shortName,
+  slug: c.slug,
+  accentColor: c.accentColor,
+}));
+---
+
+<BaseLayout
+  title="Okuyucu Üye Paneli | HÜNÖR Yayın"
+  description="HÜNÖR Yayın okuyucu üye paneli: okuma listeniz, okuma geçmişiniz, kişisel makale notlarınız, flashcard ilerlemeniz ve okuma tercihleriniz."
+  canonicalPath="/uye-paneli"
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <!-- Editorial Masthead Header -->
+    <header class="editorial-rule-strong pb-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="kicker">Okuyucu Üye Paneli</span>
+            <span class="font-mono text-[11px] text-[var(--ink-muted)]">·</span>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Kişisel Çalışma Masası
+            </span>
+          </div>
+          <h1 class="font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+            Okuyucu Üye Alanı
+          </h1>
+          <p class="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Kaydettiğiniz makaleleri, okuma geçmişinizi, kişisel çalışma notlarınızı ve flashcard
+            ilerlemenizi tek bir yerden takip edin. Tüm verileriniz tarayıcınızda saklanır ve JSON olarak
+            cihazlar arası taşınabilir.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href={withBase('/makaleler')}
+            class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)]"
+          >
+            Makaleleri Keşfet →
+          </a>
+          <a
+            href={withBase('/admin')}
+            class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          >
+            Yayıncı Paneli
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Member Identity Banner (Guest vs Signed-In) -->
+    <section
+      id="member-identity-banner"
+      class="mt-6 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5"
+    >
+      <!-- Guest Prompt -->
+      <div id="member-guest-state" class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-start gap-3.5">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-[var(--surface-subtle)] font-serif text-lg font-bold text-[var(--accent-crimson)]"
+          >
+            HÜ
+          </div>
+          <div>
+            <p class="font-serif text-lg font-bold text-[var(--ink-primary)]">
+              Misafir Okuyucu Olarak Geziniyorsunuz
+            </p>
+            <p class="mt-0.5 text-sm text-[var(--ink-secondary)]">
+              Ücretsiz bir okuyucu profili oluşturarak ilgi alanlarınıza göre makale önerileri, haftalık
+              okuma hedefi ve HÜNÖR okuyucu rozetleri kazanın.
+            </p>
+          </div>
+        </div>
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btn-open-register"
+            class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+          >
+            Üye Profili Oluştur
+          </button>
+          <button
+            type="button"
+            id="btn-demo-member"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)]"
+          >
+            Örnek Üye ile Dene
+          </button>
+        </div>
+      </div>
+
+      <!-- Signed-In Profile Summary -->
+      <div id="member-signed-state" class="hidden flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-start gap-4">
+          <div
+            id="member-avatar-initials"
+            class="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] font-serif text-xl font-bold text-[var(--accent-crimson)]"
+          >
+            ÜY
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="member-display-name" class="font-serif text-xl font-bold text-[var(--ink-primary)]">
+                Üye Adı
+              </h2>
+              <span
+                id="member-display-handle"
+                class="font-mono text-xs text-[var(--ink-muted)]"
+              >
+                @uye
+              </span>
+              <span
+                id="member-display-campus"
+                class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-primary)]"
+              >
+                Beytepe
+              </span>
+            </div>
+            <p id="member-display-meta" class="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              Lisans Öğrencisi · Nörobilim
+            </p>
+            <div id="member-display-interests" class="mt-2 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-switch-tab="settings"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)]"
+          >
+            Profili Düzenle
+          </button>
+          <button
+            type="button"
+            id="btn-member-logout"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--ink-muted)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          >
+            Çıkış Yap
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Tabs -->
+    <nav
+      aria-label="Üye paneli sekmeleri"
+      class="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-b border-[var(--rule-hairline)]"
+    >
+      <button
+        type="button"
+        data-tab-btn="overview"
+        aria-selected="true"
+        class="member-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]"
+      >
+        Genel Bakış
+      </button>
+      <button
+        type="button"
+        data-tab-btn="bookmarks"
+        aria-selected="false"
+        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+      >
+        Okuma Listem (<span data-tab-count="bookmarks">0</span>)
+      </button>
+      <button
+        type="button"
+        data-tab-btn="history"
+        aria-selected="false"
+        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+      >
+        Okuma Geçmişi (<span data-tab-count="history">0</span>)
+      </button>
+      <button
+        type="button"
+        data-tab-btn="notes"
+        aria-selected="false"
+        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+      >
+        Notlarım (<span data-tab-count="notes">0</span>)
+      </button>
+      <button
+        type="button"
+        data-tab-btn="learning"
+        aria-selected="false"
+        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+      >
+        Flashcards
+      </button>
+      <button
+        type="button"
+        data-tab-btn="settings"
+        aria-selected="false"
+        class="member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+      >
+        Profil &amp; Tercihler
+      </button>
+    </nav>
+
+    <!-- Status Toast -->
+    <div
+      id="member-toast"
+      role="status"
+      aria-live="polite"
+      class="mt-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
+    ></div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div data-tab-panel="overview" class="mt-6 space-y-8">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Okuma Listem
+          </p>
+          <p id="kpi-bookmarks" class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+            0
+          </p>
+          <p class="mt-1 text-xs text-[var(--ink-secondary)]">Kaydedilen makale</p>
+        </div>
+        <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Okunan Makale
+          </p>
+          <p id="kpi-read" class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+            0
+          </p>
+          <p id="kpi-read-sub" class="mt-1 text-xs text-[var(--ink-secondary)]">Toplam arşivden</p>
+        </div>
+        <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Flashcard İlerlemesi
+          </p>
+          <p id="kpi-flashcards" class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+            0/{FLASHCARDS.length}
+          </p>
+          <p id="kpi-flashcards-pct" class="mt-1 text-xs text-[var(--ink-secondary)]">%0 tamamlandı</p>
+        </div>
+        <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Çalışma Notları
+          </p>
+          <p id="kpi-notes" class="mt-1 font-serif text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+            0
+          </p>
+          <p class="mt-1 text-xs text-[var(--ink-secondary)]">Kişisel makale notu</p>
+        </div>
+      </div>
+
+      <!-- Weekly Goal & Badges -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <span class="kicker">Haftalık Okuma Hedefi</span>
+            <span id="goal-progress-label" class="font-mono text-xs font-semibold text-[var(--ink-primary)]">
+              0 / 3 makale
+            </span>
+          </div>
+          <div class="mt-3 h-2.5 w-full overflow-hidden rounded-[2px] bg-[var(--surface-subtle)]">
+            <div
+              id="goal-progress-bar"
+              class="h-full bg-[var(--accent-crimson)] transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+          <p id="goal-progress-hint" class="mt-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            Son 7 gün içinde okuduğunuz makaleler haftalık hedefinize otomatik yansır.
+          </p>
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--rule-hairline)] pt-3">
+            <a
+              href={withBase('/makaleler')}
+              class="rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            >
+              Yeni Makale Oku
+            </a>
+            <button
+              type="button"
+              data-switch-tab="notes"
+              class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+            >
+              Hızlı Not Al
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-7">
+          <div class="flex items-center justify-between">
+            <span class="kicker">HÜNÖR Okuyucu Rozetleri</span>
+            <span id="badges-count-label" class="font-mono text-xs text-[var(--ink-muted)]">
+              0 / 6 kazanıldı
+            </span>
+          </div>
+          <div id="member-badges-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3"></div>
+        </div>
+      </div>
+
+      <!-- Personalized Recommendations -->
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
+          <div>
+            <span class="kicker">Kişiselleştirilmiş Seçki</span>
+            <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+              İlgi Alanlarınıza Göre Öneriler
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-switch-tab="settings"
+            class="cursor-pointer font-mono text-xs text-[var(--accent-crimson)] hover:underline"
+          >
+            İlgi alanlarını güncelle →
+          </button>
+        </div>
+        <div id="recommendations-grid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
+      </section>
+
+      <!-- Upcoming HÜNÖR Events -->
+      {
+        upcomingEvents.length > 0 && (
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
+              <div>
+                <span class="kicker">Topluluk Takvimi</span>
+                <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+                  Yaklaşan HÜNÖR Etkinlikleri
+                </h2>
+              </div>
+              <a
+                href={withBase('/etkinlikler')}
+                class="font-mono text-xs text-[var(--accent-crimson)] hover:underline"
+              >
+                Tüm etkinlikler →
+              </a>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {upcomingEvents.map((ev) => (
+                <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                      <span class="text-[var(--accent-crimson)]">{ev.data.type}</span>
+                      <span>{ev.data.campus}</span>
+                    </div>
+                    <h3 class="mt-2 font-serif text-lg font-bold text-[var(--ink-primary)]">
+                      {ev.data.title}
+                    </h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      {ev.data.summary}
+                    </p>
+                  </div>
+                  <div class="mt-4 flex items-center justify-between border-t border-[var(--rule-hairline)] pt-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    <span>{formatDateTR(ev.data.date)}</span>
+                    <span>{ev.data.time}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+
+    <!-- TAB 2: BOOKMARKS -->
+    <div data-tab-panel="bookmarks" class="mt-6 hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-[var(--ink-primary)]">Kaydedilen Makaleler</h2>
+          <p class="text-xs text-[var(--ink-secondary)]">
+            Makale kartlarında veya okuma sayfasında yer imine eklediğiniz yayınlar burada senkronize edilir.
+          </p>
+        </div>
+        <a
+          href={withBase('/makaleler?kaydedilenler=1')}
+          class="font-mono text-xs text-[var(--accent-crimson)] hover:underline"
+        >
+          Arşiv görünümünde aç →
+        </a>
+      </div>
+      <div id="bookmarks-list" class="space-y-3"></div>
+    </div>
+
+    <!-- TAB 3: READING HISTORY -->
+    <div data-tab-panel="history" class="mt-6 hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="space-y-4 lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-[var(--ink-primary)]">Okuma Geçmişi</h2>
+              <p class="text-xs text-[var(--ink-secondary)]">
+                Ziyaret ettiğiniz makaleler otomatik olarak kaydedilir; okundu durumunu işaretleyebilirsiniz.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="btn-clear-history"
+              class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-muted)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            >
+              Geçmişi Temizle
+            </button>
+          </div>
+          <div id="history-list" class="space-y-2.5"></div>
+        </div>
+
+        <aside class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-4">
+          <span class="kicker">Disiplin Dağılımı</span>
+          <h3 class="mt-1 font-serif text-lg font-bold text-[var(--ink-primary)]">
+            En Çok Okuduğunuz Alanlar
+          </h3>
+          <div id="history-category-bars" class="mt-4 space-y-3"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- TAB 4: PERSONAL NOTES -->
+    <div data-tab-panel="notes" class="mt-6 hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- New Note Form -->
+        <form
+          id="note-form"
+          class="space-y-4 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5 lg:col-span-5"
+        >
+          <div>
+            <span class="kicker">Yeni Çalışma Notu</span>
+            <h2 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+              Makale Notu Ekle
+            </h2>
+          </div>
+
+          <input type="hidden" id="note-edit-id" value="" />
+
+          <div>
+            <label for="note-article-select" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              İlgili Makale
+            </label>
+            <select
+              id="note-article-select"
+              required
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            >
+              <option value="__general__">Genel Nörobilim Notu</option>
+              {
+                articlesPayload.map((a) => (
+                  <option value={a.slug}>{a.title}</option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div>
+            <label for="note-content-input" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Notunuz
+            </label>
+            <textarea
+              id="note-content-input"
+              rows="6"
+              required
+              placeholder="Önemli bulgular, yöntem notları, okuma grubu soruları..."
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="submit"
+              id="note-submit-btn"
+              class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+            >
+              Notu Kaydet
+            </button>
+            <button
+              type="button"
+              id="note-cancel-edit"
+              class="hidden cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-3 py-2 font-mono text-xs text-[var(--ink-secondary)] hover:border-[var(--rule-strong)]"
+            >
+              Vazgeç
+            </button>
+          </div>
+        </form>
+
+        <!-- Saved Notes List -->
+        <div class="space-y-4 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-serif text-xl font-bold text-[var(--ink-primary)]">Kayıtlı Notlarım</h2>
+            <input
+              type="search"
+              id="note-search-input"
+              placeholder="Notlarda ara..."
+              class="w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none sm:w-56"
+            />
+          </div>
+          <div id="notes-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: FLASHCARDS & LEARNING -->
+    <div data-tab-panel="learning" class="mt-6 hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+        <div>
+          <span class="kicker">Aktif Hatırlama İlerlemesi</span>
+          <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+            Nörobilim Flashcards Durumu
+          </h2>
+          <p id="learning-summary-text" class="mt-1 text-sm text-[var(--ink-secondary)]">
+            Toplam {FLASHCARDS.length} çalışma kartından 0 tanesini öğrendiniz.
+          </p>
+        </div>
+        <a
+          href={withBase('/flashcards')}
+          class="rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+        >
+          Çalışmaya Devam Et →
+        </a>
+      </div>
+      <div id="learning-decks-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+    </div>
+
+    <!-- TAB 6: PROFILE & PREFERENCES -->
+    <div data-tab-panel="settings" class="mt-6 hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Profile Form -->
+        <form
+          id="member-profile-form"
+          class="space-y-4 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 lg:col-span-7"
+        >
+          <div>
+            <span class="kicker">Üyelik Bilgileri</span>
+            <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+              Okuyucu Profilini Düzenle
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="prof-name" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Ad Soyad *
+              </label>
+              <input
+                type="text"
+                id="prof-name"
+                required
+                placeholder="Örn. Deniz Yılmaz"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="prof-handle" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Kullanıcı Adı
+              </label>
+              <input
+                type="text"
+                id="prof-handle"
+                placeholder="deniz_noro"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="prof-email" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                E-posta (Opsiyonel)
+              </label>
+              <input
+                type="email"
+                id="prof-email"
+                placeholder="ad.soyad@hacettepe.edu.tr"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="prof-campus" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Yerleşke
+              </label>
+              <select
+                id="prof-campus"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              >
+                <option value="Beytepe">Beytepe Yerleşkesi</option>
+                <option value="Sıhhiye">Sıhhiye Yerleşkesi</option>
+                <option value="Diğer">Hacettepe Dışı / Misafir</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label for="prof-role" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Unvan / Statü
+              </label>
+              <select
+                id="prof-role"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              >
+                <option value="Lisans Öğrencisi">Lisans Öğrencisi</option>
+                <option value="Yüksek Lisans / Doktora">Yüksek Lisans / Doktora</option>
+                <option value="Akademisyen / Klinisyen">Akademisyen / Klinisyen</option>
+                <option value="Bağımsız Okuyucu">Bağımsız Okuyucu</option>
+              </select>
+            </div>
+            <div>
+              <label for="prof-department" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Bölüm / Alan
+              </label>
+              <input
+                type="text"
+                id="prof-department"
+                placeholder="Örn. Tıp / Psikoloji / Bilgisayar Müh."
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="prof-goal" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Haftalık Hedef (Makale)
+              </label>
+              <input
+                type="number"
+                id="prof-goal"
+                min="1"
+                max="30"
+                value="3"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <span class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              İlgi Alanları (Öneriler için)
+            </span>
+            <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {
+                CATEGORIES.map((cat) => (
+                  <label class="flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">
+                    <input
+                      type="checkbox"
+                      name="prof-interests"
+                      value={cat.name}
+                      class="accent-[var(--accent-crimson)]"
+                    />
+                    <span>{cat.name}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+          >
+            Profili Kaydet
+          </button>
+        </form>
+
+        <!-- Reading Preferences & Backup -->
+        <div class="space-y-6 lg:col-span-5">
+          <section class="space-y-4 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+            <div>
+              <span class="kicker">Okuma Deneyimi</span>
+              <h3 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+                Görünüm &amp; Tipografi Tercihleri
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-3">
+              <div>
+                <p class="text-sm font-medium text-[var(--ink-primary)]">Tema</p>
+                <p class="text-xs text-[var(--ink-muted)]">Archival Paper / Obsidian Print</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button
+                  type="button"
+                  data-pref-theme="light"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-3 py-1.5 font-mono text-xs text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+                >
+                  Açık
+                </button>
+                <button
+                  type="button"
+                  data-pref-theme="dark"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-3 py-1.5 font-mono text-xs text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+                >
+                  Koyu
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-3">
+              <div>
+                <p class="text-sm font-medium text-[var(--ink-primary)]">Makale Yazı Boyutu</p>
+                <p class="text-xs text-[var(--ink-muted)]">Uzun okuma metinleri için ölçek</p>
+              </div>
+              <select
+                id="pref-font-scale"
+                class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
+              >
+                <option value="0.9">Küçük (%90)</option>
+                <option value="1">Normal (%100)</option>
+                <option value="1.12">Büyük (%112)</option>
+                <option value="1.24">Çok Büyük (%124)</option>
+              </select>
+            </div>
+
+            <label class="flex cursor-pointer items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-[var(--ink-primary)]">Varsayılan Odak Modu</p>
+                <p class="text-xs text-[var(--ink-muted)]">Makale okurken kenar çubuğunu gizle</p>
+              </div>
+              <input type="checkbox" id="pref-focus-mode" class="h-4 w-4 accent-[var(--accent-crimson)]" />
+            </label>
+          </section>
+
+          <section class="space-y-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+            <div>
+              <span class="kicker">Veri Taşınabilirliği</span>
+              <h3 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+                Yedekle &amp; Geri Yükle
+              </h3>
+              <p class="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                Profilinizi, okuma listenizi, notlarınızı ve flashcard ilerlemenizi JSON olarak dışa
+                aktarıp başka bir cihazda içe aktarabilirsiniz.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                id="btn-export-member-data"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                JSON Yedeği İndir
+              </button>
+              <label class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">
+                JSON İçe Aktar
+                <input type="file" id="input-import-member-data" accept="application/json" class="hidden" />
+              </label>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server-side Payloads -->
+  <script type="application/json" id="member-articles-payload" set:html={JSON.stringify(articlesPayload)} />
+  <script type="application/json" id="member-decks-payload" set:html={JSON.stringify(decksPayload)} />
+  <script type="application/json" id="member-categories-payload" set:html={JSON.stringify(categoriesPayload)} />
+
+  <script>
+    import {
+      STORAGE_KEYS,
+      CUSTOM_EVENTS,
+      type MemberProfile,
+      type ReadArticleRecord,
+      type ArticleNote,
+    } from '../../utils/panelStorage';
+
+    interface ArticleSummary {
+      slug: string;
+      title: string;
+      subtitle: string;
+      category: string;
+      campus: string;
+      articleType: string;
+      date: string;
+      dateFormatted: string;
+      readingMinutes: number;
+      readingText: string;
+      summary: string;
+      coverImage: string;
+      authors: string[];
+      url: string;
+    }
+
+    interface DeckSummary {
+      id: string;
+      label: string;
+      description: string;
+      cardIds: string[];
+      total: number;
+    }
+
+    interface CategorySummary {
+      name: string;
+      shortName: string;
+      slug: string;
+      accentColor: string;
+    }
+
+    (function () {
+      const articlesEl = document.getElementById('member-articles-payload');
+      const decksEl = document.getElementById('member-decks-payload');
+      const categoriesEl = document.getElementById('member-categories-payload');
+      if (!articlesEl || !decksEl || !categoriesEl) return;
+
+      const articles: ArticleSummary[] = JSON.parse(articlesEl.textContent || '[]');
+      const decks: DeckSummary[] = JSON.parse(decksEl.textContent || '[]');
+      const categories: CategorySummary[] = JSON.parse(categoriesEl.textContent || '[]');
+      const articleMap = new Map(articles.map((a) => [a.slug, a]));
+
+      function readJSON<T>(key: string, fallback: T): T {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? (JSON.parse(raw) as T) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key: string, value: unknown) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // Ignore storage quota issues
+        }
+      }
+
+      function escapeHtml(str: string): string {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const toastEl = document.getElementById('member-toast');
+      let toastTimer: number | null = null;
+      function showToast(msg: string) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 3200);
+      }
+
+      function getProfile(): MemberProfile | null {
+        return readJSON<MemberProfile | null>(STORAGE_KEYS.MEMBER_PROFILE, null);
+      }
+
+      function getBookmarks(): string[] {
+        const list = readJSON<unknown>(STORAGE_KEYS.BOOKMARKS, []);
+        return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+      }
+
+      function setBookmarks(slugs: string[]) {
+        writeJSON(STORAGE_KEYS.BOOKMARKS, slugs);
+        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.BOOKMARKS_CHANGED));
+      }
+
+      function getReadHistory(): ReadArticleRecord[] {
+        const list = readJSON<unknown>(STORAGE_KEYS.READ_ARTICLES, []);
+        return Array.isArray(list) ? (list as ReadArticleRecord[]) : [];
+      }
+
+      function setReadHistory(list: ReadArticleRecord[]) {
+        writeJSON(STORAGE_KEYS.READ_ARTICLES, list);
+      }
+
+      function getNotes(): ArticleNote[] {
+        const list = readJSON<unknown>(STORAGE_KEYS.ARTICLE_NOTES, []);
+        return Array.isArray(list) ? (list as ArticleNote[]) : [];
+      }
+
+      function setNotes(list: ArticleNote[]) {
+        writeJSON(STORAGE_KEYS.ARTICLE_NOTES, list);
+      }
+
+      function getFlashcardsMastered(): string[] {
+        const list = readJSON<unknown>(STORAGE_KEYS.FLASHCARDS_MASTERED, []);
+        return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+      }
+
+      // Tab Switching
+      const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]'));
+      const tabPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-tab-panel]'));
+
+      function switchTab(tabId: string) {
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tabBtn === tabId;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'member-tab-btn cursor-pointer border-b-2 border-[var(--accent-crimson)] pb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]'
+            : 'member-tab-btn cursor-pointer border-b-2 border-transparent pb-2.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]';
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.tabPanel !== tabId);
+        });
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.tabBtn) switchTab(btn.dataset.tabBtn);
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-switch-tab]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const target = el.dataset.switchTab;
+          if (target) switchTab(target);
+        });
+      });
+
+      // Render Profile Banner & Form
+      function renderProfile() {
+        const profile = getProfile();
+        const guestEl = document.getElementById('member-guest-state');
+        const signedEl = document.getElementById('member-signed-state');
+        if (!guestEl || !signedEl) return;
+
+        if (!profile) {
+          guestEl.classList.remove('hidden');
+          guestEl.classList.add('flex');
+          signedEl.classList.add('hidden');
+          signedEl.classList.remove('flex');
+          return;
+        }
+
+        guestEl.classList.add('hidden');
+        guestEl.classList.remove('flex');
+        signedEl.classList.remove('hidden');
+        signedEl.classList.add('flex');
+
+        const initials = profile.name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((p) => p.charAt(0).toLocaleUpperCase('tr-TR'))
+          .join('');
+
+        const avatarEl = document.getElementById('member-avatar-initials');
+        const nameEl = document.getElementById('member-display-name');
+        const handleEl = document.getElementById('member-display-handle');
+        const campusEl = document.getElementById('member-display-campus');
+        const metaEl = document.getElementById('member-display-meta');
+        const interestsEl = document.getElementById('member-display-interests');
+
+        if (avatarEl) avatarEl.textContent = initials || 'ÜY';
+        if (nameEl) nameEl.textContent = profile.name;
+        if (handleEl) handleEl.textContent = profile.handle ? `@${profile.handle.replace(/^@/, '')}` : '';
+        if (campusEl) campusEl.textContent = profile.campus;
+        if (metaEl) {
+          metaEl.textContent = [profile.role, profile.department].filter(Boolean).join(' · ');
+        }
+        if (interestsEl) {
+          interestsEl.innerHTML = profile.interests
+            .map(
+              (interest) =>
+                `<span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">${escapeHtml(interest)}</span>`
+            )
+            .join('');
+        }
+
+        // Sync form inputs
+        const setVal = (id: string, val: string) => {
+          const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+          if (el) el.value = val;
+        };
+        setVal('prof-name', profile.name);
+        setVal('prof-handle', profile.handle);
+        setVal('prof-email', profile.email);
+        setVal('prof-campus', profile.campus);
+        setVal('prof-role', profile.role);
+        setVal('prof-department', profile.department);
+        setVal('prof-goal', String(profile.weeklyGoal || 3));
+
+        document.querySelectorAll<HTMLInputElement>('input[name="prof-interests"]').forEach((cb) => {
+          cb.checked = profile.interests.includes(cb.value);
+        });
+      }
+
+      // Render KPIs, Badges, Recommendations
+      function renderOverview() {
+        const profile = getProfile();
+        const bookmarks = getBookmarks().filter((s) => articleMap.has(s));
+        const history = getReadHistory().filter((h) => articleMap.has(h.slug));
+        const notes = getNotes();
+        const mastered = getFlashcardsMastered();
+        const totalCards = decks.reduce((acc, d) => acc + d.total, 0);
+
+        const setTxt = (id: string, txt: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        setTxt('kpi-bookmarks', String(bookmarks.length));
+        setTxt('kpi-read', String(history.length));
+        setTxt('kpi-read-sub', `${articles.length} yayından ${history.length} tanesi`);
+        setTxt('kpi-flashcards', `${mastered.length}/${totalCards}`);
+        const fcPct = totalCards > 0 ? Math.round((mastered.length / totalCards) * 100) : 0;
+        setTxt('kpi-flashcards-pct', `%${fcPct} tamamlandı`);
+        setTxt('kpi-notes', String(notes.length));
+
+        document.querySelectorAll<HTMLElement>('[data-tab-count="bookmarks"]').forEach((el) => {
+          el.textContent = String(bookmarks.length);
+        });
+        document.querySelectorAll<HTMLElement>('[data-tab-count="history"]').forEach((el) => {
+          el.textContent = String(history.length);
+        });
+        document.querySelectorAll<HTMLElement>('[data-tab-count="notes"]').forEach((el) => {
+          el.textContent = String(notes.length);
+        });
+
+        // Weekly goal
+        const goal = profile?.weeklyGoal || 3;
+        const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const readThisWeek = history.filter((h) => new Date(h.readAt).getTime() >= sevenDaysAgo).length;
+        const goalPct = Math.min(100, Math.round((readThisWeek / goal) * 100));
+        setTxt('goal-progress-label', `${readThisWeek} / ${goal} makale`);
+        const goalBar = document.getElementById('goal-progress-bar') as HTMLElement | null;
+        if (goalBar) goalBar.style.width = `${goalPct}%`;
+        setTxt(
+          'goal-progress-hint',
+          readThisWeek >= goal
+            ? 'Tebrikler! Bu haftaki nörobilim okuma hedefinize ulaştınız.'
+            : `Bu hafta hedefinize ulaşmak için ${goal - readThisWeek} makale daha okuyabilirsiniz.`
+        );
+
+        // Badges
+        const distinctCategories = new Set(
+          history.map((h) => articleMap.get(h.slug)?.category).filter(Boolean)
+        );
+        const badges = [
+          { title: 'Aktif Üye', desc: 'Okuyucu profili oluşturuldu', unlocked: Boolean(profile) },
+          { title: 'İlk Adım', desc: 'En az 1 makale okundu', unlocked: history.length >= 1 },
+          { title: 'Kitap Kurdu', desc: '3+ makale kaydedildi', unlocked: bookmarks.length >= 3 },
+          { title: 'Nöro-Kaşif', desc: '2+ farklı disiplinden okuma', unlocked: distinctCategories.size >= 2 },
+          { title: 'Not Tutucu', desc: 'İlk çalışma notu eklendi', unlocked: notes.length >= 1 },
+          { title: 'Flashcard Ustası', desc: '5+ flashcard öğrenildi', unlocked: mastered.length >= 5 },
+        ];
+        const unlockedCount = badges.filter((b) => b.unlocked).length;
+        setTxt('badges-count-label', `${unlockedCount} / ${badges.length} kazanıldı`);
+        const badgesGrid = document.getElementById('member-badges-grid');
+        if (badgesGrid) {
+          badgesGrid.innerHTML = badges
+            .map(
+              (b) => `
+              <div class="rounded-[2px] border p-2.5 ${
+                b.unlocked
+                  ? 'border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/[0.05]'
+                  : 'border-[var(--rule-hairline)] bg-[var(--surface-page)] opacity-60'
+              }">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-serif text-sm font-bold text-[var(--ink-primary)]">${escapeHtml(b.title)}</span>
+                  <span class="font-mono text-[10px] ${
+                    b.unlocked ? 'text-[var(--accent-crimson)] font-bold' : 'text-[var(--ink-muted)]'
+                  }">${b.unlocked ? '✓' : '○'}</span>
+                </div>
+                <p class="mt-1 text-[11px] leading-snug text-[var(--ink-muted)]">${escapeHtml(b.desc)}</p>
+              </div>
+            `
+            )
+            .join('');
+        }
+
+        // Personalized Recommendations
+        const readSlugs = new Set(history.map((h) => h.slug));
+        const interests = profile?.interests || [];
+        let recs = articles.filter((a) => !readSlugs.has(a.slug));
+        if (interests.length > 0) {
+          const matched = recs.filter((a) => interests.includes(a.category));
+          const others = recs.filter((a) => !interests.includes(a.category));
+          recs = [...matched, ...others];
+        }
+        const topRecs = recs.slice(0, 3);
+        const recsGrid = document.getElementById('recommendations-grid');
+        if (recsGrid) {
+          recsGrid.innerHTML = topRecs
+            .map(
+              (a) => `
+              <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 transition-colors hover:border-[var(--rule-strong)]">
+                <div>
+                  <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    <span class="truncate text-[var(--accent-crimson)]">${escapeHtml(a.category)}</span>
+                    <span class="shrink-0">${escapeHtml(a.readingText)}</span>
+                  </div>
+                  <h3 class="mt-2 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)]">
+                    <a href="${escapeHtml(a.url)}" class="hover:text-[var(--accent-crimson)]">${escapeHtml(a.title)}</a>
+                  </h3>
+                  <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">${escapeHtml(a.summary)}</p>
+                </div>
+                <div class="mt-4 flex items-center justify-between border-t border-[var(--rule-hairline)] pt-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                  <span>${escapeHtml(a.dateFormatted)}</span>
+                  <a href="${escapeHtml(a.url)}" class="font-semibold text-[var(--accent-crimson)] hover:underline">Oku →</a>
+                </div>
+              </article>
+            `
+            )
+            .join('');
+        }
+      }
+
+      // Render Bookmarks Tab
+      function renderBookmarks() {
+        const container = document.getElementById('bookmarks-list');
+        if (!container) return;
+        const slugs = getBookmarks();
+        const items = slugs.map((s) => articleMap.get(s)).filter((x): x is ArticleSummary => Boolean(x));
+
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-[2px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-8 text-center">
+              <p class="font-serif text-lg font-semibold text-[var(--ink-primary)]">Okuma listeniz henüz boş.</p>
+              <p class="mt-1 text-xs text-[var(--ink-secondary)]">Makalelerdeki "Kaydet" düğmesine tıklayarak burada kişisel okuma listenizi oluşturabilirsiniz.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const readSet = new Set(getReadHistory().map((h) => h.slug));
+        container.innerHTML = items
+          .map(
+            (a) => `
+            <div class="flex flex-col gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  <span class="text-[var(--accent-crimson)]">${escapeHtml(a.category)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(a.readingText)}</span>
+                  ${readSet.has(a.slug) ? '<span class="rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--ink-primary)]">Okundu ✓</span>' : ''}
+                </div>
+                <a href="${escapeHtml(a.url)}" class="mt-1 block font-serif text-lg font-bold text-[var(--ink-primary)] hover:text-[var(--accent-crimson)]">
+                  ${escapeHtml(a.title)}
+                </a>
+                <p class="mt-0.5 text-xs text-[var(--ink-secondary)]">${escapeHtml(a.authors.join(', '))} · ${escapeHtml(a.dateFormatted)}</p>
+              </div>
+              <div class="flex shrink-0 flex-wrap items-center gap-2">
+                <a href="${escapeHtml(a.url)}" class="rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]">
+                  Oku
+                </a>
+                <button type="button" data-mark-read="${escapeHtml(a.slug)}" class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]">
+                  ${readSet.has(a.slug) ? 'Okundu ✓' : 'Okundu İşaretle'}
+                </button>
+                <button type="button" data-remove-bookmark="${escapeHtml(a.slug)}" class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-muted)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]">
+                  Çıkar
+                </button>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        container.querySelectorAll<HTMLButtonElement>('[data-remove-bookmark]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slug = btn.dataset.removeBookmark;
+            if (!slug) return;
+            setBookmarks(getBookmarks().filter((s) => s !== slug));
+            renderAll();
+            showToast('Makale okuma listenizden çıkarıldı.');
+          });
+        });
+
+        container.querySelectorAll<HTMLButtonElement>('[data-mark-read]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slug = btn.dataset.markRead;
+            if (!slug) return;
+            const history = getReadHistory().filter((h) => h.slug !== slug);
+            history.unshift({ slug, readAt: new Date().toISOString(), completed: true });
+            setReadHistory(history);
+            renderAll();
+            showToast('Makale okundu olarak işaretlendi.');
+          });
+        });
+      }
+
+      // Render Reading History Tab
+      function renderHistory() {
+        const container = document.getElementById('history-list');
+        const barsEl = document.getElementById('history-category-bars');
+        if (!container || !barsEl) return;
+
+        const history = getReadHistory().filter((h) => articleMap.has(h.slug));
+        if (history.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-[2px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-8 text-center">
+              <p class="font-serif text-lg font-semibold text-[var(--ink-primary)]">Henüz okuma geçmişi kaydı yok.</p>
+              <p class="mt-1 text-xs text-[var(--ink-secondary)]">Bir makaleyi açtığınızda burada otomatik olarak listelenir.</p>
+            </div>
+          `;
+        } else {
+          container.innerHTML = history
+            .map((h) => {
+              const a = articleMap.get(h.slug)!;
+              const dateStr = new Date(h.readAt).toLocaleDateString('tr-TR', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              });
+              return `
+                <div class="flex flex-col gap-2 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                      <span class="text-[var(--accent-crimson)]">${escapeHtml(a.category)}</span>
+                      <span>·</span>
+                      <span>Son okuma: ${escapeHtml(dateStr)}</span>
+                    </div>
+                    <a href="${escapeHtml(a.url)}" class="mt-1 block font-serif text-base font-bold text-[var(--ink-primary)] hover:text-[var(--accent-crimson)]">
+                      ${escapeHtml(a.title)}
+                    </a>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2">
+                    <a href="${escapeHtml(a.url)}" class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3 py-1 font-mono text-[11px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">
+                      Tekrar Oku
+                    </a>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        // Category breakdown
+        const counts = new Map<string, number>();
+        history.forEach((h) => {
+          const cat = articleMap.get(h.slug)?.category;
+          if (cat) counts.set(cat, (counts.get(cat) || 0) + 1);
+        });
+        const total = Math.max(1, history.length);
+        barsEl.innerHTML = categories
+          .map((c) => {
+            const count = counts.get(c.name) || 0;
+            const pct = Math.round((count / total) * 100);
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-[var(--ink-primary)]">${escapeHtml(c.shortName)}</span>
+                  <span class="font-mono text-[11px] text-[var(--ink-muted)]">${count}</span>
+                </div>
+                <div class="mt-1 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--surface-subtle)]">
+                  <div class="h-full transition-all" style="width: ${history.length ? pct : 0}%; background-color: ${c.accentColor}"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Render Notes Tab
+      function renderNotes() {
+        const container = document.getElementById('notes-list');
+        const searchInput = document.getElementById('note-search-input') as HTMLInputElement | null;
+        if (!container) return;
+
+        const query = (searchInput?.value || '').trim().toLocaleLowerCase('tr-TR');
+        const notes = getNotes().filter((n) => {
+          if (!query) return true;
+          return (
+            n.articleTitle.toLocaleLowerCase('tr-TR').includes(query) ||
+            n.content.toLocaleLowerCase('tr-TR').includes(query)
+          );
+        });
+
+        if (notes.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-[2px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-8 text-center">
+              <p class="font-serif text-lg font-semibold text-[var(--ink-primary)]">Kayıtlı çalışma notu bulunamadı.</p>
+              <p class="mt-1 text-xs text-[var(--ink-secondary)]">Sol taraftaki formdan makalelere bağlı kendi akademik notlarınızı oluşturabilirsiniz.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = notes
+          .map((n) => {
+            const art = articleMap.get(n.slug);
+            const dateStr = new Date(n.updatedAt).toLocaleDateString('tr-TR', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            });
+            return `
+              <article class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-crimson)]">
+                      ${art ? `<a href="${escapeHtml(art.url)}" class="hover:underline">${escapeHtml(n.articleTitle)}</a>` : escapeHtml(n.articleTitle)}
+                    </p>
+                    <p class="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">Güncelleme: ${escapeHtml(dateStr)}</p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <button type="button" data-edit-note="${escapeHtml(n.id)}" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]">
+                      Düzenle
+                    </button>
+                    <button type="button" data-delete-note="${escapeHtml(n.id)}" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]">
+                      Sil
+                    </button>
+                  </div>
+                </div>
+                <p class="mt-2.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--ink-primary)]">${escapeHtml(n.content)}</p>
+              </article>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll<HTMLButtonElement>('[data-delete-note]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteNote;
+            if (!id) return;
+            setNotes(getNotes().filter((n) => n.id !== id));
+            renderAll();
+            showToast('Not silindi.');
+          });
+        });
+
+        container.querySelectorAll<HTMLButtonElement>('[data-edit-note]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.editNote;
+            const target = getNotes().find((n) => n.id === id);
+            if (!target) return;
+            const editIdEl = document.getElementById('note-edit-id') as HTMLInputElement | null;
+            const selectEl = document.getElementById('note-article-select') as HTMLSelectElement | null;
+            const contentEl = document.getElementById('note-content-input') as HTMLTextAreaElement | null;
+            const submitEl = document.getElementById('note-submit-btn');
+            const cancelEl = document.getElementById('note-cancel-edit');
+            if (editIdEl) editIdEl.value = target.id;
+            if (selectEl) selectEl.value = target.slug;
+            if (contentEl) {
+              contentEl.value = target.content;
+              contentEl.focus();
+            }
+            if (submitEl) submitEl.textContent = 'Notu Güncelle';
+            if (cancelEl) cancelEl.classList.remove('hidden');
+          });
+        });
+      }
+
+      // Render Learning / Flashcards Tab
+      function renderLearning() {
+        const masteredSet = new Set(getFlashcardsMastered());
+        const totalCards = decks.reduce((acc, d) => acc + d.total, 0);
+        const summaryEl = document.getElementById('learning-summary-text');
+        if (summaryEl) {
+          summaryEl.textContent = `Toplam ${totalCards} çalışma kartından ${masteredSet.size} tanesini öğrendiniz.`;
+        }
+
+        const grid = document.getElementById('learning-decks-grid');
+        if (!grid) return;
+        grid.innerHTML = decks
+          .map((deck) => {
+            const done = deck.cardIds.filter((id) => masteredSet.has(id)).length;
+            const pct = deck.total > 0 ? Math.round((done / deck.total) * 100) : 0;
+            return `
+              <div class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-serif text-lg font-bold text-[var(--ink-primary)]">${escapeHtml(deck.label)}</h3>
+                  <span class="font-mono text-xs font-semibold text-[var(--accent-crimson)]">${done}/${deck.total}</span>
+                </div>
+                <p class="mt-1 text-xs text-[var(--ink-secondary)]">${escapeHtml(deck.description)}</p>
+                <div class="mt-3 h-2 w-full overflow-hidden rounded-[2px] bg-[var(--surface-subtle)]">
+                  <div class="h-full bg-[var(--accent-crimson)] transition-all" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Sync Reader Prefs UI
+      function renderPreferences() {
+        const prefs = readJSON<{ fontScale?: number; focus?: boolean }>(STORAGE_KEYS.READER_PREFS, {});
+        const scaleEl = document.getElementById('pref-font-scale') as HTMLSelectElement | null;
+        const focusEl = document.getElementById('pref-focus-mode') as HTMLInputElement | null;
+        if (scaleEl) scaleEl.value = String(prefs.fontScale || 1);
+        if (focusEl) focusEl.checked = Boolean(prefs.focus);
+      }
+
+      function renderAll() {
+        renderProfile();
+        renderOverview();
+        renderBookmarks();
+        renderHistory();
+        renderNotes();
+        renderLearning();
+        renderPreferences();
+      }
+
+      // Event Listeners
+      document.getElementById('btn-open-register')?.addEventListener('click', () => {
+        switchTab('settings');
+        document.getElementById('prof-name')?.focus();
+      });
+
+      document.getElementById('btn-demo-member')?.addEventListener('click', () => {
+        const demo: MemberProfile = {
+          name: 'Deniz Aksoy',
+          handle: 'deniz_noro',
+          email: 'deniz.aksoy@hacettepe.edu.tr',
+          campus: 'Beytepe',
+          department: 'Psikoloji & Bilişsel Bilimler',
+          role: 'Lisans Öğrencisi',
+          interests: ['Bilişsel Nörobilim', 'Hesaplamalı Nörobilim ve Yapay Zeka'],
+          weeklyGoal: 4,
+          joinedAt: new Date().toISOString(),
+        };
+        writeJSON(STORAGE_KEYS.MEMBER_PROFILE, demo);
+        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+        renderAll();
+        showToast('Örnek okuyucu profili oluşturuldu. Hoş geldiniz, Deniz Aksoy!');
+      });
+
+      document.getElementById('btn-member-logout')?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.MEMBER_PROFILE);
+        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+        renderAll();
+        showToast('Üye oturumu kapatıldı. Yerel okuma listeniz korundu.');
+      });
+
+      document.getElementById('member-profile-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const getVal = (id: string) =>
+          ((document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value || '').trim();
+        const name = getVal('prof-name');
+        if (!name) return;
+
+        const interests = Array.from(
+          document.querySelectorAll<HTMLInputElement>('input[name="prof-interests"]:checked')
+        ).map((cb) => cb.value);
+
+        const existing = getProfile();
+        const profile: MemberProfile = {
+          name,
+          handle: getVal('prof-handle') || name.toLocaleLowerCase('tr-TR').replace(/\s+/g, '_'),
+          email: getVal('prof-email'),
+          campus: (getVal('prof-campus') as MemberProfile['campus']) || 'Beytepe',
+          role: (getVal('prof-role') as MemberProfile['role']) || 'Lisans Öğrencisi',
+          department: getVal('prof-department'),
+          interests,
+          weeklyGoal: Math.max(1, Math.min(30, parseInt(getVal('prof-goal'), 10) || 3)),
+          joinedAt: existing?.joinedAt || new Date().toISOString(),
+        };
+        writeJSON(STORAGE_KEYS.MEMBER_PROFILE, profile);
+        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+        renderAll();
+        showToast('Okuyucu profiliniz kaydedildi.');
+      });
+
+      // Note form submit
+      const noteForm = document.getElementById('note-form');
+      const resetNoteForm = () => {
+        const editIdEl = document.getElementById('note-edit-id') as HTMLInputElement | null;
+        const contentEl = document.getElementById('note-content-input') as HTMLTextAreaElement | null;
+        const submitEl = document.getElementById('note-submit-btn');
+        const cancelEl = document.getElementById('note-cancel-edit');
+        if (editIdEl) editIdEl.value = '';
+        if (contentEl) contentEl.value = '';
+        if (submitEl) submitEl.textContent = 'Notu Kaydet';
+        if (cancelEl) cancelEl.classList.add('hidden');
+      };
+
+      document.getElementById('note-cancel-edit')?.addEventListener('click', resetNoteForm);
+
+      noteForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = (document.getElementById('note-edit-id') as HTMLInputElement | null)?.value || '';
+        const slug = (document.getElementById('note-article-select') as HTMLSelectElement | null)?.value || '__general__';
+        const content = (document.getElementById('note-content-input') as HTMLTextAreaElement | null)?.value.trim() || '';
+        if (!content) return;
+
+        const articleTitle =
+          slug === '__general__' ? 'Genel Nörobilim Notu' : articleMap.get(slug)?.title || slug;
+        const notes = getNotes();
+        if (editId) {
+          const idx = notes.findIndex((n) => n.id === editId);
+          if (idx >= 0) {
+            notes[idx] = { ...notes[idx], slug, articleTitle, content, updatedAt: new Date().toISOString() };
+          }
+          showToast('Çalışma notu güncellendi.');
+        } else {
+          notes.unshift({
+            id: `note-${Date.now()}`,
+            slug,
+            articleTitle,
+            content,
+            updatedAt: new Date().toISOString(),
+          });
+          showToast('Yeni çalışma notu eklendi.');
+        }
+        setNotes(notes);
+        resetNoteForm();
+        renderAll();
+      });
+
+      document.getElementById('note-search-input')?.addEventListener('input', renderNotes);
+
+      document.getElementById('btn-clear-history')?.addEventListener('click', () => {
+        setReadHistory([]);
+        renderAll();
+        showToast('Okuma geçmişi temizlendi.');
+      });
+
+      // Preferences bindings
+      document.querySelectorAll<HTMLButtonElement>('[data-pref-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.prefTheme === 'dark' ? 'dark' : 'light';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          localStorage.setItem(STORAGE_KEYS.THEME, theme);
+          showToast(`Tema "${theme === 'dark' ? 'Koyu' : 'Açık'}" olarak güncellendi.`);
+        });
+      });
+
+      document.getElementById('pref-font-scale')?.addEventListener('change', (e) => {
+        const val = parseFloat((e.target as HTMLSelectElement).value) || 1;
+        const prefs = readJSON<Record<string, unknown>>(STORAGE_KEYS.READER_PREFS, {});
+        prefs.fontScale = val;
+        writeJSON(STORAGE_KEYS.READER_PREFS, prefs);
+        showToast('Makale yazı boyutu tercihi kaydedildi.');
+      });
+
+      document.getElementById('pref-focus-mode')?.addEventListener('change', (e) => {
+        const checked = (e.target as HTMLInputElement).checked;
+        const prefs = readJSON<Record<string, unknown>>(STORAGE_KEYS.READER_PREFS, {});
+        prefs.focus = checked;
+        writeJSON(STORAGE_KEYS.READER_PREFS, prefs);
+        showToast('Odak modu tercihi kaydedildi.');
+      });
+
+      // Export & Import JSON Backup
+      document.getElementById('btn-export-member-data')?.addEventListener('click', () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          platform: 'HÜNÖR Yayın Okuyucu Üye Yedeği',
+          profile: getProfile(),
+          bookmarks: getBookmarks(),
+          readArticles: getReadHistory(),
+          notes: getNotes(),
+          flashcardsMastered: getFlashcardsMastered(),
+          readerPrefs: readJSON(STORAGE_KEYS.READER_PREFS, {}),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hunor-uye-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Üye verileriniz JSON olarak indirildi.');
+      });
+
+      document.getElementById('input-import-member-data')?.addEventListener('change', (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (parsed.profile) writeJSON(STORAGE_KEYS.MEMBER_PROFILE, parsed.profile);
+            if (Array.isArray(parsed.bookmarks)) setBookmarks(parsed.bookmarks);
+            if (Array.isArray(parsed.readArticles)) setReadHistory(parsed.readArticles);
+            if (Array.isArray(parsed.notes)) setNotes(parsed.notes);
+            if (Array.isArray(parsed.flashcardsMastered)) {
+              writeJSON(STORAGE_KEYS.FLASHCARDS_MASTERED, parsed.flashcardsMastered);
+            }
+            if (parsed.readerPrefs) writeJSON(STORAGE_KEYS.READER_PREFS, parsed.readerPrefs);
+            window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+            renderAll();
+            showToast('Üye yedeği başarıyla içe aktarıldı.');
+          } catch {
+            showToast('Geçersiz JSON yedek dosyası.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      window.addEventListener(CUSTOM_EVENTS.BOOKMARKS_CHANGED, renderAll);
+      window.addEventListener('storage', renderAll);
+
+      renderAll();
+    })();
+  </script>
+</BaseLayout>
