@@ -21,8 +21,8 @@ const mobileNavLinks = [
   { label: 'Ana Sayfa', href: '/' },
   { label: 'Makaleler', href: '/makaleler' },
   { label: 'Okuma Listem', href: '/makaleler?kaydedilenler=1' },
-  { label: 'Okuyucu Üye Paneli', href: '/uye-paneli' },
-  { label: 'Yayıncı Admin Paneli', href: '/admin' },
+  { label: 'Üye Girişi / Paneli', href: '/uye-paneli' },
+  { label: 'Editör Girişi', href: '/admin' },
   { label: 'Seriler', href: '/seriler' },
   { label: '3D Beyin Haritası', href: '/beyin-haritasi' },
   { label: 'Elektrofizyoloji Lab', href: '/laboratuvar' },
@@ -60,7 +60,7 @@ function isActive(href: string): boolean {
       <div class="flex shrink-0 items-center gap-2">
         <a
           href={withBase('/uye-paneli')}
-          aria-label="Okuyucu Üye Paneli"
+          aria-label="Üye Girişi ve Okuyucu Paneli"
           class:list={[
             'inline-flex h-8 items-center gap-1.5 rounded-[3px] border bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium transition-colors',
             isActive('/uye-paneli')
@@ -68,30 +68,16 @@ function isActive(href: string): boolean {
               : 'border-[var(--rule-hairline)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
           ]}
         >
+          <span
+            data-nav-member-dot
+            class="hidden h-1.5 w-1.5 rounded-full bg-emerald-600"
+            aria-hidden="true"
+          ></span>
           <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
-          <span data-nav-member-label class="hidden sm:inline">Üye Paneli</span>
-        </a>
-
-        <a
-          href={withBase('/admin')}
-          aria-label="Yayıncı Admin Paneli"
-          class:list={[
-            'inline-flex h-8 items-center gap-1.5 rounded-[3px] border bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium transition-colors',
-            isActive('/admin')
-              ? 'border-[var(--accent-crimson)] text-[var(--accent-crimson)] font-semibold'
-              : 'border-[var(--rule-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]',
-          ]}
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="7" height="9" x="3" y="3" rx="1"></rect>
-            <rect width="7" height="5" x="14" y="3" rx="1"></rect>
-            <rect width="7" height="9" x="14" y="12" rx="1"></rect>
-            <rect width="7" height="5" x="3" y="16" rx="1"></rect>
-          </svg>
-          <span class="hidden sm:inline">Admin</span>
+          <span data-nav-member-label class="hidden sm:inline">Üye Girişi</span>
         </a>
 
         <a
@@ -322,19 +308,25 @@ function isActive(href: string): boolean {
     }
 
     function syncMemberLabel() {
-      var label = 'Üye Paneli';
+      var label = 'Üye Girişi';
+      var isSignedIn = false;
       try {
-        var raw = localStorage.getItem('hunor-member-profile');
-        if (raw) {
-          var prof = JSON.parse(raw);
-          if (prof && typeof prof.name === 'string' && prof.name.trim()) {
-            label = prof.name.trim().split(/\s+/)[0];
+        var sessionRaw = localStorage.getItem('hunor-member-session');
+        if (sessionRaw) {
+          var session = JSON.parse(sessionRaw);
+          if (session && typeof session.name === 'string' && session.name.trim()) {
+            label = session.name.trim().split(/\s+/)[0];
+            isSignedIn = true;
           }
         }
       } catch (e) {}
       var els = document.querySelectorAll('[data-nav-member-label]');
       for (var i = 0; i < els.length; i++) {
         els[i].textContent = label;
+      }
+      var dots = document.querySelectorAll('[data-nav-member-dot]');
+      for (var j = 0; j < dots.length; j++) {
+        dots[j].classList.toggle('hidden', !isSignedIn);
       }
     }
 

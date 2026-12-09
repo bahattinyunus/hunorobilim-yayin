@@ -515,12 +515,12 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
     </div>
   </section>
 
-  <!-- 7. Unified Closing Band: Reader Member Panel + Publisher Admin Studio -->
+  <!-- 7. Unified Closing Band: Reader Membership + Editorial Center -->
   <section class="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 gap-5 border-t-[3px] border-[var(--rule-strong)] pt-7 lg:grid-cols-2">
       <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
         <div>
-          <span class="kicker">Okuyucu Üye Paneli · /uye-paneli</span>
+          <span class="kicker">Okuyucu Üyeliği</span>
           <h2 class="mt-1.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
             Kişisel Çalışma Masanız
           </h2>
@@ -529,19 +529,25 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
             ilerlemenizi tek panelden yönetin.
           </p>
         </div>
-        <div class="mt-4">
+        <div class="mt-4 flex flex-wrap items-center gap-2.5">
           <a
             href={withBase('/uye-paneli')}
             class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
           >
-            Üye Paneline Git →
+            Üye Girişi Yap →
+          </a>
+          <a
+            href={withBase('/uye-paneli?tab=register')}
+            class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+          >
+            Üye Ol
           </a>
         </div>
       </article>
 
       <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6">
         <div>
-          <span class="kicker">Yayıncı &amp; Editör Merkezi · /admin</span>
+          <span class="kicker">Yazar &amp; Editör Merkezi</span>
           <h2 class="mt-1.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
             Araştırmanızı HÜNÖR Yayın’da Yayımlayın
           </h2>
@@ -555,7 +561,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
             href={withBase('/admin')}
             class="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-90"
           >
-            Yayıncı Panelini Aç →
+            Editör Girişi →
           </a>
           <a
             href={withBase('/hakkinda#yazar-rehberi')}

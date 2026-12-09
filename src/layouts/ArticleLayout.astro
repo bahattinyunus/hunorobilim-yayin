@@ -537,38 +537,52 @@ const scholarMeta = {
             </div>
           </div>
 
-          <!-- Personal Reader Study Note (Synced with /uye-paneli) -->
+          <!-- Personal Reader Study Note (Auth-aware, synced with /uye-paneli) -->
           <div class="border-t border-[var(--rule-hairline)] pt-5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 Kişisel Çalışma Notum
               </h2>
               <a
+                id="quick-note-panel-link"
                 href={withBase('/uye-paneli')}
                 class="font-mono text-[10px] text-[var(--accent-crimson)] hover:underline"
               >
-                Üye Paneli →
+                Üye Girişi →
               </a>
             </div>
-            <textarea
-              id="quick-article-note"
-              data-note-slug={article.id}
-              data-note-title={data.title}
-              rows="3"
-              placeholder="Bu makaleyle ilgili hızlı notunuzu yazın..."
-              class="mt-2.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-2 text-xs leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
-            ></textarea>
-            <div class="mt-2 flex items-center justify-between gap-2">
-              <span id="quick-note-status" class="font-mono text-[10px] text-[var(--ink-muted)]">
-                Üye panelinizle senkronize
-              </span>
-              <button
-                type="button"
-                id="save-quick-note-btn"
-                class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            <div id="quick-note-guest-box" class="mt-2.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60 p-3">
+              <p class="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                Bu makaleye kişisel çalışma notları eklemek ve arşivlemek için üye girişi yapın.
+              </p>
+              <a
+                href={withBase('/uye-paneli')}
+                class="mt-2 inline-flex items-center gap-1 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
               >
-                Notu Kaydet
-              </button>
+                Giriş Yap / Üye Ol →
+              </a>
+            </div>
+            <div id="quick-note-auth-box" class="hidden">
+              <textarea
+                id="quick-article-note"
+                data-note-slug={article.id}
+                data-note-title={data.title}
+                rows="3"
+                placeholder="Bu makaleyle ilgili hızlı notunuzu yazın..."
+                class="mt-2.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-2 text-xs leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              ></textarea>
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <span id="quick-note-status" class="font-mono text-[10px] text-[var(--ink-muted)]">
+                  Üye panelinizle senkronize
+                </span>
+                <button
+                  type="button"
+                  id="save-quick-note-btn"
+                  class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                >
+                  Notu Kaydet
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -697,8 +711,13 @@ const scholarMeta = {
     var scale = 1.0;
     try {
       var savedPrefs = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
-      if (typeof savedPrefs.scale === 'number') {
-        scale = Math.max(0.85, Math.min(1.3, savedPrefs.scale));
+      var savedScale = typeof savedPrefs.scale === 'number'
+        ? savedPrefs.scale
+        : typeof savedPrefs.fontScale === 'number'
+          ? savedPrefs.fontScale
+          : null;
+      if (savedScale !== null) {
+        scale = Math.max(0.85, Math.min(1.3, savedScale));
       }
       if (savedPrefs.focus === true) {
         document.documentElement.classList.add('reading-focus');
@@ -967,10 +986,27 @@ const scholarMeta = {
       }
     } catch (e) {}
 
-    // 9. Quick personal article study note ('hunor-article-notes')
+    // 9. Quick personal article study note ('hunor-article-notes', auth-gated)
+    var noteGuestBox = document.getElementById('quick-note-guest-box');
+    var noteAuthBox = document.getElementById('quick-note-auth-box');
+    var notePanelLink = document.getElementById('quick-note-panel-link');
     var noteBox = document.getElementById('quick-article-note');
     var noteSaveBtn = document.getElementById('save-quick-note-btn');
     var noteStatus = document.getElementById('quick-note-status');
+
+    function syncQuickNoteAuth() {
+      var hasSession = false;
+      try {
+        hasSession = Boolean(localStorage.getItem('hunor-member-session'));
+      } catch (e) {}
+      if (noteGuestBox) noteGuestBox.classList.toggle('hidden', hasSession);
+      if (noteAuthBox) noteAuthBox.classList.toggle('hidden', !hasSession);
+      if (notePanelLink) notePanelLink.textContent = hasSession ? 'Üye Paneli →' : 'Üye Girişi →';
+    }
+    syncQuickNoteAuth();
+    window.addEventListener('hunor:member-changed', syncQuickNoteAuth);
+    window.addEventListener('storage', syncQuickNoteAuth);
+
     if (noteBox && noteSaveBtn) {
       var nSlug = noteBox.getAttribute('data-note-slug') || '';
       var nTitle = noteBox.getAttribute('data-note-title') || nSlug;

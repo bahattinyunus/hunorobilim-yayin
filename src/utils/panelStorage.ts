@@ -10,8 +10,10 @@ export const STORAGE_KEYS = {
   READER_PREFS: 'hunor-reader-prefs',
   FLASHCARDS_MASTERED: 'hunor-flashcards-mastered',
 
-  // New Member Panel keys
+  // Member Panel & Auth keys
   MEMBER_PROFILE: 'hunor-member-profile',
+  MEMBER_ACCOUNTS: 'hunor-member-accounts',
+  MEMBER_SESSION: 'hunor-member-session',
   READ_ARTICLES: 'hunor-read-articles',
   ARTICLE_NOTES: 'hunor-article-notes',
 
@@ -37,6 +39,45 @@ export interface MemberProfile {
   interests: string[];
   weeklyGoal: number;
   joinedAt: string;
+}
+
+export interface MemberAccount extends MemberProfile {
+  id: string;
+  passwordHash: string;
+}
+
+export interface MemberSession {
+  accountId: string;
+  email: string;
+  name: string;
+  handle: string;
+  loggedInAt: string;
+}
+
+/**
+ * Computes a SHA-256 hex digest using Web Crypto API (with deterministic fallback
+ * for non-secure HTTP contexts such as local LAN previews).
+ */
+export async function hashPassword(input: string): Promise<string> {
+  const salted = `hunor-yayin-v1::${input}`;
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const data = new TextEncoder().encode(salted);
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  // Fallback hash for non-secure contexts
+  let h1 = 0xdeadbeef ^ salted.length;
+  let h2 = 0x41c6ce57 ^ salted.length;
+  for (let i = 0; i < salted.length; i++) {
+    const ch = salted.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `fb-${(h2 >>> 0).toString(16).padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
 }
 
 export interface ReadArticleRecord {
@@ -98,14 +139,14 @@ export const AVAILABLE_COVER_IMAGES = [
   { path: '/images/articles/beyin-bilgisayar-arayuzu-kapak.png', label: 'Beyin-Bilgisayar Arayüzü' },
   { path: '/images/articles/dopamin-odul-devresi-kapak.png', label: 'Dopamin Ödül Devresi' },
   { path: '/images/articles/beynin-perde-arkasi-kapak.png', label: 'Beynin Perde Arkası' },
-  { path: '/images/articles/noropsikolojik-hastaliklar-kapak.png', label: 'Nöropsikolojik Hastalıklar' },
+  { path: '/images/articles/noropsikolojik-sendromlar-kapak.png', label: 'Nöropsikolojik Sendromlar' },
   { path: '/images/articles/beyin-anatomisi-kapak.png', label: 'Beyin Anatomisi' },
   { path: '/images/articles/noromitler-kapak.png', label: 'Nöromitler' },
-  { path: '/images/articles/duyu-organlari-kapak.png', label: 'Duyu Organları' },
+  { path: '/images/articles/duyu-organlari-algi-kapak.png', label: 'Duyu Organları ve Algı' },
   { path: '/images/articles/sinemada-norobilim-kapak.png', label: 'Sinemada Nörobilim' },
-  { path: '/images/articles/anilar-zaman-akisi-kapak.png', label: 'Anılar & Zaman Akışı' },
-  { path: '/images/articles/dijital-cag-evrim-kapak.png', label: 'Dijital Çağ & Evrim' },
-  { path: '/images/articles/kortikal-katmanlar-kapak.png', label: 'Kortikal Katmanlar' },
+  { path: '/images/articles/anilar-zaman-algisi-kapak.png', label: 'Anılar ve Zaman Algısı' },
+  { path: '/images/articles/dijital-cag-evrimsel-beyin-kapak.png', label: 'Dijital Çağ & Evrimsel Beyin' },
+  { path: '/images/articles/kortikal-katmanlar-diyagram.png', label: 'Kortikal Katmanlar Diyagramı' },
   { path: '/images/articles/okuma-grubu-banner.png', label: 'Okuma Grubu Banner' },
   { path: '/images/articles/sempozyum-banner.png', label: 'Sempozyum Banner' },
 ] as const;

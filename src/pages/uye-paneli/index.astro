@@ -54,8 +54,8 @@ const categoriesPayload = CATEGORIES.map((c) => ({
 ---
 
 <BaseLayout
-  title="Okuyucu Üye Paneli | HÜNÖR Yayın"
-  description="HÜNÖR Yayın okuyucu üye paneli: okuma listeniz, okuma geçmişiniz, kişisel makale notlarınız, flashcard ilerlemeniz ve okuma tercihleriniz."
+  title="Üye Girişi & Okuyucu Paneli | HÜNÖR Yayın"
+  description="HÜNÖR Yayın okuyucu üye girişi ve kişisel çalışma masası: okuma listeniz, okuma geçmişiniz, makale notlarınız ve flashcard ilerlemeniz."
   canonicalPath="/uye-paneli"
   noindex={true}
 >
@@ -65,19 +65,18 @@ const categoriesPayload = CATEGORIES.map((c) => ({
       <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="kicker">Okuyucu Üye Paneli</span>
+            <span class="kicker">Okuyucu Üye Alanı</span>
             <span class="font-mono text-[11px] text-[var(--ink-muted)]">·</span>
             <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              Kişisel Çalışma Masası
+              HÜNÖR Kişisel Çalışma Masası
             </span>
           </div>
-          <h1 class="font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-            Okuyucu Üye Alanı
+          <h1 id="member-page-title" class="font-serif text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+            Okuyucu Üye Girişi
           </h1>
-          <p class="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Kaydettiğiniz makaleleri, okuma geçmişinizi, kişisel çalışma notlarınızı ve flashcard
-            ilerlemenizi tek bir yerden takip edin. Tüm verileriniz tarayıcınızda saklanır ve JSON olarak
-            cihazlar arası taşınabilir.
+          <p id="member-page-subtitle" class="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Okuma listenize, çalışma notlarınıza, okuma geçmişinize ve flashcard ilerlemenize erişmek için
+            hesabınıza giriş yapın veya ücretsiz okuyucu üyeliği oluşturun.
           </p>
         </div>
 
@@ -88,59 +87,319 @@ const categoriesPayload = CATEGORIES.map((c) => ({
           >
             Makaleleri Keşfet →
           </a>
-          <a
-            href={withBase('/admin')}
-            class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          <button
+            type="button"
+            id="btn-header-logout"
+            class="hidden cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)]/40 bg-[var(--surface-subtle)] px-3 py-2 font-mono text-xs font-semibold text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson-fill)] hover:text-white"
           >
-            Yayıncı Paneli
-          </a>
+            Çıkış Yap
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Member Identity Banner (Guest vs Signed-In) -->
+    <!-- AUTH GATE (Shown when logged out — workspace stays locked) -->
+    <section id="member-auth-gate" class="mx-auto mt-8 max-w-5xl">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Left Column: Editorial Institutional Info -->
+        <div class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/55 p-6 sm:p-8 lg:col-span-5">
+          <div class="space-y-5">
+            <div class="flex items-center gap-3">
+              <img
+                src={withBase('/assets/hunor-logo.png')}
+                alt="HÜNÖR Logosu"
+                width="40"
+                height="40"
+                class="h-10 w-10 rounded-full object-cover ring-1 ring-[var(--rule-hairline)]"
+              />
+              <div>
+                <p class="font-serif text-base font-bold text-[var(--ink-primary)]">
+                  HÜNÖR <span class="text-[var(--accent-crimson)]">YAYIN</span>
+                </p>
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Beytepe &amp; Sıhhiye Okuyucu Üyeliği
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="font-serif text-2xl font-bold leading-snug text-[var(--ink-primary)]">
+                Nörobilim okuma ve çalışma arşivinizi tek merkezden yönetin.
+              </h2>
+              <p class="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                Hacettepe Üniversitesi Nörobilim Topluluğu açık erişimli yayın platformunda kişisel
+                çalışma alanınıza giriş yaparak tüm araçları senkronize kullanın.
+              </p>
+            </div>
+
+            <ul class="space-y-3 border-t border-[var(--rule-hairline)] pt-4 text-xs text-[var(--ink-secondary)]">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 font-mono text-[11px] font-bold text-[var(--accent-crimson)]">01</span>
+                <span><strong class="text-[var(--ink-primary)]">Okuma Listesi &amp; Hedef:</strong> Kaydettiğiniz makaleleri ve haftalık okuma hedefinizi takip edin.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 font-mono text-[11px] font-bold text-[var(--accent-crimson)]">02</span>
+                <span><strong class="text-[var(--ink-primary)]">Akademik Notlar:</strong> Makalelere özel çalışma notları tutun ve tek tıkla Markdown (.md) indirin.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 font-mono text-[11px] font-bold text-[var(--accent-crimson)]">03</span>
+                <span><strong class="text-[var(--ink-primary)]">Aktif Tekrar &amp; Rozetler:</strong> Flashcard destelerindeki ilerlemenizi ve disiplin dağılımınızı izleyin.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-6 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3.5 text-[11px] leading-relaxed text-[var(--ink-muted)]">
+            <strong class="font-mono uppercase tracking-wider text-[var(--ink-primary)]">Gizlilik Notu:</strong>
+            Şifreniz SHA-256 özeti ile korunur. Tüm okuyucu verileriniz yerel olarak cihazınızda saklanır ve
+            istediğiniz an JSON olarak dışa aktarılabilir.
+          </div>
+        </div>
+
+        <!-- Right Column: Login / Register Card -->
+        <div class="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6 sm:p-8 lg:col-span-7">
+          <!-- Auth Mode Switcher -->
+          <div class="grid grid-cols-2 gap-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] p-1" role="tablist" aria-label="Üyelik işlemleri">
+            <button
+              type="button"
+              role="tab"
+              id="auth-tab-login"
+              aria-selected="true"
+              class="cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] shadow-xs transition-colors"
+            >
+              Giriş Yap
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="auth-tab-register"
+              aria-selected="false"
+              class="cursor-pointer rounded-[2px] px-3 py-2 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+            >
+              Üye Ol
+            </button>
+          </div>
+
+          <!-- Status Banner inside Auth Gate -->
+          <div
+            id="auth-gate-notice"
+            role="status"
+            aria-live="polite"
+            class="mt-4 hidden rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink-primary)]"
+          ></div>
+
+          <!-- LOGIN FORM -->
+          <form id="member-login-form" class="mt-6 space-y-4" novalidate>
+            <div>
+              <label for="login-identifier" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                E-posta veya Kullanıcı Adı *
+              </label>
+              <input
+                type="text"
+                id="login-identifier"
+                autocomplete="username"
+                required
+                placeholder="ad.soyad@hacettepe.edu.tr veya @kullanici"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="login-password" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Şifre *
+                </label>
+                <button
+                  type="button"
+                  data-toggle-password="login-password"
+                  class="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                >
+                  Göster
+                </button>
+              </div>
+              <input
+                type="password"
+                id="login-password"
+                autocomplete="current-password"
+                required
+                placeholder="••••••••"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              />
+            </div>
+
+            <p id="login-error" role="alert" class="hidden rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/[0.06] px-3 py-2 font-mono text-xs text-[var(--accent-crimson)]"></p>
+
+            <button
+              type="submit"
+              class="w-full cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+            >
+              Oturum Aç
+            </button>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] pt-4 text-xs text-[var(--ink-secondary)]">
+              <span>
+                Hesabınız yok mu?
+                <button
+                  type="button"
+                  id="btn-switch-to-register"
+                  class="cursor-pointer font-semibold text-[var(--accent-crimson)] hover:underline"
+                >
+                  Üye Ol →
+                </button>
+              </span>
+              <button
+                type="button"
+                id="btn-fill-demo-login"
+                class="cursor-pointer font-mono text-[11px] text-[var(--ink-muted)] underline decoration-dotted underline-offset-2 hover:text-[var(--ink-primary)]"
+              >
+                Demo hesap bilgilerini doldur
+              </button>
+            </div>
+          </form>
+
+          <!-- REGISTER FORM -->
+          <form id="member-register-form" class="mt-6 hidden space-y-4" novalidate>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="reg-name" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Ad Soyad *
+                </label>
+                <input
+                  type="text"
+                  id="reg-name"
+                  autocomplete="name"
+                  required
+                  placeholder="Örn. Deniz Yılmaz"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="reg-email" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  E-posta Adresi *
+                </label>
+                <input
+                  type="email"
+                  id="reg-email"
+                  autocomplete="email"
+                  required
+                  placeholder="ad.soyad@hacettepe.edu.tr"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <div class="flex items-center justify-between">
+                  <label for="reg-password" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Şifre * (min. 6 karakter)
+                  </label>
+                  <button
+                    type="button"
+                    data-toggle-password="reg-password"
+                    class="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                  >
+                    Göster
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  id="reg-password"
+                  autocomplete="new-password"
+                  required
+                  minlength="6"
+                  placeholder="En az 6 karakter"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="reg-password-confirm" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Şifre Tekrar *
+                </label>
+                <input
+                  type="password"
+                  id="reg-password-confirm"
+                  autocomplete="new-password"
+                  required
+                  minlength="6"
+                  placeholder="Şifrenizi doğrulayın"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label for="reg-campus" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Yerleşke
+                </label>
+                <select
+                  id="reg-campus"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                >
+                  <option value="Beytepe">Beytepe</option>
+                  <option value="Sıhhiye">Sıhhiye</option>
+                  <option value="Diğer">Hacettepe Dışı</option>
+                </select>
+              </div>
+              <div>
+                <label for="reg-role" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Statü
+                </label>
+                <select
+                  id="reg-role"
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                >
+                  <option value="Lisans Öğrencisi">Lisans Öğrencisi</option>
+                  <option value="Yüksek Lisans / Doktora">Yüksek Lisans / Doktora</option>
+                  <option value="Akademisyen / Klinisyen">Akademisyen / Klinisyen</option>
+                  <option value="Bağımsız Okuyucu">Bağımsız Okuyucu</option>
+                </select>
+              </div>
+              <div>
+                <label for="reg-department" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Bölüm / Alan
+                </label>
+                <input
+                  type="text"
+                  id="reg-department"
+                  placeholder="Tıp / Psikoloji / Müh."
+                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <p id="register-error" role="alert" class="hidden rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/[0.06] px-3 py-2 font-mono text-xs text-[var(--accent-crimson)]"></p>
+
+            <button
+              type="submit"
+              class="w-full cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+            >
+              Üye Hesabı Oluştur
+            </button>
+
+            <div class="border-t border-[var(--rule-hairline)] pt-4 text-center text-xs text-[var(--ink-secondary)]">
+              Zaten bir hesabınız var mı?
+              <button
+                type="button"
+                id="btn-switch-to-login"
+                class="cursor-pointer font-semibold text-[var(--accent-crimson)] hover:underline"
+              >
+                Giriş Yap →
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED MEMBER WORKSPACE (Strictly hidden until logged in) -->
+    <div id="member-workspace" class="hidden">
+    <!-- Signed-In Profile Summary Banner -->
     <section
       id="member-identity-banner"
       class="mt-6 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5"
     >
-      <!-- Guest Prompt -->
-      <div id="member-guest-state" class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-start gap-3.5">
-          <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-[var(--surface-subtle)] font-serif text-lg font-bold text-[var(--accent-crimson)]"
-          >
-            HÜ
-          </div>
-          <div>
-            <p class="font-serif text-lg font-bold text-[var(--ink-primary)]">
-              Misafir Okuyucu Olarak Geziniyorsunuz
-            </p>
-            <p class="mt-0.5 text-sm text-[var(--ink-secondary)]">
-              Ücretsiz bir okuyucu profili oluşturarak ilgi alanlarınıza göre makale önerileri, haftalık
-              okuma hedefi ve HÜNÖR okuyucu rozetleri kazanın.
-            </p>
-          </div>
-        </div>
-        <div class="flex shrink-0 flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btn-open-register"
-            class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
-          >
-            Üye Profili Oluştur
-          </button>
-          <button
-            type="button"
-            id="btn-demo-member"
-            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)]"
-          >
-            Örnek Üye ile Dene
-          </button>
-        </div>
-      </div>
-
-      <!-- Signed-In Profile Summary -->
-      <div id="member-signed-state" class="hidden flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div id="member-signed-state" class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div class="flex items-start gap-4">
           <div
             id="member-avatar-initials"
@@ -745,6 +1004,64 @@ const categoriesPayload = CATEGORIES.map((c) => ({
 
           <section class="space-y-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
             <div>
+              <span class="kicker">Hesap Güvenliği</span>
+              <h3 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+                Şifre Değiştir
+              </h3>
+            </div>
+            <form id="member-password-form" class="space-y-3" novalidate>
+              <div>
+                <label for="pw-current" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Mevcut Şifre
+                </label>
+                <input
+                  type="password"
+                  id="pw-current"
+                  required
+                  placeholder="••••••••"
+                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                />
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="pw-new" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Yeni Şifre
+                  </label>
+                  <input
+                    type="password"
+                    id="pw-new"
+                    required
+                    minlength="6"
+                    placeholder="Min. 6 karakter"
+                    class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="pw-confirm" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Yeni Şifre Tekrar
+                  </label>
+                  <input
+                    type="password"
+                    id="pw-confirm"
+                    required
+                    minlength="6"
+                    placeholder="Tekrar girin"
+                    class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                  />
+                </div>
+              </div>
+              <p id="pw-error" class="hidden font-mono text-[11px] text-[var(--accent-crimson)]"></p>
+              <button
+                type="submit"
+                class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                Şifreyi Güncelle
+              </button>
+            </form>
+          </section>
+
+          <section class="space-y-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-5">
+            <div>
               <span class="kicker">Veri Taşınabilirliği</span>
               <h3 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
                 Yedekle &amp; Geri Yükle
@@ -780,6 +1097,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
     </div>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- Server-side Payloads -->
@@ -791,7 +1109,10 @@ const categoriesPayload = CATEGORIES.map((c) => ({
     import {
       STORAGE_KEYS,
       CUSTOM_EVENTS,
+      hashPassword,
       type MemberProfile,
+      type MemberAccount,
+      type MemberSession,
       type ReadArticleRecord,
       type ArticleNote,
     } from '../../utils/panelStorage';
@@ -877,8 +1198,107 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         }, 3200);
       }
 
+      function getAccounts(): MemberAccount[] {
+        const list = readJSON<unknown>(STORAGE_KEYS.MEMBER_ACCOUNTS, []);
+        return Array.isArray(list) ? (list as MemberAccount[]) : [];
+      }
+
+      function saveAccounts(accounts: MemberAccount[]) {
+        writeJSON(STORAGE_KEYS.MEMBER_ACCOUNTS, accounts);
+      }
+
+      function getSession(): MemberSession | null {
+        return readJSON<MemberSession | null>(STORAGE_KEYS.MEMBER_SESSION, null);
+      }
+
       function getProfile(): MemberProfile | null {
+        const session = getSession();
+        if (!session) return null;
+        const accounts = getAccounts();
+        const matched = accounts.find((a) => a.id === session.accountId);
+        if (matched) {
+          const { id: _id, passwordHash: _pw, ...profile } = matched;
+          return profile;
+        }
         return readJSON<MemberProfile | null>(STORAGE_KEYS.MEMBER_PROFILE, null);
+      }
+
+      async function ensureDemoAccountSeeded(): Promise<void> {
+        const accounts = getAccounts();
+        const demoEmail = 'deniz.aksoy@hacettepe.edu.tr';
+        if (accounts.some((a) => a.email.toLowerCase() === demoEmail)) return;
+        const demoHash = await hashPassword('hunor2026');
+        const demoAccount: MemberAccount = {
+          id: 'member-demo-deniz',
+          name: 'Deniz Aksoy',
+          handle: 'deniz_noro',
+          email: demoEmail,
+          passwordHash: demoHash,
+          campus: 'Beytepe',
+          department: 'Psikoloji & Bilişsel Bilimler',
+          role: 'Lisans Öğrencisi',
+          interests: ['Bilişsel Nörobilim', 'Hesaplamalı Nörobilim ve Yapay Zeka'],
+          weeklyGoal: 4,
+          joinedAt: new Date().toISOString(),
+        };
+        accounts.push(demoAccount);
+        saveAccounts(accounts);
+      }
+
+      function createSessionForAccount(account: MemberAccount) {
+        const session: MemberSession = {
+          accountId: account.id,
+          email: account.email,
+          name: account.name,
+          handle: account.handle,
+          loggedInAt: new Date().toISOString(),
+        };
+        const { id: _id, passwordHash: _pw, ...profile } = account;
+        writeJSON(STORAGE_KEYS.MEMBER_SESSION, session);
+        writeJSON(STORAGE_KEYS.MEMBER_PROFILE, profile);
+        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+      }
+
+      function showAuthNotice(msg: string) {
+        const noticeEl = document.getElementById('auth-gate-notice');
+        if (!noticeEl) return;
+        noticeEl.textContent = msg;
+        noticeEl.classList.remove('hidden');
+      }
+
+      function clearAuthNotice() {
+        const noticeEl = document.getElementById('auth-gate-notice');
+        if (noticeEl) noticeEl.classList.add('hidden');
+      }
+
+      function switchAuthMode(mode: 'login' | 'register') {
+        const loginTab = document.getElementById('auth-tab-login');
+        const regTab = document.getElementById('auth-tab-register');
+        const loginForm = document.getElementById('member-login-form');
+        const regForm = document.getElementById('member-register-form');
+        const loginErr = document.getElementById('login-error');
+        const regErr = document.getElementById('register-error');
+
+        if (loginErr) loginErr.classList.add('hidden');
+        if (regErr) regErr.classList.add('hidden');
+
+        const isLogin = mode === 'login';
+        if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+        if (regForm) regForm.classList.toggle('hidden', isLogin);
+
+        const activeTabCls =
+          'cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] shadow-xs transition-colors';
+        const inactiveTabCls =
+          'cursor-pointer rounded-[2px] px-3 py-2 font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]';
+
+        if (loginTab) {
+          loginTab.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+          loginTab.className = isLogin ? activeTabCls : inactiveTabCls;
+        }
+        if (regTab) {
+          regTab.setAttribute('aria-selected', !isLogin ? 'true' : 'false');
+          regTab.className = !isLogin ? activeTabCls : inactiveTabCls;
+        }
       }
 
       function getBookmarks(): string[] {
@@ -944,25 +1364,42 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         });
       });
 
-      // Render Profile Banner & Form
-      function renderProfile() {
+      // Render Profile Banner & Auth Gate
+      function renderProfile(): boolean {
+        const session = getSession();
         const profile = getProfile();
-        const guestEl = document.getElementById('member-guest-state');
-        const signedEl = document.getElementById('member-signed-state');
-        if (!guestEl || !signedEl) return;
+        const authGateEl = document.getElementById('member-auth-gate');
+        const workspaceEl = document.getElementById('member-workspace');
+        const headerLogoutBtn = document.getElementById('btn-header-logout');
+        const pageTitleEl = document.getElementById('member-page-title');
+        const pageSubtitleEl = document.getElementById('member-page-subtitle');
 
-        if (!profile) {
-          guestEl.classList.remove('hidden');
-          guestEl.classList.add('flex');
-          signedEl.classList.add('hidden');
-          signedEl.classList.remove('flex');
-          return;
+        if (!session || !profile) {
+          if (authGateEl) authGateEl.classList.remove('hidden');
+          if (workspaceEl) workspaceEl.classList.add('hidden');
+          if (headerLogoutBtn) {
+            headerLogoutBtn.classList.add('hidden');
+            headerLogoutBtn.classList.remove('inline-flex');
+          }
+          if (pageTitleEl) pageTitleEl.textContent = 'Okuyucu Üye Girişi';
+          if (pageSubtitleEl) {
+            pageSubtitleEl.textContent =
+              'Okuma listenize, çalışma notlarınıza, okuma geçmişinize ve flashcard ilerlemenize erişmek için hesabınıza giriş yapın veya ücretsiz okuyucu üyeliği oluşturun.';
+          }
+          return false;
         }
 
-        guestEl.classList.add('hidden');
-        guestEl.classList.remove('flex');
-        signedEl.classList.remove('hidden');
-        signedEl.classList.add('flex');
+        if (authGateEl) authGateEl.classList.add('hidden');
+        if (workspaceEl) workspaceEl.classList.remove('hidden');
+        if (headerLogoutBtn) {
+          headerLogoutBtn.classList.remove('hidden');
+          headerLogoutBtn.classList.add('inline-flex');
+        }
+        if (pageTitleEl) pageTitleEl.textContent = 'Okuyucu Üye Paneli';
+        if (pageSubtitleEl) {
+          pageSubtitleEl.textContent =
+            'Kaydettiğiniz makaleleri, okuma geçmişinizi, kişisel çalışma notlarınızı ve flashcard ilerlemenizi tek bir yerden takip edin.';
+        }
 
         const initials = profile.name
           .trim()
@@ -1010,6 +1447,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         document.querySelectorAll<HTMLInputElement>('input[name="prof-interests"]').forEach((cb) => {
           cb.checked = profile.interests.includes(cb.value);
         });
+        return true;
       }
 
       // Render KPIs, Badges, Recommendations
@@ -1400,15 +1838,20 @@ const categoriesPayload = CATEGORIES.map((c) => ({
 
       // Sync Reader Prefs UI
       function renderPreferences() {
-        const prefs = readJSON<{ fontScale?: number; focus?: boolean }>(STORAGE_KEYS.READER_PREFS, {});
+        const prefs = readJSON<{ scale?: number; fontScale?: number; focus?: boolean }>(
+          STORAGE_KEYS.READER_PREFS,
+          {}
+        );
         const scaleEl = document.getElementById('pref-font-scale') as HTMLSelectElement | null;
         const focusEl = document.getElementById('pref-focus-mode') as HTMLInputElement | null;
-        if (scaleEl) scaleEl.value = String(prefs.fontScale || 1);
+        const activeScale = prefs.scale ?? prefs.fontScale ?? 1;
+        if (scaleEl) scaleEl.value = String(activeScale);
         if (focusEl) focusEl.checked = Boolean(prefs.focus);
       }
 
       function renderAll() {
-        renderProfile();
+        const isAuthenticated = renderProfile();
+        if (!isAuthenticated) return;
         renderOverview();
         renderBookmarks();
         renderHistory();
@@ -1417,39 +1860,183 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         renderPreferences();
       }
 
-      // Event Listeners
-      document.getElementById('btn-open-register')?.addEventListener('click', () => {
-        switchTab('settings');
-        document.getElementById('prof-name')?.focus();
+      // Auth Gate Controls
+      document.getElementById('auth-tab-login')?.addEventListener('click', () => {
+        clearAuthNotice();
+        switchAuthMode('login');
+      });
+      document.getElementById('auth-tab-register')?.addEventListener('click', () => {
+        clearAuthNotice();
+        switchAuthMode('register');
+      });
+      document.getElementById('btn-switch-to-register')?.addEventListener('click', () => {
+        clearAuthNotice();
+        switchAuthMode('register');
+        document.getElementById('reg-name')?.focus();
+      });
+      document.getElementById('btn-switch-to-login')?.addEventListener('click', () => {
+        clearAuthNotice();
+        switchAuthMode('login');
+        document.getElementById('login-identifier')?.focus();
       });
 
-      document.getElementById('btn-demo-member')?.addEventListener('click', () => {
-        const demo: MemberProfile = {
-          name: 'Deniz Aksoy',
-          handle: 'deniz_noro',
-          email: 'deniz.aksoy@hacettepe.edu.tr',
-          campus: 'Beytepe',
-          department: 'Psikoloji & Bilişsel Bilimler',
-          role: 'Lisans Öğrencisi',
-          interests: ['Bilişsel Nörobilim', 'Hesaplamalı Nörobilim ve Yapay Zeka'],
-          weeklyGoal: 4,
+      // Password Visibility Toggles
+      document.querySelectorAll<HTMLButtonElement>('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.togglePassword;
+          if (!targetId) return;
+          const input = document.getElementById(targetId) as HTMLInputElement | null;
+          if (!input) return;
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.textContent = isHidden ? 'Gizle' : 'Göster';
+        });
+      });
+
+      // Subtle Demo Credential Filler (still requires clicking Oturum Aç)
+      document.getElementById('btn-fill-demo-login')?.addEventListener('click', async () => {
+        await ensureDemoAccountSeeded();
+        const idEl = document.getElementById('login-identifier') as HTMLInputElement | null;
+        const pwEl = document.getElementById('login-password') as HTMLInputElement | null;
+        if (idEl) idEl.value = 'deniz.aksoy@hacettepe.edu.tr';
+        if (pwEl) pwEl.value = 'hunor2026';
+        showAuthNotice('Demo hesap bilgileri dolduruldu. Devam etmek için "Oturum Aç" düğmesine tıklayın.');
+      });
+
+      // Login Form Submit
+      document.getElementById('member-login-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthNotice();
+        const errEl = document.getElementById('login-error');
+        const identifier = (
+          (document.getElementById('login-identifier') as HTMLInputElement | null)?.value || ''
+        )
+          .trim()
+          .toLowerCase()
+          .replace(/^@/, '');
+        const password =
+          (document.getElementById('login-password') as HTMLInputElement | null)?.value || '';
+
+        if (!identifier || !password) {
+          if (errEl) {
+            errEl.textContent = 'Lütfen e-posta/kullanıcı adı ve şifrenizi girin.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        await ensureDemoAccountSeeded();
+        const accounts = getAccounts();
+        const matched = accounts.find(
+          (a) =>
+            a.email.toLowerCase() === identifier ||
+            a.handle.toLowerCase().replace(/^@/, '') === identifier
+        );
+        const inputHash = await hashPassword(password);
+
+        if (!matched || matched.passwordHash !== inputHash) {
+          if (errEl) {
+            errEl.textContent = 'E-posta/kullanıcı adı veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (errEl) errEl.classList.add('hidden');
+        createSessionForAccount(matched);
+        (document.getElementById('login-password') as HTMLInputElement | null)!.value = '';
+        switchTab('overview');
+        renderAll();
+        showToast(`Hoş geldiniz, ${matched.name}!`);
+      });
+
+      // Register Form Submit
+      document.getElementById('member-register-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthNotice();
+        const errEl = document.getElementById('register-error');
+        const getVal = (id: string) =>
+          ((document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value || '').trim();
+
+        const name = getVal('reg-name');
+        const email = getVal('reg-email').toLowerCase();
+        const password =
+          (document.getElementById('reg-password') as HTMLInputElement | null)?.value || '';
+        const passwordConfirm =
+          (document.getElementById('reg-password-confirm') as HTMLInputElement | null)?.value || '';
+
+        const showRegErr = (msg: string) => {
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+          }
+        };
+
+        if (name.length < 2) {
+          showRegErr('Lütfen geçerli bir ad soyad girin.');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showRegErr('Lütfen geçerli bir e-posta adresi girin.');
+          return;
+        }
+        if (password.length < 6) {
+          showRegErr('Şifreniz en az 6 karakter olmalıdır.');
+          return;
+        }
+        if (password !== passwordConfirm) {
+          showRegErr('Girdiğiniz şifreler eşleşmiyor.');
+          return;
+        }
+
+        const accounts = getAccounts();
+        if (accounts.some((a) => a.email.toLowerCase() === email)) {
+          showRegErr('Bu e-posta adresi ile kayıtlı bir hesap zaten mevcut. Giriş Yap sekmesini kullanabilirsiniz.');
+          return;
+        }
+
+        if (errEl) errEl.classList.add('hidden');
+        const baseHandle = email.split('@')[0].replace(/[^a-z0-9_]/gi, '_').slice(0, 20) || 'uye';
+        const passwordHash = await hashPassword(password);
+        const newAccount: MemberAccount = {
+          id: `member-${Date.now()}`,
+          name,
+          handle: baseHandle,
+          email,
+          passwordHash,
+          campus: (getVal('reg-campus') as MemberProfile['campus']) || 'Beytepe',
+          role: (getVal('reg-role') as MemberProfile['role']) || 'Lisans Öğrencisi',
+          department: getVal('reg-department'),
+          interests: [],
+          weeklyGoal: 3,
           joinedAt: new Date().toISOString(),
         };
-        writeJSON(STORAGE_KEYS.MEMBER_PROFILE, demo);
-        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+
+        accounts.push(newAccount);
+        saveAccounts(accounts);
+        createSessionForAccount(newAccount);
+        (document.getElementById('member-register-form') as HTMLFormElement | null)?.reset();
+        switchTab('overview');
         renderAll();
-        showToast('Örnek okuyucu profili oluşturuldu. Hoş geldiniz, Deniz Aksoy!');
+        showToast(`Üyeliğiniz oluşturuldu. Hoş geldiniz, ${newAccount.name}!`);
       });
 
-      document.getElementById('btn-member-logout')?.addEventListener('click', () => {
+      function performLogout() {
+        localStorage.removeItem(STORAGE_KEYS.MEMBER_SESSION);
         localStorage.removeItem(STORAGE_KEYS.MEMBER_PROFILE);
         window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
         renderAll();
-        showToast('Üye oturumu kapatıldı. Yerel okuma listeniz korundu.');
-      });
+        switchAuthMode('login');
+        showAuthNotice('Oturumunuz güvenli bir şekilde kapatıldı.');
+      }
+
+      document.getElementById('btn-member-logout')?.addEventListener('click', performLogout);
+      document.getElementById('btn-header-logout')?.addEventListener('click', performLogout);
 
       document.getElementById('member-profile-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
+        const session = getSession();
+        if (!session) return;
         const getVal = (id: string) =>
           ((document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value || '').trim();
         const name = getVal('prof-name');
@@ -1460,10 +2047,10 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         ).map((cb) => cb.value);
 
         const existing = getProfile();
-        const profile: MemberProfile = {
+        const updatedProfile: MemberProfile = {
           name,
-          handle: getVal('prof-handle') || name.toLocaleLowerCase('tr-TR').replace(/\s+/g, '_'),
-          email: getVal('prof-email'),
+          handle: getVal('prof-handle').replace(/^@/, '') || name.toLocaleLowerCase('tr-TR').replace(/\s+/g, '_'),
+          email: getVal('prof-email') || session.email,
           campus: (getVal('prof-campus') as MemberProfile['campus']) || 'Beytepe',
           role: (getVal('prof-role') as MemberProfile['role']) || 'Lisans Öğrencisi',
           department: getVal('prof-department'),
@@ -1471,10 +2058,63 @@ const categoriesPayload = CATEGORIES.map((c) => ({
           weeklyGoal: Math.max(1, Math.min(30, parseInt(getVal('prof-goal'), 10) || 3)),
           joinedAt: existing?.joinedAt || new Date().toISOString(),
         };
-        writeJSON(STORAGE_KEYS.MEMBER_PROFILE, profile);
-        window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+
+        const accounts = getAccounts();
+        const idx = accounts.findIndex((a) => a.id === session.accountId);
+        if (idx >= 0) {
+          accounts[idx] = { ...accounts[idx], ...updatedProfile };
+          saveAccounts(accounts);
+          createSessionForAccount(accounts[idx]);
+        } else {
+          writeJSON(STORAGE_KEYS.MEMBER_PROFILE, updatedProfile);
+          window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
+        }
+
         renderAll();
-        showToast('Okuyucu profiliniz kaydedildi.');
+        showToast('Okuyucu profiliniz güncellendi.');
+      });
+
+      // Change Password Form
+      document.getElementById('member-password-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const session = getSession();
+        if (!session) return;
+        const errEl = document.getElementById('pw-error');
+        const curPw = (document.getElementById('pw-current') as HTMLInputElement | null)?.value || '';
+        const newPw = (document.getElementById('pw-new') as HTMLInputElement | null)?.value || '';
+        const confPw = (document.getElementById('pw-confirm') as HTMLInputElement | null)?.value || '';
+
+        const showPwErr = (msg: string) => {
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+          }
+        };
+
+        const accounts = getAccounts();
+        const idx = accounts.findIndex((a) => a.id === session.accountId);
+        if (idx < 0) {
+          showPwErr('Aktif hesap kaydı bulunamadı.');
+          return;
+        }
+        const curHash = await hashPassword(curPw);
+        if (accounts[idx].passwordHash !== curHash) {
+          showPwErr('Mevcut şifreniz hatalı.');
+          return;
+        }
+        if (newPw.length < 6) {
+          showPwErr('Yeni şifreniz en az 6 karakter olmalıdır.');
+          return;
+        }
+        if (newPw !== confPw) {
+          showPwErr('Yeni şifreler eşleşmiyor.');
+          return;
+        }
+        if (errEl) errEl.classList.add('hidden');
+        accounts[idx].passwordHash = await hashPassword(newPw);
+        saveAccounts(accounts);
+        (document.getElementById('member-password-form') as HTMLFormElement | null)?.reset();
+        showToast('Şifreniz başarıyla güncellendi.');
       });
 
       // Note form submit
@@ -1559,6 +2199,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         if (!window.confirm('Bu tarayıcıdaki profil, okuma listesi, geçmiş ve notlarınız silinsin mi?')) {
           return;
         }
+        localStorage.removeItem(STORAGE_KEYS.MEMBER_SESSION);
         localStorage.removeItem(STORAGE_KEYS.MEMBER_PROFILE);
         localStorage.removeItem(STORAGE_KEYS.BOOKMARKS);
         localStorage.removeItem(STORAGE_KEYS.READ_ARTICLES);
@@ -1568,7 +2209,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.BOOKMARKS_CHANGED));
         window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
         renderAll();
-        showToast('Tüm yerel okuyucu verileri temizlendi.');
+        showAuthNotice('Tüm yerel okuyucu verileri temizlendi ve oturum kapatıldı.');
       });
 
       document.getElementById('btn-clear-history')?.addEventListener('click', () => {
@@ -1590,6 +2231,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
       document.getElementById('pref-font-scale')?.addEventListener('change', (e) => {
         const val = parseFloat((e.target as HTMLSelectElement).value) || 1;
         const prefs = readJSON<Record<string, unknown>>(STORAGE_KEYS.READER_PREFS, {});
+        prefs.scale = val;
         prefs.fontScale = val;
         writeJSON(STORAGE_KEYS.READER_PREFS, prefs);
         showToast('Makale yazı boyutu tercihi kaydedildi.');
@@ -1652,6 +2294,12 @@ const categoriesPayload = CATEGORIES.map((c) => ({
 
       window.addEventListener(CUSTOM_EVENTS.BOOKMARKS_CHANGED, renderAll);
       window.addEventListener('storage', renderAll);
+
+      // Honor ?tab=register or #kayit when logged out
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'register' || window.location.hash === '#kayit') {
+        switchAuthMode('register');
+      }
 
       renderAll();
     })();

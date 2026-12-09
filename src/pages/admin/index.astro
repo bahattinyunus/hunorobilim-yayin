@@ -200,37 +200,46 @@ const todayISO = new Date().toISOString().slice(0, 10);
           </div>
 
           <div>
-            <label for="gate-passkey" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              Editoryal Erişim Kodu *
-            </label>
+            <div class="flex items-center justify-between">
+              <label for="gate-passkey" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Editoryal Erişim Kodu *
+              </label>
+              <button
+                type="button"
+                id="btn-toggle-gate-passkey"
+                class="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+              >
+                Göster
+              </button>
+            </div>
             <input
               type="password"
               id="gate-passkey"
+              autocomplete="current-password"
               required
-              placeholder="HUNOR-EDITOR-2026"
+              placeholder="••••••••••••"
               class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
             />
-            <p class="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
-              Demo / varsayılan erişim kodu: <code class="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--ink-primary)]">HUNOR-EDITOR-2026</code>
+            <p class="mt-1.5 text-[11px] text-[var(--ink-muted)]">
+              Yayın kurulu erişim kodunuzu bilmiyorsanız baş editör veya topluluk koordinatörlüğü ile iletişime geçin.
             </p>
           </div>
 
-          <p id="gate-error" class="hidden font-mono text-xs text-[var(--accent-crimson)]"></p>
+          <p id="gate-error" role="alert" class="hidden rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/[0.06] px-3 py-2 font-mono text-xs text-[var(--accent-crimson)]"></p>
 
-          <div class="flex flex-wrap items-center gap-2 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="submit"
               class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
             >
-              Panele Giriş Yap
+              Yetkili Giriş Yap
             </button>
-            <button
-              type="button"
-              id="btn-gate-quick-demo"
-              class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+            <a
+              href={withBase('/')}
+              class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:underline"
             >
-              Hızlı Demo Girişi
-            </button>
+              ← Yayın Platformuna Dön
+            </a>
           </div>
         </form>
       </div>
@@ -1265,6 +1274,7 @@ Literatür bulgularını burada sentezleyin.</textarea>
       GITHUB_REPO_NAME,
       GITHUB_DEFAULT_BRANCH,
       GITHUB_REPO_URL,
+      hashPassword,
       slugifyTR,
       type EditorialDraft,
       type EditorialReviewRecord,
@@ -1310,7 +1320,9 @@ Literatür bulgularını burada sentezleyin.</textarea>
     }
 
     (function () {
-      const DEFAULT_PASSKEY = 'HUNOR-EDITOR-2026';
+      const PASSKEY_SHA256 = '101c70748c6ba6220152b60790ff1f5a026ba66bcb83c5e4f7272cbbb6ee06f4';
+      let failedAttempts = 0;
+      let lockedUntil = 0;
       const articlesEl = document.getElementById('admin-articles-payload');
       if (!articlesEl) return;
 
@@ -1383,22 +1395,51 @@ Literatür bulgularını burada sentezleyin.</textarea>
         syncGitHubStatusUI();
       }
 
-      document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
+      document.getElementById('btn-toggle-gate-passkey')?.addEventListener('click', (e) => {
+        const input = document.getElementById('gate-passkey') as HTMLInputElement | null;
+        const btn = e.currentTarget as HTMLButtonElement | null;
+        if (!input || !btn) return;
+        const hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        btn.textContent = hidden ? 'Gizle' : 'Göster';
+      });
+
+      document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = ((document.getElementById('gate-editor-name') as HTMLInputElement | null)?.value || '').trim();
         const role = (document.getElementById('gate-editor-role') as HTMLSelectElement | null)?.value || 'Baş Editör';
-        const pass = ((document.getElementById('gate-passkey') as HTMLInputElement | null)?.value || '').trim();
+        const passInput = document.getElementById('gate-passkey') as HTMLInputElement | null;
+        const pass = (passInput?.value || '').trim();
         const errEl = document.getElementById('gate-error');
 
-        if (!name) return;
-        if (pass !== DEFAULT_PASSKEY) {
+        if (Date.now() < lockedUntil) {
+          const secs = Math.ceil((lockedUntil - Date.now()) / 1000);
           if (errEl) {
-            errEl.textContent = 'Erişim kodu hatalı. Demo kodu: HUNOR-EDITOR-2026';
+            errEl.textContent = `Çok fazla hatalı deneme yapıldı. Lütfen ${secs} saniye sonra tekrar deneyin.`;
             errEl.classList.remove('hidden');
           }
           return;
         }
+
+        if (!name) return;
+        const passHash = await hashPassword(pass);
+        if (passHash !== PASSKEY_SHA256) {
+          failedAttempts += 1;
+          if (failedAttempts >= 5) {
+            lockedUntil = Date.now() + 30_000;
+            failedAttempts = 0;
+          }
+          if (errEl) {
+            errEl.textContent =
+              'Editoryal erişim kodu doğrulanamadı. Lütfen yayın kurulu koordinatörlüğünden aldığınız kodu kontrol edin.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        failedAttempts = 0;
         if (errEl) errEl.classList.add('hidden');
+        if (passInput) passInput.value = '';
         writeJSON(STORAGE_KEYS.ADMIN_SESSION, {
           name,
           role,
@@ -1406,16 +1447,6 @@ Literatür bulgularını burada sentezleyin.</textarea>
         });
         syncGateUI();
         showToast(`Hoş geldiniz, ${name} (${role}).`);
-      });
-
-      document.getElementById('btn-gate-quick-demo')?.addEventListener('click', () => {
-        writeJSON(STORAGE_KEYS.ADMIN_SESSION, {
-          name: 'Ayşe Demir',
-          role: 'Baş Editör',
-          loggedInAt: new Date().toISOString(),
-        });
-        syncGateUI();
-        showToast('Demo editör oturumu açıldı.');
       });
 
       lockBtn?.addEventListener('click', () => {
