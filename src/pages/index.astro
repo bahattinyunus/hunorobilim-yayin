@@ -3,7 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/article/ArticleCard.astro';
 import { CATEGORIES, getCategoryMeta } from '../utils/categories';
-import { BRAINFACTS_PILLARS, EDITORIAL_SERIES } from '../data/seriesAndPillars';
+import { EDITORIAL_SERIES } from '../data/seriesAndPillars';
 import { BRAIN_REGIONS } from '../data/brainAtlas';
 import { FLASHCARDS } from '../data/flashcards';
 import { GLOSSARY_TERMS } from '../data/glossary';
@@ -46,101 +46,27 @@ function getCampusTextClass(campus: string): string {
 const featuredArticle =
   publishedArticles.find((article) => article.data.featured) ?? publishedArticles[0];
 
-const recentArticles = featuredArticle
-  ? publishedArticles.filter((article) => article.id !== featuredArticle.id).slice(0, 6)
-  : publishedArticles.slice(0, 6);
+const remainingArticles = featuredArticle
+  ? publishedArticles.filter((article) => article.id !== featuredArticle.id)
+  : publishedArticles;
 
-const leadDigestArticles = recentArticles.slice(0, 4);
+const leadDigestArticles = remainingArticles.slice(0, 4);
+const highlightGridArticles = remainingArticles.slice(4, 7);
 
 const categoryCounts = new Map<string, number>();
 const campusCounts = new Map<string, number>();
 const seriesCounts = new Map<string, number>();
-const pillarCounts = new Map<string, number>();
 
 for (const article of publishedArticles) {
-  categoryCounts.set(
-    article.data.category,
-    (categoryCounts.get(article.data.category) ?? 0) + 1
-  );
+  categoryCounts.set(article.data.category, (categoryCounts.get(article.data.category) ?? 0) + 1);
   campusCounts.set(article.data.campus, (campusCounts.get(article.data.campus) ?? 0) + 1);
   if (article.data.series) {
     seriesCounts.set(article.data.series, (seriesCounts.get(article.data.series) ?? 0) + 1);
   }
-  if (article.data.brainFactsPillar) {
-    pillarCounts.set(
-      article.data.brainFactsPillar,
-      (pillarCounts.get(article.data.brainFactsPillar) ?? 0) + 1
-    );
-  }
 }
 
-const latestIcymi = allIcymi.slice(0, 3);
+const latestIcymi = allIcymi.slice(0, 2);
 const latestInterviews = allInterviews.slice(0, 2);
-
-const interactiveTools = [
-  {
-    index: '01',
-    title: '3D Beyin Haritası',
-    badge: `${BRAIN_REGIONS.length} Beyin Bölgesi`,
-    description:
-      'Kortikal lobları ve derin subkortikal yapıları 3 boyutlu döndürün, işlevleri ve klinik sendromları inceleyin.',
-    href: '/beyin-haritasi',
-    cta: 'Haritayı Aç',
-  },
-  {
-    index: '02',
-    title: 'Elektrofizyoloji & EEG Lab',
-    badge: 'RK4 + EEG',
-    description:
-      'Hodgkin–Huxley aksiyon potansiyeli simülatörü, TTX/TEA blokajları ve canlı çok bantlı EEG salınım sentezleyicisi.',
-    href: '/laboratuvar',
-    cta: 'Laboratuvarı Aç',
-  },
-  {
-    index: '03',
-    title: 'A–Z Nörobilim Sözlüğü',
-    badge: `${GLOSSARY_TERMS.length} Terim`,
-    description:
-      'Türkçe, İngilizce ve Latince nörobilim kavramlarını klinik/lab notları ve makale bağlantılarıyla tarayın.',
-    href: '/sozluk',
-    cta: 'Sözlüğe Git',
-  },
-  {
-    index: '04',
-    title: 'Flashcards & Nöromit Testi',
-    badge: `${FLASHCARDS.length} Kart`,
-    description:
-      '5 tematik destede aktif tekrar yapın ve “Beynin %10’u” gibi popüler nöromitleri bilimsel kanıtlarla test edin.',
-    href: '/flashcards',
-    cta: 'Çalışmaya Başla',
-  },
-  {
-    index: '05',
-    title: 'ICYMI Literatür Radarı',
-    badge: `${allIcymi.length > 0 ? allIcymi.length : 'Güncel'} Özet`,
-    description:
-      'Nature, Science ve Neuron’dan güncel nörobilim bulgularını 3 maddelik net çıkarımlarla dakikalar içinde yakalayın.',
-    href: '/icymi',
-    cta: 'Özetleri Oku',
-  },
-  {
-    index: '06',
-    title: 'Araştırmacıyla Tanış',
-    badge: `${allInterviews.length > 0 ? allInterviews.length : 'Özel'} Söyleşi`,
-    description:
-      'Beytepe ve Sıhhiye laboratuvarlarından akademisyen ve genç araştırmacıların çalışma hikâyeleri ve tavsiyeleri.',
-    href: '/soylesiler',
-    cta: 'Söyleşilere Git',
-  },
-];
-
-const featuredGlossaryIds = new Set([
-  'aksiyon-potansiyeli',
-  'hipokampus',
-  'talamokortikal-uyku-igcigi',
-  'nmda-reseptoru',
-]);
-const featuredGlossaryTerms = GLOSSARY_TERMS.filter((t) => featuredGlossaryIds.has(t.id));
 
 const upcomingEvents = allEvents
   .filter((event) => event.data.status === 'Yaklaşan')
@@ -150,7 +76,52 @@ const pastEvents = allEvents
   .filter((event) => event.data.status !== 'Yaklaşan')
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const displayedEvents = [...upcomingEvents, ...pastEvents].slice(0, 3);
+const displayedEvents = [...upcomingEvents, ...pastEvents].slice(0, 2);
+
+const interactiveTools = [
+  {
+    index: '01',
+    title: '3D Beyin Haritası',
+    badge: `${BRAIN_REGIONS.length} Bölge`,
+    description: 'Kortikal ve subkortikal yapıları 3 boyutlu inceleyin.',
+    href: '/beyin-haritasi',
+  },
+  {
+    index: '02',
+    title: 'Elektrofizyoloji Lab',
+    badge: 'RK4 + EEG',
+    description: 'Hodgkin–Huxley aksiyon potansiyeli ve EEG simülatörü.',
+    href: '/laboratuvar',
+  },
+  {
+    index: '03',
+    title: 'Nörobilim Sözlüğü',
+    badge: `${GLOSSARY_TERMS.length} Terim`,
+    description: 'A–Z Türkçe, İngilizce ve Latince nörobilim kavramları.',
+    href: '/sozluk',
+  },
+  {
+    index: '04',
+    title: 'Flashcards & Quiz',
+    badge: `${FLASHCARDS.length} Kart`,
+    description: 'Aktif tekrar desteleri ve kanıta dayalı nöromit testi.',
+    href: '/flashcards',
+  },
+  {
+    index: '05',
+    title: 'ICYMI Radarı',
+    badge: `${allIcymi.length} Özet`,
+    description: 'Nature, Science ve Neuron bulgularından hızlı özetler.',
+    href: '/icymi',
+  },
+  {
+    index: '06',
+    title: 'Söyleşiler',
+    badge: `${allInterviews.length} Röportaj`,
+    description: 'Beytepe ve Sıhhiye araştırmacılarıyla deneyim söyleşileri.',
+    href: '/soylesiler',
+  },
+];
 
 const beytepeCount = campusCounts.get('Beytepe') ?? 0;
 const sihhiyeCount = campusCounts.get('Sıhhiye') ?? 0;
@@ -164,9 +135,9 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
   description="Beytepe ve Sıhhiye yerleşkelerinden araştırmacıların, öğrencilerin ve klinisyenlerin açık erişimli nörobilim yayın, literatür analizi ve okuma grubu platformu."
   image="/assets/hero-neural-network.png"
 >
-  <!-- 1. Edition & Motto Strip -->
+  <!-- 1. Broadsheet Edition & Motto Strip -->
   <section class="border-b border-[var(--rule-strong)] bg-[var(--surface-subtle)]/50">
-    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
       <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
         <span class="kicker shrink-0">SAYI ARŞİVİ · BEYTEPE &amp; SIHHİYE</span>
         <span class="hidden text-[var(--ink-muted)] sm:inline" aria-hidden="true">|</span>
@@ -174,23 +145,22 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
           “Hem Beytepe’de hem de Sıhhiye’de aktif olan tek akademik topluluğuz”
         </p>
       </div>
-
       <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
         {publishedArticles.length} Makale · {authors.length} Yazar · {GLOSSARY_TERMS.length} Terim · {BRAIN_REGIONS.length} 3D Bölge
       </p>
     </div>
   </section>
 
-  <!-- 2. Above-the-Fold Broadsheet Lead Grid -->
+  <!-- 2. Above-the-Fold Broadsheet Lead Grid (7 cols Lead + 5 cols Digest) -->
   {
     featuredArticle && (
-      <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section class="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-0">
-          <!-- Left 7 cols: Lead Story Spotlight -->
+          <!-- Lead Story -->
           <article class="group lg:col-span-7 lg:pr-8">
             <a
               href={withBase(`/makaleler/${featuredArticle.id}`)}
-              class="block aspect-[16/10] overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]"
+              class="block aspect-[16/9] overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]"
               tabindex="-1"
               aria-hidden="true"
             >
@@ -203,14 +173,12 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
               />
             </a>
 
-            <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
+            <div class="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.1em]">
               <span class="kicker">MANŞET YAYINI</span>
               {featuredCategory && (
                 <>
                   <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                  <span class="font-semibold text-[var(--ink-primary)]">
-                    {featuredCategory.shortName}
-                  </span>
+                  <span class="font-semibold text-[var(--ink-primary)]">{featuredCategory.shortName}</span>
                 </>
               )}
               <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
@@ -221,7 +189,7 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
               <span class="text-[var(--ink-muted)]">{featuredArticle.data.articleType}</span>
             </div>
 
-            <h1 class="mt-2.5 font-serif text-3xl font-bold leading-[1.08] tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.65rem]">
+            <h1 class="mt-2 font-serif text-3xl font-bold leading-[1.08] tracking-tight text-[var(--ink-primary)] sm:text-4xl">
               <a
                 href={withBase(`/makaleler/${featuredArticle.id}`)}
                 class="transition-colors hover:text-[var(--accent-crimson)] focus:outline-none focus-visible:underline"
@@ -230,146 +198,79 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
               </a>
             </h1>
 
-            {featuredArticle.data.subtitle && (
-              <p class="mt-2.5 font-serif text-lg italic leading-snug text-[var(--ink-secondary)]">
-                {featuredArticle.data.subtitle}
-              </p>
-            )}
-
-            <p class="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+            <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
               {featuredArticle.data.summary}
             </p>
 
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule-hairline)] pt-3.5 text-xs">
-              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-medium text-[var(--ink-primary)]">
-                {featuredAuthors.length > 0 ? (
-                  featuredAuthors.map((author, index) => (
-                    <>
-                      <a
-                        href={withBase(`/yazarlar/${author.id}`)}
-                        class="transition-colors hover:text-[var(--accent-crimson)]"
-                      >
-                        {author.data.name}
-                      </a>
-                      {index < featuredAuthors.length - 1 && (
-                        <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                      )}
-                    </>
-                  ))
-                ) : (
-                  <span>{featuredArticle.data.authors.join(', ')}</span>
-                )}
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule-hairline)] pt-3 text-xs">
+              <div class="flex flex-wrap items-center gap-x-1.5 font-medium text-[var(--ink-primary)]">
+                {featuredAuthors.map((author, index) => (
+                  <>
+                    <a
+                      href={withBase(`/yazarlar/${author.id}`)}
+                      class="transition-colors hover:text-[var(--accent-crimson)]"
+                    >
+                      {author.data.name}
+                    </a>
+                    {index < featuredAuthors.length - 1 && (
+                      <span class="text-[var(--ink-muted)]">,</span>
+                    )}
+                  </>
+                ))}
               </div>
-
               <div class="flex items-center gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
                 <time datetime={toISODate(featuredArticle.data.date)}>
                   {formatDateTR(featuredArticle.data.date)}
                 </time>
-                {readingTimeMap.get(featuredArticle.id) && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{readingTimeMap.get(featuredArticle.id)}</span>
-                  </>
-                )}
+                <span aria-hidden="true">·</span>
+                <span>{readingTimeMap.get(featuredArticle.id) ?? '5 dk okuma'}</span>
               </div>
-            </div>
-
-            <div class="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                href={withBase(`/makaleler/${featuredArticle.id}`)}
-                class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)]"
-              >
-                Tam Metni Oku →
-              </a>
-              <a
-                href={withBase('/makaleler')}
-                class="inline-flex items-center gap-2 rounded-[2px] border border-[var(--rule-strong)] bg-transparent px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
-              >
-                Tüm Arşiv
-              </a>
             </div>
           </article>
 
-          <!-- Right 5 cols: "Son Yayınlar" 4-item hairline-divided editorial digest -->
-          <aside class="flex flex-col justify-between lg:col-span-5 lg:border-l lg:border-[var(--rule-hairline)] lg:pl-8">
+          <!-- Right Rail: 4-Item Editorial Digest -->
+          <aside class="flex flex-col justify-between border-t border-[var(--rule-strong)] pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:border-[var(--rule-hairline)] lg:pl-8 lg:pt-0">
             <div>
-              <div class="border-b border-[var(--rule-strong)] pb-3">
-                <p class="kicker">Editoryal Akış</p>
-                <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-                  Son Yayınlar
-                </h2>
+              <div class="editorial-rule-strong mb-3 flex items-baseline justify-between pb-2">
+                <h2 class="kicker">Son Yayınlar</h2>
+                <a
+                  href={withBase('/makaleler')}
+                  class="font-mono text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent-crimson)]"
+                >
+                  Tüm Arşiv ({publishedArticles.length}) →
+                </a>
               </div>
 
-              <div class="divide-y divide-[var(--rule-hairline)]">
+              <ol class="divide-y divide-[var(--rule-hairline)]">
                 {leadDigestArticles.map((article, idx) => {
-                  const catMeta = getCategoryMeta(article.data.category);
-                  const digestAuthors = resolveAuthors(article);
-                  const authorLabel =
-                    digestAuthors.length > 0
-                      ? digestAuthors.map((a) => a.data.name).join(', ')
-                      : article.data.authors.join(', ');
+                  const cat = getCategoryMeta(article.data.category);
+                  const artAuthors = resolveAuthors(article);
                   return (
-                    <article class="group py-4">
+                    <li class="group py-3.5 first:pt-1.5 last:pb-1">
                       <div class="flex items-start gap-3">
-                        <span class="pt-0.5 font-mono text-xs font-semibold text-[var(--accent-crimson)]">
-                          {String(idx + 1).padStart(2, '0')}
+                        <span class="mt-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--ink-muted)]">
+                          0{idx + 1}
                         </span>
                         <div class="min-w-0 flex-1">
-                          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[10.5px] uppercase tracking-[0.1em]">
-                            <span class="font-semibold text-[var(--ink-primary)]">
-                              {catMeta.shortName}
-                            </span>
-                            <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                            <span class={`font-semibold ${getCampusTextClass(article.data.campus)}`}>
-                              {article.data.campus}
-                            </span>
-                            <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                            <span class="text-[var(--ink-muted)]">{article.data.articleType}</span>
-                          </div>
-
-                          <h3 class="mt-1 font-serif text-[1.08rem] font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                            <a
-                              href={withBase(`/makaleler/${article.id}`)}
-                              class="focus:outline-none focus-visible:underline"
-                            >
-                              {article.data.title}
-                            </a>
-                          </h3>
-
-                          <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                            {article.data.summary}
-                          </p>
-
-                          <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                            <span class="truncate font-sans font-medium text-[var(--ink-secondary)]">
-                              {authorLabel}
-                            </span>
+                          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                            <span class="font-semibold text-[var(--accent-crimson)]">{cat.shortName}</span>
                             <span aria-hidden="true">·</span>
-                            <time datetime={toISODate(article.data.date)}>
-                              {formatDateTR(article.data.date)}
-                            </time>
-                            {readingTimeMap.get(article.id) && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>{readingTimeMap.get(article.id)}</span>
-                              </>
-                            )}
+                            <span class={getCampusTextClass(article.data.campus)}>{article.data.campus}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{readingTimeMap.get(article.id)}</span>
                           </div>
+                          <h3 class="mt-1 font-serif text-[17px] font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                            <a href={withBase(`/makaleler/${article.id}`)}>{article.data.title}</a>
+                          </h3>
+                          <p class="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                            {artAuthors.map((a) => a.data.name).join(', ')} · {formatDateTR(article.data.date)}
+                          </p>
                         </div>
                       </div>
-                    </article>
+                    </li>
                   );
                 })}
-              </div>
-            </div>
-
-            <div class="mt-2 border-t border-[var(--rule-strong)] pt-4">
-              <a
-                href={withBase('/makaleler')}
-                class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] transition-colors hover:text-[var(--accent-crimson-hover)]"
-              >
-                Tüm Makaleleri Gör ({publishedArticles.length}) →
-              </a>
+              </ol>
             </div>
           </aside>
         </div>
@@ -377,47 +278,38 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
     )
   }
 
-  <!-- 3. Gazette Numbered Interactive Lab Index (01–06) -->
-  <section class="border-y border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/40">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rule-hairline)] pb-4">
-        <div>
-          <p class="kicker">Etkileşimli Keşif Merkezi</p>
-          <h2 class="mt-1 font-serif text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
-            İnteraktif Nörobilim Araçları ve Laboratuvarlar
-          </h2>
-        </div>
-        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-          3D Anatomi · RK4 Biyofizik · Sözlük · Flashcards · Literatür
+  <!-- 3. Compact 6-Tool Interactive Neuroscience Strip (3x2 Gazette Index) -->
+  <section class="border-y border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/45 py-7">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <span class="kicker">Etkileşimli Nörobilim Araçları</span>
+        <span class="font-mono text-[11px] text-[var(--ink-muted)]">
+          3D Atlas · Simülasyon · Sözlük · Quiz · Radar
         </span>
       </div>
-
-      <div class="grid grid-cols-1 gap-px bg-[var(--rule-hairline)] border border-[var(--rule-hairline)] sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {
           interactiveTools.map((tool) => (
             <a
               href={withBase(tool.href)}
-              class="group flex flex-col justify-between bg-[var(--surface-elevated)] p-5 transition-colors hover:bg-[var(--surface-subtle)]/70"
+              class="group flex items-start gap-3 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-3.5 transition-colors hover:border-[var(--rule-strong)]"
             >
-              <div>
-                <div class="flex items-baseline justify-between gap-2">
-                  <span class="font-mono text-xl font-bold tracking-tight text-[var(--accent-crimson)]">
-                    {tool.index}
-                  </span>
-                  <span class="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+              <span class="font-mono text-xs font-semibold tabular-nums text-[var(--accent-crimson)]">
+                {tool.index}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-serif text-[15px] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
+                    {tool.title}
+                  </h2>
+                  <span class="shrink-0 rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
                     {tool.badge}
                   </span>
                 </div>
-                <h3 class="mt-2.5 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                  {tool.title}
-                </h3>
-                <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p class="mt-1 line-clamp-1 text-xs text-[var(--ink-secondary)]">
                   {tool.description}
                 </p>
               </div>
-              <span class="mt-4 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] group-hover:text-[var(--accent-crimson-hover)]">
-                {tool.cta} →
-              </span>
             </a>
           ))
         }
@@ -425,693 +317,254 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
     </div>
   </section>
 
-  <!-- 4. Recent Articles 3-Column Editorial Grid -->
-  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-    <div class="editorial-rule-strong mb-8 flex flex-wrap items-end justify-between gap-4 pb-4">
-      <div>
-        <p class="kicker">Güncel Literatür &amp; Analizler</p>
-        <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-          Son Yayımlanan Makaleler
-        </h2>
-      </div>
-      <a
-        href={withBase('/makaleler')}
-        class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--accent-crimson)]"
-      >
-        Tüm Arşivi Gör ({publishedArticles.length}) →
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {
-        recentArticles.map((article) => (
-          <ArticleCard
-            article={article}
-            authors={resolveAuthors(article)}
-            readingTime={readingTimeMap.get(article.id)}
-          />
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- 5A. HÜNÖR Yayın Serileri (Editorial Dossiers) -->
-  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/35 py-12 sm:py-14">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="editorial-rule-strong mb-8 flex flex-wrap items-end justify-between gap-4 pb-4">
-        <div>
-          <p class="kicker">Tematik Dosyalar</p>
-          <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            HÜNÖR Yayın Serileri
-          </h2>
-        </div>
-        <a
-          href={withBase('/seriler')}
-          class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--accent-crimson)]"
-        >
-          Tüm Seriler &amp; Konu Önerileri →
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {
-          EDITORIAL_SERIES.map((series) => {
-            const count = seriesCounts.get(series.title) ?? 0;
-            return (
-              <a
-                href={withBase('/seriler')}
-                class="group flex flex-col overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--rule-strong)]"
-              >
-                <div class="aspect-[16/9] overflow-hidden border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)]">
-                  <img
-                    src={withBase(series.coverImage)}
-                    alt={series.title}
-                    loading="lazy"
-                    decoding="async"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
-                  />
-                </div>
-
-                <div class="flex flex-1 flex-col p-5">
-                  <div class="flex items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em]">
-                    <span class={`font-semibold ${getCampusTextClass(series.campusScope)}`}>
-                      {series.campusScope}
-                    </span>
-                    <span class="text-[var(--ink-muted)]">{count} makale</span>
-                  </div>
-
-                  <p class="mt-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--accent-crimson)]">
-                    {series.tagline}
-                  </p>
-                  <h3 class="mt-1 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                    {series.title}
-                  </h3>
-                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {series.description}
-                  </p>
-
-                  <div class="mt-auto flex flex-wrap gap-1.5 pt-4">
-                    {series.highlights.slice(0, 3).map((tag) => (
-                      <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--ink-secondary)]">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </a>
-            );
-          })
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 5B. BrainFacts 5’li Yapı + Nörobilimin 5 Temel Disiplini -->
-  <section class="border-t border-[var(--rule-hairline)] py-12 sm:py-14">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <!-- BrainFacts 5 Pillars -->
-      <div class="mb-12">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <!-- 4. Single-Row Recent Articles (3 Cards — Broadsheet Standard) -->
+  {
+    highlightGridArticles.length > 0 && (
+      <section class="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
+        <div class="editorial-rule-strong mb-6 flex flex-wrap items-end justify-between gap-3 pb-3">
           <div>
-            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-navy)]">
-              BrainFacts.org Uyumlu Çerçeve
-            </p>
-            <h2 class="mt-1 font-serif text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
-              BrainFacts 5’li Kategorik Yapı
+            <p class="kicker">Seçilmiş Yayınlar</p>
+            <h2 class="mt-0.5 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+              Arşivden Öne Çıkanlar
             </h2>
           </div>
           <a
-            href={withBase('/seriler')}
-            class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] hover:text-[var(--accent-crimson-hover)]"
+            href={withBase('/makaleler')}
+            class="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:underline"
           >
-            Tematik haritayı incele →
+            Tüm Makaleler ({publishedArticles.length}) →
           </a>
         </div>
 
-        <div class="grid grid-cols-1 divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-strong)] bg-[var(--surface-elevated)] sm:grid-cols-2 sm:divide-y-0 sm:gap-px sm:bg-[var(--rule-hairline)] lg:grid-cols-5">
-          {
-            BRAINFACTS_PILLARS.map((pillar, idx) => {
-              const directCount = pillarCounts.get(pillar.title) ?? 0;
-              const mappedCount = pillar.mappedCategories.reduce(
-                (sum, catName) => sum + (categoryCounts.get(catName) ?? 0),
-                0
-              );
-              const displayCount = directCount > 0 ? directCount : mappedCount;
-
-              return (
-                <a
-                  href={withBase(pillar.featuredRoute)}
-                  class="group flex flex-col justify-between bg-[var(--surface-elevated)] p-5 transition-colors hover:bg-[var(--surface-subtle)]/60"
-                >
-                  <div>
-                    <div class="flex items-center justify-between gap-2 font-mono text-[11px]">
-                      <span class="font-bold text-[var(--accent-crimson)]">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span class="text-[var(--ink-muted)]">{displayCount} yayın</span>
-                    </div>
-                    <h3 class="mt-3 font-serif text-base font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                      {pillar.title}
-                    </h3>
-                    <p class="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
-                      {pillar.englishName}
-                    </p>
-                    <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {pillar.description}
-                    </p>
-                  </div>
-                  <span class="mt-4 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)]">
-                    Keşfet →
-                  </span>
-                </a>
-              );
-            })
-          }
-        </div>
-      </div>
-
-      <!-- 5 Disciplines Gazette Directory + Campus Bridge -->
-      <div class="grid grid-cols-1 gap-10 border-t border-[var(--rule-hairline)] pt-12 lg:grid-cols-12 lg:gap-0">
-        <!-- Left 4 cols: Intro & Campus Distribution -->
-        <div class="flex flex-col justify-between lg:col-span-4 lg:pr-8">
-          <div>
-            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-navy)]">
-              Yayın Kapsamımız
-            </p>
-            <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              Nörobilimin 5 Temel Disiplini
-            </h2>
-            <p class="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Beytepe’nin temel ve hesaplamalı bilim birikimi ile Sıhhiye’nin klinik ve moleküler
-              deneyimini beş ana editoryal disiplin altında bir araya getiriyoruz.
-            </p>
-            <a
-              href={withBase('/kategoriler')}
-              class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] hover:text-[var(--accent-crimson-hover)]"
-            >
-              Tüm Disiplinleri İncele →
-            </a>
-          </div>
-
-          <div class="mt-8 border-t border-[var(--rule-strong)] pt-4">
-            <p class="kicker mb-3">Yerleşke Dağılımı</p>
-            <div class="divide-y divide-[var(--rule-hairline)] text-xs">
-              <a
-                href={withBase('/makaleler?yerleske=Beytepe')}
-                class="group flex items-baseline justify-between py-2"
-              >
-                <span class="font-medium text-[var(--accent-navy)] group-hover:underline">
-                  Beytepe Yerleşkesi
-                </span>
-                <span class="font-mono text-[var(--ink-muted)]">{beytepeCount} yayın</span>
-              </a>
-              <a
-                href={withBase('/makaleler?yerleske=S%C4%B1hhiye')}
-                class="group flex items-baseline justify-between py-2"
-              >
-                <span class="font-medium text-[var(--accent-crimson)] group-hover:underline">
-                  Sıhhiye Yerleşkesi
-                </span>
-                <span class="font-mono text-[var(--ink-muted)]">{sihhiyeCount} yayın</span>
-              </a>
-              <a
-                href={withBase('/makaleler?yerleske=Ortak')}
-                class="group flex items-baseline justify-between py-2"
-              >
-                <span class="font-medium text-[var(--ink-primary)] group-hover:underline">
-                  Ortak Çalışma Köprüsü
-                </span>
-                <span class="font-mono text-[var(--ink-muted)]">{ortakCount} yayın</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right 8 cols: Gazette Dotted-Leader Directory -->
-        <div class="divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-hairline)] lg:col-span-8 lg:border-l lg:border-[var(--rule-hairline)] lg:pl-8">
-          {
-            CATEGORIES.map((cat, idx) => {
-              const count = categoryCounts.get(cat.name) ?? 0;
-              return (
-                <a
-                  href={withBase(`/kategoriler/${cat.slug}`)}
-                  class="group block py-4 transition-colors hover:bg-[var(--surface-subtle)]/40 sm:px-2"
-                >
-                  <div class="leaders">
-                    <span class="font-mono text-xs font-semibold text-[var(--accent-crimson)]">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span class="font-serif text-lg font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                      {cat.name}
-                    </span>
-                    <span class="leaders__fill" aria-hidden="true"></span>
-                    <span class="shrink-0 font-mono text-xs font-semibold text-[var(--ink-muted)]">
-                      {count} yayın
-                    </span>
-                  </div>
-                  <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    {cat.description}
-                  </p>
-                  <p class="mt-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    {cat.campusFocus} · Alana Git →
-                  </p>
-                </a>
-              );
-            })
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. ICYMI Research Wire & Araştırmacıyla Tanış Split -->
-  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/30 py-12 sm:py-14">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-0">
-        <!-- Left 6 cols: ICYMI Research Wire -->
-        <div class="flex flex-col lg:col-span-6 lg:pr-8">
-          <div class="editorial-rule-strong mb-5 flex items-end justify-between gap-4 pb-3">
-            <div>
-              <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-navy)]">
-                Güncel Literatür Radarı
-              </p>
-              <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-                ICYMI: Son Makale Özetleri
-              </h2>
-            </div>
-            <a
-              href={withBase('/icymi')}
-              class="shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:text-[var(--accent-crimson-hover)]"
-            >
-              Tüm ICYMI’ler →
-            </a>
-          </div>
-
-          {
-            latestIcymi.length > 0 ? (
-              <div class="divide-y divide-[var(--rule-hairline)] border-b border-[var(--rule-hairline)]">
-                {latestIcymi.map((item) => {
-                  const catMeta = getCategoryMeta(item.data.category);
-                  return (
-                    <article class="group py-4 first:pt-2">
-                      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                        <span class="font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)]">
-                          {catMeta.shortName}
-                        </span>
-                        <time
-                          datetime={toISODate(item.data.date)}
-                          class="text-[var(--ink-muted)]"
-                        >
-                          {formatDateTR(item.data.date)}
-                        </time>
-                      </div>
-
-                      <p class="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
-                        {item.data.journal} ({item.data.year}) · DOI: {item.data.doi}
-                      </p>
-
-                      <h3 class="mt-1.5 font-serif text-base font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)] sm:text-[1.08rem]">
-                        <a href={withBase('/icymi')}>{item.data.title}</a>
-                      </h3>
-
-                      <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                        {item.data.takeaway}
-                      </p>
-
-                      <div class="mt-2.5 flex flex-wrap items-center gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]">
-                        {item.data.relatedSlug && (
-                          <a
-                            href={withBase(`/makaleler/${item.data.relatedSlug}`)}
-                            class="text-[var(--accent-navy)] hover:underline"
-                          >
-                            İlgili Makale →
-                          </a>
-                        )}
-                        <a
-                          href={withBase('/icymi')}
-                          class="text-[var(--accent-crimson)] hover:underline"
-                        >
-                          Özeti Aç →
-                        </a>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <div class="flex flex-1 flex-col items-center justify-center rounded-[2px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-8 text-center">
-                <p class="text-sm font-medium text-[var(--ink-secondary)]">
-                  Güncel literatür özetleri hazırlanıyor.
-                </p>
-                <a
-                  href={withBase('/icymi')}
-                  class="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] hover:underline"
-                >
-                  ICYMI sayfasına git →
-                </a>
-              </div>
-            )
-          }
-        </div>
-
-        <!-- Right 6 cols: Araştırmacıyla Tanış -->
-        <div class="flex flex-col lg:col-span-6 lg:border-l lg:border-[var(--rule-hairline)] lg:pl-8">
-          <div class="editorial-rule-strong mb-5 flex items-end justify-between gap-4 pb-3">
-            <div>
-              <p class="kicker">Beytepe &amp; Sıhhiye Portreleri</p>
-              <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-                Araştırmacıyla Tanış
-              </h2>
-            </div>
-            <a
-              href={withBase('/soylesiler')}
-              class="shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:text-[var(--accent-crimson-hover)]"
-            >
-              Tüm Söyleşiler →
-            </a>
-          </div>
-
-          {
-            latestInterviews.length > 0 ? (
-              <div class="divide-y divide-[var(--rule-hairline)] border-b border-[var(--rule-hairline)]">
-                {latestInterviews.map((interview) => (
-                  <article class="group flex flex-col gap-4 py-5 first:pt-2 sm:flex-row sm:items-start">
-                    <a
-                      href={withBase('/soylesiler')}
-                      class="block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] sm:aspect-[4/5] sm:w-32"
-                      tabindex="-1"
-                      aria-hidden="true"
-                    >
-                      <img
-                        src={withBase(interview.data.coverImage)}
-                        alt={interview.data.name}
-                        loading="lazy"
-                        decoding="async"
-                        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    </a>
-
-                    <div class="flex min-w-0 flex-1 flex-col">
-                      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] uppercase tracking-[0.1em]">
-                        <span class={`font-semibold ${getCampusTextClass(interview.data.campus)}`}>
-                          {interview.data.campus}
-                        </span>
-                        <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                        <span class="text-[var(--ink-muted)]">{interview.data.field}</span>
-                      </div>
-
-                      <h3 class="mt-1.5 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                        <a href={withBase('/soylesiler')}>{interview.data.name}</a>
-                      </h3>
-                      <p class="text-xs font-medium text-[var(--ink-secondary)]">
-                        {interview.data.title} · {interview.data.institution}
-                      </p>
-
-                      <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                        {interview.data.summary}
-                      </p>
-
-                      <blockquote class="mt-2.5 border-l-2 border-[var(--accent-crimson)] pl-2.5 font-serif text-xs italic text-[var(--ink-primary)]">
-                        “Favori bölge: {interview.data.favoriteRegion}”
-                      </blockquote>
-
-                      <div class="mt-2.5">
-                        <a
-                          href={withBase('/soylesiler')}
-                          class="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:underline"
-                        >
-                          Söyleşiyi Oku →
-                        </a>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div class="flex flex-1 flex-col items-center justify-center rounded-[2px] border border-dashed border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-8 text-center">
-                <p class="text-sm font-medium text-[var(--ink-secondary)]">
-                  Araştırmacı söyleşileri yakında burada yer alacak.
-                </p>
-                <a
-                  href={withBase('/soylesiler')}
-                  class="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-crimson)] hover:underline"
-                >
-                  Söyleşiler sayfasına git →
-                </a>
-              </div>
-            )
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6.5 Nörobilim Sözlüğünden Seçmeler -->
-  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-page)] py-12">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="editorial-rule-strong mb-6 flex flex-wrap items-end justify-between gap-4 pb-4">
-        <div>
-          <p class="kicker">Kavram Dizini · {GLOSSARY_TERMS.length} Terim</p>
-          <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Nörobilim Sözlüğünden Seçmeler
-          </h2>
-        </div>
-        <a
-          href={withBase('/sozluk')}
-          class="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-crimson)] hover:underline"
-        >
-          Tüm A–Z Sözlüğü Aç ({GLOSSARY_TERMS.length}) →
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 gap-px border border-[var(--rule-hairline)] bg-[var(--rule-hairline)] sm:grid-cols-2 lg:grid-cols-4">
-        {
-          featuredGlossaryTerms.map((term) => (
-            <a
-              href={withBase(`/sozluk#${term.id}`)}
-              class="group flex flex-col justify-between bg-[var(--surface-elevated)] p-5 transition-colors hover:bg-[var(--surface-subtle)]/70"
-            >
-              <div>
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-navy)]">
-                  {term.englishTerm}
-                </p>
-                <h3 class="mt-1.5 font-serif text-lg font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                  {term.term}
-                </h3>
-                <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  {term.definition}
-                </p>
-              </div>
-              <span class="mt-4 font-mono text-[11px] font-semibold text-[var(--accent-crimson)]">
-                Tanımı İncele ›
-              </span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 7A. Etkinlik Takvimi (Tabular Rows) -->
-  {
-    displayedEvents.length > 0 && (
-      <section class="border-t border-[var(--rule-hairline)] py-12 sm:py-14">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="editorial-rule-strong mb-6 flex flex-wrap items-end justify-between gap-4 pb-4">
-            <div>
-              <p class="kicker">Topluluk Takvimi</p>
-              <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-                Yaklaşan Etkinlikler ve Okuma Grupları
-              </h2>
-            </div>
-            <a
-              href={withBase('/etkinlikler')}
-              class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--accent-crimson)]"
-            >
-              Tüm Etkinlikler →
-            </a>
-          </div>
-
-          <div class="divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-strong)] bg-[var(--surface-elevated)]">
-            {displayedEvents.map((event) => {
-              const isUpcoming = event.data.status === 'Yaklaşan';
-              return (
-                <article class="group grid grid-cols-1 gap-4 p-4 transition-colors hover:bg-[var(--surface-subtle)]/45 sm:p-5 lg:grid-cols-12 lg:items-center">
-                  <div class="flex flex-col gap-1.5 lg:col-span-3">
-                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                      <span
-                        class:list={[
-                          'rounded-[2px] border px-2 py-0.5 font-semibold uppercase tracking-[0.08em]',
-                          isUpcoming
-                            ? 'border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] text-white'
-                            : 'border-[var(--rule-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-muted)]',
-                        ]}
-                      >
-                        {event.data.status}
-                      </span>
-                      <span class={`font-semibold uppercase ${getCampusTextClass(event.data.campus)}`}>
-                        {event.data.campus}
-                      </span>
-                    </div>
-                    <div class="font-mono text-xs text-[var(--ink-primary)]">
-                      <time datetime={toISODate(event.data.date)}>
-                        {formatDateTR(event.data.date)}
-                      </time>{' '}
-                      <span class="text-[var(--ink-muted)]">· {event.data.time}</span>
-                    </div>
-                    <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                      {event.data.type}
-                    </span>
-                  </div>
-
-                  <div class="lg:col-span-6">
-                    <h3 class="font-serif text-lg font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-crimson)]">
-                      <a href={withBase('/etkinlikler')}>{event.data.title}</a>
-                    </h3>
-                    <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
-                      {event.data.summary}
-                    </p>
-                  </div>
-
-                  <div class="space-y-1 border-t border-[var(--rule-hairline)] pt-3 text-xs text-[var(--ink-secondary)] lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                    <p class="truncate">
-                      <span class="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                        Konuşmacı:
-                      </span>{' '}
-                      <span class="font-medium text-[var(--ink-primary)]">{event.data.speaker}</span>
-                    </p>
-                    <p class="truncate">
-                      <span class="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                        Konum:
-                      </span>{' '}
-                      <span>{event.data.location}</span>
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {highlightGridArticles.map((article) => (
+            <ArticleCard
+              article={article}
+              authors={resolveAuthors(article)}
+              readingTime={readingTimeMap.get(article.id) ?? '5 dk okuma'}
+            />
+          ))}
         </div>
       </section>
     )
   }
 
-  <!-- 7B. Platform Portalları: Okuyucu Üye Paneli & Yayıncı Admin Merkezi -->
-  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/40 py-12 sm:py-14">
+  <!-- 5. Unified Gazette Directory: Disciplines (Left) + Editorial Series (Right) -->
+  <section class="border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/35 py-9">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="editorial-rule-strong mb-8 flex flex-wrap items-end justify-between gap-4 pb-4">
-        <div>
-          <p class="kicker">Kişiselleştirilmiş Erişim &amp; Yayın Yönetimi</p>
-          <h2 class="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            Üye ve Yayıncı Portalları
-          </h2>
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Left 6 cols: 5 Disciplines + Campus Balance -->
+        <div class="lg:col-span-6">
+          <div class="editorial-rule-strong mb-4 flex items-baseline justify-between pb-2">
+            <h2 class="kicker">5 Temel Disiplin</h2>
+            <a href={withBase('/kategoriler')} class="font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)]">
+              Tüm Disiplinler →
+            </a>
+          </div>
+          <ul class="divide-y divide-[var(--rule-hairline)]">
+            {CATEGORIES.map((cat) => {
+              const count = categoryCounts.get(cat.name) ?? 0;
+              return (
+                <li>
+                  <a
+                    href={withBase(`/kategoriler/${cat.slug}`)}
+                    class="leaders group py-2.5 text-sm transition-colors hover:text-[var(--accent-crimson)]"
+                  >
+                    <span class="font-serif font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-crimson)]">
+                      {cat.name}
+                    </span>
+                    <span class="leaders__fill" aria-hidden="true"></span>
+                    <span class="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                      {count} yayın
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div class="mt-4 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--ink-muted)]">
+            <span>Yerleşke Katkısı:</span>
+            <span class="text-[var(--accent-navy)] font-semibold">Beytepe ({beytepeCount})</span>
+            <span>·</span>
+            <span class="text-[var(--accent-crimson)] font-semibold">Sıhhiye ({sihhiyeCount})</span>
+            <span>·</span>
+            <span class="text-[var(--ink-primary)] font-semibold">Ortak ({ortakCount})</span>
+          </div>
         </div>
-        <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-          Okuyucu Çalışma Masası · Editoryal Stüdyo
-        </p>
-      </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <!-- Okuyucu Üye Paneli Card -->
-        <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 transition-colors hover:border-[var(--rule-strong)] sm:p-7">
-          <div>
-            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
-              <span class="kicker">Okuyucu Üye Alanı</span>
-              <span class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[10px] text-[var(--ink-secondary)]">
-                /uye-paneli
-              </span>
-            </div>
-            <h3 class="mt-3 font-serif text-2xl font-bold text-[var(--ink-primary)]">
-              Kişisel Nörobilim Çalışma Masanız
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Okuma listenizi yönetin, okuma geçmişinizi ve haftalık hedefinizi takip edin,
-              makalelere özel akademik notlar alın ve flashcard ilerlemenizi tek panelden izleyin.
-            </p>
-            <ul class="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--rule-hairline)] pt-4 font-mono text-[11px] text-[var(--ink-secondary)]">
-              <li>✓ Okuma Listesi &amp; Geçmiş</li>
-              <li>✓ Kişisel Makale Notları</li>
-              <li>✓ Haftalık Hedef &amp; Rozetler</li>
-              <li>✓ JSON Yedekle / İçe Aktar</li>
-            </ul>
-          </div>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              href={withBase('/uye-paneli')}
-              class="inline-flex items-center gap-2 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
-            >
-              Okuyucu Üye Paneline Git →
+        <!-- Right 6 cols: Editorial Series Index -->
+        <div class="lg:col-span-6">
+          <div class="editorial-rule-strong mb-4 flex items-baseline justify-between pb-2">
+            <h2 class="kicker">Yayın Serileri</h2>
+            <a href={withBase('/seriler')} class="font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)]">
+              Tüm Seriler →
             </a>
           </div>
-        </article>
-
-        <!-- Yayıncı Admin Paneli Card -->
-        <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6 sm:p-7">
-          <div>
-            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
-              <span class="kicker">Yayın Kurulu &amp; Editörler</span>
-              <span class="rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/[0.06] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-crimson)]">
-                /admin
-              </span>
-            </div>
-            <h3 class="mt-3 font-serif text-2xl font-bold text-[var(--ink-primary)]">
-              Yayıncı &amp; Editör Yönetim Merkezi
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Canlı şema doğrulamalı MDX makale stüdyosu, yazar/etkinlik/ICYMI JSON oluşturucu,
-              hakemlik inceleme takibi ve doğrudan GitHub deposuna yayın akışı.
-            </p>
-            <ul class="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--rule-hairline)] pt-4 font-mono text-[11px] text-[var(--ink-secondary)]">
-              <li>✓ MDX Makale Stüdyosu</li>
-              <li>✓ Anlık Şema Doğrulama</li>
-              <li>✓ Hakemlik &amp; İnceleme Notları</li>
-              <li>✓ GitHub API / PR Yayını</li>
-            </ul>
-          </div>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              href={withBase('/admin')}
-              class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-90"
-            >
-              Yayıncı Admin Paneline Git →
-            </a>
-          </div>
-        </article>
+          <ul class="divide-y divide-[var(--rule-hairline)]">
+            {EDITORIAL_SERIES.map((series) => {
+              const count = seriesCounts.get(series.title) ?? 0;
+              return (
+                <li>
+                  <a
+                    href={withBase(`/seriler#${series.id}`)}
+                    class="leaders group py-2.5 text-sm transition-colors hover:text-[var(--accent-crimson)]"
+                  >
+                    <span class="font-serif font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-crimson)]">
+                      {series.title}
+                    </span>
+                    <span class="leaders__fill" aria-hidden="true"></span>
+                    <span class="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                      {count} makale
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 7C. Açık Erişimli Yazar Çağrısı -->
-  <section class="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 lg:px-8">
-    <div class="border-t-[3px] border-[var(--rule-strong)] border-b border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10">
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <div class="max-w-2xl space-y-2.5">
-          <p class="kicker">Açık Bilim · Docs-as-Code · CC BY-NC 4.0</p>
-          <h2 class="font-serif text-2xl font-bold leading-snug text-[var(--ink-primary)] sm:text-3xl">
-            Araştırmanızı ve Literatür İncelemenizi HÜNÖR Yayın’da Yayımlayın
+  <!-- 6. Compact Wire Split: ICYMI + Söyleşiler + Etkinlikler -->
+  <section class="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- ICYMI (4 cols) -->
+      <div class="lg:col-span-4">
+        <div class="editorial-rule-strong mb-3 flex items-baseline justify-between pb-2">
+          <h2 class="kicker">ICYMI Radarı</h2>
+          <a href={withBase('/icymi')} class="font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)]">
+            Tümü →
+          </a>
+        </div>
+        <div class="divide-y divide-[var(--rule-hairline)]">
+          {latestIcymi.map((item) => (
+            <article class="py-3 first:pt-1">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-crimson)]">
+                {item.data.journal} ({item.data.year})
+              </p>
+              <h3 class="mt-1 font-serif text-[15px] font-bold leading-snug text-[var(--ink-primary)]">
+                <a href={withBase(`/icymi#${item.id}`)} class="hover:text-[var(--accent-crimson)]">
+                  {item.data.title}
+                </a>
+              </h3>
+              <p class="mt-1 line-clamp-2 text-xs text-[var(--ink-secondary)]">
+                {item.data.takeaway}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- Interviews (4 cols) -->
+      <div class="lg:col-span-4">
+        <div class="editorial-rule-strong mb-3 flex items-baseline justify-between pb-2">
+          <h2 class="kicker">Araştırmacıyla Tanış</h2>
+          <a href={withBase('/soylesiler')} class="font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)]">
+            Tümü →
+          </a>
+        </div>
+        <div class="divide-y divide-[var(--rule-hairline)]">
+          {latestInterviews.map((iv) => (
+            <article class="py-3 first:pt-1">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                {iv.data.title} · <span class={getCampusTextClass(iv.data.campus)}>{iv.data.campus}</span>
+              </p>
+              <h3 class="mt-1 font-serif text-[15px] font-bold leading-snug text-[var(--ink-primary)]">
+                <a href={withBase(`/soylesiler#${iv.id}`)} class="hover:text-[var(--accent-crimson)]">
+                  {iv.data.name}
+                </a>
+              </h3>
+              <p class="mt-1 line-clamp-2 text-xs text-[var(--ink-secondary)]">
+                {iv.data.summary}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- Events (4 cols) -->
+      <div class="lg:col-span-4">
+        <div class="editorial-rule-strong mb-3 flex items-baseline justify-between pb-2">
+          <h2 class="kicker">Etkinlik Takvimi</h2>
+          <a href={withBase('/etkinlikler')} class="font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)]">
+            Tümü →
+          </a>
+        </div>
+        <div class="divide-y divide-[var(--rule-hairline)]">
+          {displayedEvents.map((event) => (
+            <article class="py-3 first:pt-1">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                <span class={event.data.status === 'Yaklaşan' ? 'font-semibold text-[var(--accent-crimson)]' : 'text-[var(--ink-muted)]'}>
+                  {event.data.status} · {event.data.type}
+                </span>
+                <span class="text-[var(--ink-muted)]">{formatDateTR(event.data.date)}</span>
+              </div>
+              <h3 class="mt-1 font-serif text-[15px] font-bold leading-snug text-[var(--ink-primary)]">
+                <a href={withBase('/etkinlikler')} class="hover:text-[var(--accent-crimson)]">
+                  {event.data.title}
+                </a>
+              </h3>
+              <p class="mt-1 text-xs text-[var(--ink-secondary)]">
+                {event.data.speaker} · {event.data.location}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Unified Closing Band: Reader Member Panel + Publisher Admin Studio -->
+  <section class="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-5 border-t-[3px] border-[var(--rule-strong)] pt-7 lg:grid-cols-2">
+      <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
+        <div>
+          <span class="kicker">Okuyucu Üye Paneli · /uye-paneli</span>
+          <h2 class="mt-1.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            Kişisel Çalışma Masanız
           </h2>
-          <p class="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-            Hacettepe Üniversitesi’nin tüm fakültelerinden öğrenciler ve genç araştırmacılar;
-            MDX Makale Stüdyosu veya GitHub Pull Request akışıyla hakemli yayın sürecimize
-            doğrudan katkıda bulunabilir.
+          <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+            Okuma listenizi, okuma geçmişinizi, makale notlarınızı, haftalık hedefinizi ve flashcard
+            ilerlemenizi tek panelden yönetin.
           </p>
         </div>
+        <div class="mt-4">
+          <a
+            href={withBase('/uye-paneli')}
+            class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          >
+            Üye Paneline Git →
+          </a>
+        </div>
+      </article>
 
-        <div class="flex shrink-0 flex-wrap items-center gap-3">
+      <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6">
+        <div>
+          <span class="kicker">Yayıncı &amp; Editör Merkezi · /admin</span>
+          <h2 class="mt-1.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            Araştırmanızı HÜNÖR Yayın’da Yayımlayın
+          </h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+            Canlı önizlemeli MDX Makale Stüdyosu, anlık şema doğrulama, hakemlik takibi ve doğrudan
+            GitHub yayın akışıyla açık erişimli bilim üretin.
+          </p>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2.5">
           <a
             href={withBase('/admin')}
-            class="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-crimson-fill)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-white transition-opacity hover:opacity-90"
+            class="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-90"
           >
-            MDX Stüdyosunu Aç →
+            Yayıncı Panelini Aç →
           </a>
           <a
             href={withBase('/hakkinda#yazar-rehberi')}
-            class="inline-flex items-center gap-2 rounded-[2px] border border-[var(--rule-strong)] bg-transparent px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
           >
             Yazar Rehberi
           </a>
         </div>
-      </div>
+      </article>
     </div>
   </section>
 </BaseLayout>

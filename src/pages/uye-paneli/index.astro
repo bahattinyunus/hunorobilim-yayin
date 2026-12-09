@@ -14,11 +14,6 @@ const allArticles = (await getCollection('articles'))
 const allAuthors = await getCollection('authors');
 const authorMap = new Map(allAuthors.map((a) => [a.id, a.data.name]));
 
-const upcomingEvents = (await getCollection('events'))
-  .filter((e) => e.data.status === 'Yaklaşan')
-  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
-  .slice(0, 3);
-
 const articlesPayload = allArticles.map((article) => {
   const rt = getReadingTime(article.body || '');
   return {
@@ -64,9 +59,9 @@ const categoriesPayload = CATEGORIES.map((c) => ({
   canonicalPath="/uye-paneli"
   noindex={true}
 >
-  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <!-- Editorial Masthead Header -->
-    <header class="editorial-rule-strong pb-6">
+    <header class="editorial-rule-strong pb-4">
       <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -349,11 +344,11 @@ const categoriesPayload = CATEGORIES.map((c) => ({
       </div>
 
       <!-- Personalized Recommendations -->
-      <section class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2">
           <div>
             <span class="kicker">Kişiselleştirilmiş Seçki</span>
-            <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+            <h2 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
               İlgi Alanlarınıza Göre Öneriler
             </h2>
           </div>
@@ -367,50 +362,6 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         </div>
         <div id="recommendations-grid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
       </section>
-
-      <!-- Upcoming HÜNÖR Events -->
-      {
-        upcomingEvents.length > 0 && (
-          <section class="space-y-4">
-            <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
-              <div>
-                <span class="kicker">Topluluk Takvimi</span>
-                <h2 class="mt-0.5 font-serif text-2xl font-bold text-[var(--ink-primary)]">
-                  Yaklaşan HÜNÖR Etkinlikleri
-                </h2>
-              </div>
-              <a
-                href={withBase('/etkinlikler')}
-                class="font-mono text-xs text-[var(--accent-crimson)] hover:underline"
-              >
-                Tüm etkinlikler →
-              </a>
-            </div>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {upcomingEvents.map((ev) => (
-                <article class="flex flex-col justify-between rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4">
-                  <div>
-                    <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                      <span class="text-[var(--accent-crimson)]">{ev.data.type}</span>
-                      <span>{ev.data.campus}</span>
-                    </div>
-                    <h3 class="mt-2 font-serif text-lg font-bold text-[var(--ink-primary)]">
-                      {ev.data.title}
-                    </h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {ev.data.summary}
-                    </p>
-                  </div>
-                  <div class="mt-4 flex items-center justify-between border-t border-[var(--rule-hairline)] pt-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                    <span>{formatDateTR(ev.data.date)}</span>
-                    <span>{ev.data.time}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )
-      }
     </div>
 
     <!-- TAB 2: BOOKMARKS -->
