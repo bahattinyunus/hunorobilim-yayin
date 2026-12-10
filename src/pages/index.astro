@@ -170,7 +170,10 @@ const dailyTerm = GLOSSARY_TERMS[dayIndex];
               <img
                 src={withBase(featuredArticle.data.coverImage)}
                 alt={featuredArticle.data.coverAlt}
+                width="1200"
+                height="675"
                 loading="eager"
+                fetchpriority="high"
                 decoding="async"
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
               />

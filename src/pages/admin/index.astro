@@ -2048,18 +2048,36 @@ Literatür bulgularını burada sentezleyin.</textarea>
           });
           const encoded = btoa(binary);
           const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${repoPath}`;
+          const headers = {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          };
+
+          // Check if file already exists to include its sha (prevents 422 on updates)
+          let existingSha: string | undefined;
+          const checkRes = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch)}`, {
+            method: 'GET',
+            headers,
+          });
+          if (checkRes.ok) {
+            const existingMeta = await checkRes.json().catch(() => null);
+            if (existingMeta && typeof existingMeta.sha === 'string') {
+              existingSha = existingMeta.sha;
+            }
+          }
+
+          const payload: Record<string, string> = {
+            message: commitMessage,
+            content: encoded,
+            branch: cfg.branch,
+          };
+          if (existingSha) payload.sha = existingSha;
+
           const res = await fetch(url, {
             method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${cfg.token}`,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              message: commitMessage,
-              content: encoded,
-              branch: cfg.branch,
-            }),
+            headers,
+            body: JSON.stringify(payload),
           });
           if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));

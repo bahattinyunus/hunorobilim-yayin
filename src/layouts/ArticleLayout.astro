@@ -91,25 +91,61 @@ UR  - ${articleUrl}
 AB  - ${data.summary}
 ER  - `;
 
+const shareEncodedUrl = encodeURIComponent(articleUrl);
+const shareEncodedTitle = encodeURIComponent(`${data.title} — HÜNÖR Yayın`);
+
 const jsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
-  '@type': 'ScholarlyArticle',
-  headline: data.title,
-  description: data.summary,
-  image: coverImageAbsUrl,
-  datePublished: data.date.toISOString(),
-  dateModified: (data.updatedDate ?? data.date).toISOString(),
-  inLanguage: 'tr-TR',
-  url: articleUrl,
-  author: (authorNames.length > 0 ? authorNames : ['HÜNÖR']).map((name) => ({
-    '@type': 'Person',
-    name,
-  })),
-  publisher: {
-    '@type': 'Organization',
-    name: 'Hacettepe Üniversitesi Nörobilim Topluluğu (HÜNÖR)',
-  },
-  keywords: data.tags.join(', '),
+  '@graph': [
+    {
+      '@type': 'ScholarlyArticle',
+      headline: data.title,
+      description: data.summary,
+      image: coverImageAbsUrl,
+      datePublished: data.date.toISOString(),
+      dateModified: (data.updatedDate ?? data.date).toISOString(),
+      inLanguage: 'tr-TR',
+      url: articleUrl,
+      author: (authorNames.length > 0 ? authorNames : ['HÜNÖR']).map((name) => ({
+        '@type': 'Person',
+        name,
+      })),
+      publisher: {
+        '@type': 'Organization',
+        name: 'Hacettepe Üniversitesi Nörobilim Topluluğu (HÜNÖR)',
+      },
+      keywords: data.tags.join(', '),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Ana Sayfa',
+          item: new URL(withBase('/'), siteBase).toString(),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Makaleler',
+          item: new URL(withBase('/makaleler'), siteBase).toString(),
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: categoryMeta.shortName,
+          item: new URL(withBase(`/kategoriler/${categoryMeta.slug}`), siteBase).toString(),
+        },
+        {
+          '@type': 'ListItem',
+          position: 4,
+          name: data.title,
+          item: articleUrl,
+        },
+      ],
+    },
+  ],
 };
 
 const scholarMeta = {
@@ -352,6 +388,11 @@ const scholarMeta = {
         <img
           src={withBase(data.coverImage)}
           alt={data.coverAlt}
+          width="1200"
+          height="675"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
           data-lightbox-img
           data-lightbox-caption={data.coverAlt}
           class="aspect-[16/9] w-full cursor-zoom-in object-cover"
@@ -550,6 +591,35 @@ const scholarMeta = {
                 Yazdır / PDF
               </button>
             </div>
+            <div class="mt-2 grid grid-cols-3 gap-1.5" aria-label="Sosyal medyada paylaş">
+              <a
+                href={`https://twitter.com/intent/tweet?text=${shareEncodedTitle}&url=${shareEncodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X üzerinde paylaş"
+                class="inline-flex items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+              >
+                X / Twitter
+              </a>
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareEncodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn üzerinde paylaş"
+                class="inline-flex items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={`https://wa.me/?text=${shareEncodedTitle}%20${shareEncodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp ile paylaş"
+                class="inline-flex items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+              >
+                WhatsApp
+              </a>
+            </div>
           </div>
 
           <!-- Personal Reader Study Note (Auth-aware, synced with /uye-paneli) -->
@@ -688,7 +758,7 @@ const scholarMeta = {
     id="hunor-audio-bar"
     role="region"
     aria-label="Sesli makale dinleyici"
-    class="fixed bottom-5 left-5 z-40 hidden max-w-sm items-center gap-2.5 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3.5 py-2.5 shadow-xl no-print"
+    class="fixed right-3 bottom-16 left-3 z-40 hidden items-center gap-2.5 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3.5 py-2.5 shadow-xl sm:right-auto sm:bottom-5 sm:left-5 sm:max-w-sm no-print"
   >
     <span class="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-crimson)]" aria-hidden="true"></span>
     <div class="min-w-0 flex-1">
@@ -1161,6 +1231,17 @@ const scholarMeta = {
 
     if (ttsToggleBtn && contentRoot && 'speechSynthesis' in window) {
       var synth = window.speechSynthesis;
+      var cachedTrVoice = null;
+      function loadTrVoice() {
+        var voices = synth.getVoices ? synth.getVoices() : [];
+        cachedTrVoice =
+          voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('tr') === 0; }) ||
+          null;
+      }
+      loadTrVoice();
+      if (typeof synth.addEventListener === 'function') {
+        synth.addEventListener('voiceschanged', loadTrVoice);
+      }
       var ttsBlocks = [];
       var ttsIndex = 0;
       var ttsActive = false;
@@ -1203,9 +1284,8 @@ const scholarMeta = {
         var utt = new SpeechSynthesisUtterance((el.textContent || '').trim());
         utt.lang = 'tr-TR';
         utt.rate = audioRateEl ? parseFloat(audioRateEl.value) || 1 : 1;
-        var voices = synth.getVoices ? synth.getVoices() : [];
-        var trVoice = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('tr') === 0; });
-        if (trVoice) utt.voice = trVoice;
+        if (!cachedTrVoice) loadTrVoice();
+        if (cachedTrVoice) utt.voice = cachedTrVoice;
 
         utt.onend = function () {
           if (ttsActive && !ttsPaused) {

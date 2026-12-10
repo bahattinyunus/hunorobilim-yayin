@@ -11,16 +11,18 @@ export async function GET(context: APIContext) {
   const authors = await getCollection('authors');
   const authorMap = new Map(authors.map((author) => [author.id, author.data.name]));
 
+  const siteUrl = context.site ?? new URL('https://bahattinyunus.github.io');
+
   return rss({
     title: 'HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu',
     description:
       'Beytepe ve Sıhhiye yerleşkelerinden araştırmacıların, öğrencilerin ve klinisyenlerin açık erişimli nörobilim makaleleri, literatür derlemeleri ve okuma grubu özetleri.',
-    site: context.site ?? new URL('https://bahattinyunus.github.io'),
+    site: siteUrl,
     items: publishedArticles.map((entry) => ({
       title: entry.data.title,
       pubDate: entry.data.date,
       description: entry.data.summary,
-      link: withBase(`/makaleler/${entry.id}`),
+      link: new URL(withBase(`/makaleler/${entry.id}`), siteUrl).toString(),
       categories: [
         entry.data.category,
         entry.data.articleType,

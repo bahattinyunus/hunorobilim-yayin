@@ -456,6 +456,23 @@ const siteBasePath = withBase('/');
       if (event.key === 'Escape') {
         event.preventDefault();
         closeModal();
+      } else if (event.key === 'Tab') {
+        const focusables = Array.from(
+          modalEl.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
       } else if (event.key === 'ArrowDown') {
         if (renderedItems.length === 0) return;
         event.preventDefault();

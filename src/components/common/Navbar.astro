@@ -238,7 +238,7 @@ function isActive(href: string): boolean {
               href={withBase(item.href)}
               aria-current={active ? 'page' : undefined}
               class:list={[
-                'flex items-center justify-between py-2.5 text-sm transition-colors',
+                'flex min-h-[44px] items-center justify-between py-3 text-sm transition-colors',
                 active
                   ? 'border-l-2 border-[var(--accent-crimson)] pl-3 font-semibold text-[var(--ink-primary)]'
                   : 'pl-3 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
@@ -273,6 +273,10 @@ function isActive(href: string): boolean {
       if (openIcon && closeIcon) {
         openIcon.classList.toggle('hidden', isOpen);
         closeIcon.classList.toggle('hidden', !isOpen);
+      }
+      if (isOpen) {
+        var firstLink = drawer.querySelector('a');
+        if (firstLink) firstLink.focus();
       }
     }
 

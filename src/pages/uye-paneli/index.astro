@@ -1996,12 +1996,17 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         }
 
         if (errEl) errEl.classList.add('hidden');
-        const baseHandle = email.split('@')[0].replace(/[^a-z0-9_]/gi, '_').slice(0, 20) || 'uye';
+        const rawHandle = email.split('@')[0].replace(/[^a-z0-9_]/gi, '_').slice(0, 18) || 'uye';
+        let uniqueHandle = rawHandle;
+        let suffix = 1;
+        while (accounts.some((a) => a.handle.toLowerCase() === uniqueHandle.toLowerCase())) {
+          uniqueHandle = `${rawHandle}_${suffix++}`;
+        }
         const passwordHash = await hashPassword(password);
         const newAccount: MemberAccount = {
           id: `member-${Date.now()}`,
           name,
-          handle: baseHandle,
+          handle: uniqueHandle,
           email,
           passwordHash,
           campus: (getVal('reg-campus') as MemberProfile['campus']) || 'Beytepe',
@@ -2274,17 +2279,49 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result || '{}'));
-            if (parsed.profile) writeJSON(STORAGE_KEYS.MEMBER_PROFILE, parsed.profile);
-            if (Array.isArray(parsed.bookmarks)) setBookmarks(parsed.bookmarks);
-            if (Array.isArray(parsed.readArticles)) setReadHistory(parsed.readArticles);
-            if (Array.isArray(parsed.notes)) setNotes(parsed.notes);
-            if (Array.isArray(parsed.flashcardsMastered)) {
-              writeJSON(STORAGE_KEYS.FLASHCARDS_MASTERED, parsed.flashcardsMastered);
+            if (typeof parsed !== 'object' || parsed === null) throw new Error('invalid');
+            if (parsed.profile && typeof parsed.profile === 'object' && typeof parsed.profile.name === 'string') {
+              writeJSON(STORAGE_KEYS.MEMBER_PROFILE, parsed.profile);
+              const curSession = getSession();
+              if (curSession) {
+                writeJSON(STORAGE_KEYS.MEMBER_SESSION, {
+                  ...curSession,
+                  name: parsed.profile.name,
+                  handle: typeof parsed.profile.handle === 'string' ? parsed.profile.handle : curSession.handle,
+                });
+              }
             }
-            if (parsed.readerPrefs) writeJSON(STORAGE_KEYS.READER_PREFS, parsed.readerPrefs);
+            if (Array.isArray(parsed.bookmarks)) {
+              setBookmarks(parsed.bookmarks.filter((x: unknown): x is string => typeof x === 'string'));
+            }
+            if (Array.isArray(parsed.readArticles)) {
+              setReadHistory(
+                parsed.readArticles.filter(
+                  (h: unknown): h is ReadArticleRecord =>
+                    Boolean(h && typeof h === 'object' && typeof (h as ReadArticleRecord).slug === 'string')
+                )
+              );
+            }
+            if (Array.isArray(parsed.notes)) {
+              setNotes(
+                parsed.notes.filter(
+                  (n: unknown): n is ArticleNote =>
+                    Boolean(n && typeof n === 'object' && typeof (n as ArticleNote).content === 'string')
+                )
+              );
+            }
+            if (Array.isArray(parsed.flashcardsMastered)) {
+              writeJSON(
+                STORAGE_KEYS.FLASHCARDS_MASTERED,
+                parsed.flashcardsMastered.filter((x: unknown): x is string => typeof x === 'string')
+              );
+            }
+            if (parsed.readerPrefs && typeof parsed.readerPrefs === 'object') {
+              writeJSON(STORAGE_KEYS.READER_PREFS, parsed.readerPrefs);
+            }
             window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
             renderAll();
-            showToast('Üye yedeği başarıyla içe aktarıldı.');
+            showToast('Üye yedeği doğrulandı ve başarıyla içe aktarıldı.');
           } catch {
             showToast('Geçersiz JSON yedek dosyası.');
           }

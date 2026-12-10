@@ -49,16 +49,32 @@ const resolvedImageUrl =
     ? image
     : new URL(withBase(image), siteBase).toString();
 
+const homeUrl = new URL(withBase('/'), siteBase).toString();
 const defaultOrgJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu',
-  alternateName: 'HÜNÖR',
-  url: new URL(withBase('/'), siteBase).toString(),
-  logo: new URL(withBase('/assets/hunor-logo.png'), siteBase).toString(),
-  sameAs: [
-    'https://github.com/bahattinyunus/hunorobilim-yayin',
-    'https://www.instagram.com/hunorobilim/',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'HÜNÖR Yayın — Hacettepe Üniversitesi Nörobilim Topluluğu',
+      alternateName: 'HÜNÖR',
+      url: homeUrl,
+      logo: new URL(withBase('/assets/hunor-logo.png'), siteBase).toString(),
+      sameAs: [
+        'https://github.com/bahattinyunus/hunorobilim-yayin',
+        'https://www.instagram.com/hunorobilim/',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      name: 'HÜNÖR Yayın',
+      url: homeUrl,
+      inLanguage: 'tr-TR',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${new URL(withBase('/makaleler'), siteBase).toString()}?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
   ],
 };
 const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
@@ -100,13 +116,21 @@ const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
       href={withBase('/rss.xml')}
     />
 
-    <!-- Google Fonts: Newsreader, Inter, JetBrains Mono -->
+    <!-- Google Fonts: Newsreader, Inter, JetBrains Mono (Non-render-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Open Graph -->
     <meta property="og:type" content={type} />
@@ -116,6 +140,8 @@ const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={resolvedImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
     {
       type === 'article' && publishedTime && (
