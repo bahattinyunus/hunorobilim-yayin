@@ -844,32 +844,60 @@ const todayISO = new Date().toISOString().slice(0, 10);
                 </div>
               </div>
 
-              <div>
-                <label for="st-cover" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                  Kapak Görseli *
-                </label>
-                <select
-                  id="st-cover"
-                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
-                >
-                  {
-                    AVAILABLE_COVER_IMAGES.map((img) => (
-                      <option value={img.path}>{img.label} ({img.path})</option>
-                    ))
-                  }
-                </select>
-              </div>
-
-              <div>
-                <label for="st-cover-alt" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                  Kapak Alt Metni *
-                </label>
-                <input
-                  type="text"
-                  id="st-cover-alt"
-                  placeholder="Erişilebilirlik için görsel açıklaması"
-                  class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
-                />
+              <div class="sm:col-span-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start">
+                  <div class="space-y-3 sm:col-span-7">
+                    <div>
+                      <label for="st-cover" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        Kapak Görseli *
+                      </label>
+                      <select
+                        id="st-cover"
+                        class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                      >
+                        {
+                          AVAILABLE_COVER_IMAGES.map((img) => (
+                            <option value={img.path}>{img.label}</option>
+                          ))
+                        }
+                      </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]">
+                        <span>+ Özel Kapak Yükle</span>
+                        <input type="file" id="st-cover-upload" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                      </label>
+                      <span id="st-cover-upload-status" class="font-mono text-[10px] text-[var(--ink-muted)]">
+                        GitHub bağlıysa depoya doğrudan yüklenir
+                      </span>
+                    </div>
+                    <div>
+                      <label for="st-cover-alt" class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        Kapak Alt Metni *
+                      </label>
+                      <input
+                        type="text"
+                        id="st-cover-alt"
+                        placeholder="Erişilebilirlik için görsel açıklaması"
+                        class="mt-1 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                      />
+                    </div>
+                  </div>
+                  <div class="sm:col-span-5">
+                    <span class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                      Kapak Önizleme
+                    </span>
+                    <div class="mt-1 aspect-[16/9] overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]">
+                      <img
+                        id="st-cover-preview-img"
+                        src={withBase(AVAILABLE_COVER_IMAGES[0].path)}
+                        data-base-prefix={withBase('/')}
+                        alt="Seçili kapak görseli önizlemesi"
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div class="sm:col-span-2">
@@ -907,23 +935,60 @@ const todayISO = new Date().toISOString().slice(0, 10);
                 </label>
               </div>
 
-              <!-- MDX Body Editor -->
-              <div class="sm:col-span-2">
+              <!-- Modern Rich MDX Body Editor -->
+              <div id="studio-editor-container" class="sm:col-span-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <label for="st-body" class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
                     Makale İçeriği (MDX / Markdown + KaTeX)
                   </label>
-                  <div class="flex flex-wrap gap-1">
-                    <button type="button" data-mdx-snippet="h2" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">## Başlık</button>
-                    <button type="button" data-mdx-snippet="callout" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">&lt;Callout&gt;</button>
-                    <button type="button" data-mdx-snippet="math" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">$$KaTeX$$</button>
-                    <button type="button" data-mdx-snippet="table" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">Tablo</button>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <select
+                      id="st-template-select"
+                      aria-label="Akademik makale şablonu yükle"
+                      class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2 py-1 font-mono text-[10px] text-[var(--ink-primary)]"
+                    >
+                      <option value="">Şablon Yükle ▾</option>
+                      <option value="derleme">Literatür Derlemesi</option>
+                      <option value="analiz">Makale Analizi</option>
+                      <option value="populer">Popüler Bilim Yazısı</option>
+                      <option value="okuma">Okuma Grubu Özeti</option>
+                    </select>
+                    <button
+                      type="button"
+                      id="btn-studio-zen"
+                      title="Tam ekran odak yazım modu (ESC ile çık)"
+                      class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[10px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                    >
+                      ⤢ Odak Modu
+                    </button>
                   </div>
                 </div>
+
+                <!-- Rich Formatting Toolbar -->
+                <div
+                  role="toolbar"
+                  aria-label="Biçimlendirme araç çubuğu"
+                  class="mt-1.5 flex flex-wrap items-center gap-1 rounded-t-[3px] border border-b-0 border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-1.5"
+                >
+                  <button type="button" data-fmt="bold" title="Kalın (Ctrl+B)" class="cursor-pointer rounded-[2px] px-2 py-0.5 font-serif text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">B</button>
+                  <button type="button" data-fmt="italic" title="İtalik (Ctrl+I)" class="cursor-pointer rounded-[2px] px-2 py-0.5 font-serif text-xs italic text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">I</button>
+                  <span class="mx-0.5 h-3.5 w-px bg-[var(--rule-hairline)]" aria-hidden="true"></span>
+                  <button type="button" data-fmt="h2" title="Bölüm Başlığı (H2)" class="cursor-pointer rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">H2</button>
+                  <button type="button" data-fmt="h3" title="Alt Başlık (H3)" class="cursor-pointer rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">H3</button>
+                  <button type="button" data-fmt="quote" title="Alıntı" class="cursor-pointer rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">“Alıntı”</button>
+                  <button type="button" data-fmt="list" title="Madde Listesi" class="cursor-pointer rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">• Liste</button>
+                  <button type="button" data-fmt="link" title="Bağlantı Ekle" class="cursor-pointer rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">Link</button>
+                  <span class="mx-0.5 h-3.5 w-px bg-[var(--rule-hairline)]" aria-hidden="true"></span>
+                  <button type="button" data-mdx-snippet="callout" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">&lt;Callout&gt;</button>
+                  <button type="button" data-mdx-snippet="math" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">$$KaTeX$$</button>
+                  <button type="button" data-mdx-snippet="table" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">Tablo</button>
+                  <button type="button" data-mdx-snippet="code" class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-primary)] hover:border-[var(--rule-strong)]">Kod</button>
+                </div>
+
                 <textarea
                   id="st-body"
-                  rows="11"
-                  class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+                  rows="13"
+                  class="w-full rounded-b-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3.5 py-3 font-mono text-xs leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
                 >## Giriş
 
 Makale metninizi buraya yazabilirsiniz. Akademik formüller için $V_m = -70\text&#123; mV&#125;$ gibi satır içi veya blok KaTeX ifadeleri kullanabilirsiniz.
@@ -931,6 +996,18 @@ Makale metninizi buraya yazabilirsiniz. Akademik formüller için $V_m = -70\tex
 ## Bulgular ve Tartışma
 
 Literatür bulgularını burada sentezleyin.</textarea>
+
+                <!-- Live Writing Telemetry & Autosave Footer -->
+                <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[var(--ink-muted)]">
+                  <div class="flex items-center gap-3 tabular-nums">
+                    <span id="st-telemetry-words">0 kelime</span>
+                    <span>·</span>
+                    <span id="st-telemetry-read">1 dk okuma</span>
+                    <span>·</span>
+                    <span id="st-telemetry-chars">0 karakter</span>
+                  </div>
+                  <span id="st-autosave-status">Taslak hazır</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2017,24 +2094,218 @@ Literatür bulgularını burada sentezleyin.</textarea>
         cb.addEventListener('change', updateStudioPreview);
       });
 
-      // Quick MDX Snippets
+      // Quick MDX Snippets (cursor-aware)
       const snippets: Record<string, string> = {
         h2: '\n\n## Yeni Alt Başlık\n\nParagraf metni...\n',
         callout: '\n\n<Callout type="info" title="Önemli Not">\nBuraya bilimsel vurgu veya klinik not ekleyin.\n</Callout>\n',
         math: '\n\n$$\nC_m \\frac{dV}{dt} = -I_{ion} + I_{ext}\n$$\n',
         table: '\n\n| Yöntem | Uzamsal Çözünürlük | Zamansal Çözünürlük |\n| --- | --- | --- |\n| fMRI | Yüksek (~1 mm) | Düşük (~1 sn) |\n| EEG | Düşük (~cm) | Yüksek (~ms) |\n',
+        code: '\n\n```python\nimport numpy as np\n# Nöral simülasyon kodu\n```\n',
       };
+
+      function insertAtCursor(textarea: HTMLTextAreaElement, before: string, after = '', placeholder = '') {
+        const start = textarea.selectionStart ?? textarea.value.length;
+        const end = textarea.selectionEnd ?? textarea.value.length;
+        const selected = textarea.value.slice(start, end) || placeholder;
+        const nextText = textarea.value.slice(0, start) + before + selected + after + textarea.value.slice(end);
+        textarea.value = nextText;
+        textarea.focus();
+        const cursorStart = start + before.length;
+        textarea.setSelectionRange(cursorStart, cursorStart + selected.length);
+        updateStudioPreview();
+        updateStudioTelemetry();
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-fmt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fmt = btn.dataset.fmt;
+          const bodyEl = stEl('st-body') as HTMLTextAreaElement | null;
+          if (!fmt || !bodyEl) return;
+          if (fmt === 'bold') insertAtCursor(bodyEl, '**', '**', 'kalın metin');
+          else if (fmt === 'italic') insertAtCursor(bodyEl, '*', '*', 'italik metin');
+          else if (fmt === 'h2') insertAtCursor(bodyEl, '\n## ', '\n', 'Bölüm Başlığı');
+          else if (fmt === 'h3') insertAtCursor(bodyEl, '\n### ', '\n', 'Alt Başlık');
+          else if (fmt === 'quote') insertAtCursor(bodyEl, '\n> ', '\n', 'Akademik alıntı metni');
+          else if (fmt === 'list') insertAtCursor(bodyEl, '\n- ', '\n', 'Liste maddesi');
+          else if (fmt === 'link') insertAtCursor(bodyEl, '[', '](https://doi.org/...)', 'Bağlantı metni');
+        });
+      });
+
+      const bodyTextarea = stEl('st-body') as HTMLTextAreaElement | null;
+      bodyTextarea?.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          insertAtCursor(bodyTextarea, '**', '**', 'kalın metin');
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') {
+          e.preventDefault();
+          insertAtCursor(bodyTextarea, '*', '*', 'italik metin');
+        }
+      });
 
       document.querySelectorAll<HTMLButtonElement>('[data-mdx-snippet]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const key = btn.dataset.mdxSnippet;
           const bodyEl = stEl('st-body') as HTMLTextAreaElement | null;
           if (!key || !bodyEl || !snippets[key]) return;
-          bodyEl.value += snippets[key];
-          bodyEl.focus();
-          updateStudioPreview();
+          insertAtCursor(bodyEl, snippets[key]);
         });
       });
+
+      // Academic Article Templates
+      const studioTemplates: Record<string, string> = {
+        derleme: `## Giriş ve Kuramsal Çerçeve\n\nKonunun nörobilim literatüründeki yeri ve temel araştırma sorusu...\n\n## Nöroanatomik ve Hücresel Mekanizmalar\n\nTemel nöral devreler, reseptör dinamikleri ve elektrofizyolojik bulgular...\n\n<Callout type="info" title="Temel Kavram">\nBu bölümdeki ana mekanizmayı özetleyen kısa bilgi notu.\n</Callout>\n\n## Klinik ve Hesaplamalı Yansımalar\n\nGüncel görüntüleme, modelleme ve translasyonel çalışmalar...\n\n## Sonuç ve Gelecek Perspektifleri\n\nAçık sorular ve ileri araştırma yönelimleri...`,
+        analiz: `## İncelenen Çalışmanın Özeti\n\nMakalenin künyesi, hipotezi ve temel bulgusu...\n\n## Deneysel Tasarım ve Yöntem\n\nÖrneklem, kayıt/görüntüleme protokolü ve istatistiksel yaklaşım...\n\n## Ana Bulgular\n\n- Birinci temel bulgu\n- İkinci temel bulgu\n\n## Güçlü Yönler ve Kısıtlılıklar\n\nYöntemsel değerlendirme ve literatürdeki diğer çalışmalarla karşılaştırma...`,
+        populer: `## Merak Uyandıran Soru\n\nGünlük yaşamdan somut bir gözlemle konuya giriş...\n\n## Beynimizde Neler Oluyor?\n\nKarmaşık nörobiyolojik süreci anlaşılır ve bilimsel doğruluktan ödün vermeden açıklama...\n\n<Callout type="tip" title="Biliyor muydunuz?">\nOkuyucunun aklında kalacak çarpıcı bir nörobilim gerçeği.\n</Callout>\n\n## Bilim Ne Diyor?\n\nKanıta dayalı özet ve ileri okuma önerileri...`,
+        okuma: `## Okuma Grubu Oturum Özeti\n\nHÜNÖR Okuma Grubu kapsamında tartışılan ana metin ve odak soruları...\n\n## Oturumda Öne Çıkan Tartışma Başlıkları\n\n1. İlk tartışma ekseni\n2. İkinci tartışma ekseni\n\n## Katılımcı Çıkarımları ve Önerilen Kaynaklar\n\nBir sonraki oturum için önerilen makale ve kaynaklar...`,
+      };
+
+      document.getElementById('st-template-select')?.addEventListener('change', (e) => {
+        const sel = e.target as HTMLSelectElement;
+        const tpl = studioTemplates[sel.value];
+        const bodyEl = stEl('st-body') as HTMLTextAreaElement | null;
+        if (!tpl || !bodyEl) return;
+        if (bodyEl.value.trim().length > 120 && !window.confirm('Mevcut makale gövdesi seçilen şablonla değiştirilsin mi?')) {
+          sel.value = '';
+          return;
+        }
+        bodyEl.value = tpl;
+        sel.value = '';
+        updateStudioPreview();
+        updateStudioTelemetry();
+        showToast('Akademik makale şablonu yüklendi.');
+      });
+
+      // Zen Focus Writing Mode
+      const zenBtn = document.getElementById('btn-studio-zen');
+      const editorContainer = document.getElementById('studio-editor-container');
+      let isZenMode = false;
+      function setZenMode(active: boolean) {
+        if (!editorContainer || !zenBtn || !bodyTextarea) return;
+        isZenMode = active;
+        editorContainer.classList.toggle('fixed', active);
+        editorContainer.classList.toggle('inset-4', active);
+        editorContainer.classList.toggle('z-50', active);
+        editorContainer.classList.toggle('bg-[var(--surface-elevated)]', active);
+        editorContainer.classList.toggle('p-5', active);
+        editorContainer.classList.toggle('border', active);
+        editorContainer.classList.toggle('border-[var(--rule-strong)]', active);
+        editorContainer.classList.toggle('shadow-2xl', active);
+        editorContainer.classList.toggle('flex', active);
+        editorContainer.classList.toggle('flex-col', active);
+        bodyTextarea.classList.toggle('flex-1', active);
+        zenBtn.textContent = active ? '✕ Odaktan Çık (ESC)' : '⤢ Odak Modu';
+        if (active) bodyTextarea.focus();
+      }
+      zenBtn?.addEventListener('click', () => setZenMode(!isZenMode));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isZenMode) setZenMode(false);
+      });
+
+      // Cover Image Live Preview & Direct GitHub Upload
+      const coverSelect = stEl('st-cover') as HTMLSelectElement | null;
+      const coverPreviewImg = document.getElementById('st-cover-preview-img') as HTMLImageElement | null;
+      const coverUploadInput = document.getElementById('st-cover-upload') as HTMLInputElement | null;
+      const coverUploadStatus = document.getElementById('st-cover-upload-status');
+
+      function syncCoverPreview() {
+        if (!coverSelect || !coverPreviewImg) return;
+        const val = coverSelect.value;
+        const prefix = (coverPreviewImg.dataset.basePrefix || '/').replace(/\/$/, '');
+        coverPreviewImg.src = val.startsWith('http') || val.startsWith('data:') ? val : `${prefix}${val}`;
+      }
+      coverSelect?.addEventListener('change', syncCoverPreview);
+
+      coverUploadInput?.addEventListener('change', async (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file || !coverSelect || !coverPreviewImg) return;
+        const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+        const slugVal = ((stEl('st-slug') as HTMLInputElement | null)?.value || slugifyTR((stEl('st-title') as HTMLInputElement | null)?.value || 'kapak') || 'kapak').trim();
+        const relPath = `/images/articles/${slugVal}-kapak.${ext}`;
+
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = String(reader.result || '');
+          coverPreviewImg.src = dataUrl;
+          const base64Body = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+
+          // Ensure option exists in select
+          let opt = Array.from(coverSelect.options).find((o) => o.value === relPath);
+          if (!opt) {
+            opt = document.createElement('option');
+            opt.value = relPath;
+            opt.textContent = `Özel Kapak (${relPath})`;
+            coverSelect.prepend(opt);
+          }
+          coverSelect.value = relPath;
+          updateStudioPreview();
+
+          const cfg = getGitHubCfg();
+          if (cfg.token && base64Body) {
+            if (coverUploadStatus) coverUploadStatus.textContent = 'GitHub deposuna yükleniyor…';
+            try {
+              const repoPath = `public${relPath}`;
+              const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${repoPath}`;
+              const headers = {
+                Authorization: `Bearer ${cfg.token}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+              };
+              let sha: string | undefined;
+              const check = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+              if (check.ok) {
+                const meta = await check.json().catch(() => null);
+                if (meta?.sha) sha = meta.sha;
+              }
+              const payload: Record<string, string> = {
+                message: `feat(media): kapak görseli eklendi - ${relPath}`,
+                content: base64Body,
+                branch: cfg.branch,
+              };
+              if (sha) payload.sha = sha;
+              const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(payload) });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              if (coverUploadStatus) coverUploadStatus.textContent = `Yüklendi ✓ (${relPath})`;
+              showToast(`Kapak görseli GitHub deposuna yüklendi: ${relPath}`);
+            } catch (err) {
+              if (coverUploadStatus) coverUploadStatus.textContent = 'Önizleme hazır (GitHub yüklemesi başarısız)';
+              showToast(`Kapak yükleme hatası: ${err instanceof Error ? err.message : 'Bilinmeyen hata'}`);
+            }
+          } else {
+            if (coverUploadStatus) coverUploadStatus.textContent = `Önizleme hazır · Depoya eklemek için GitHub Token bağlayın`;
+            showToast('Kapak görseli önizlemeye eklendi.');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Live Writing Telemetry & Autosave
+      let autosaveTimer: number | null = null;
+      function updateStudioTelemetry() {
+        const text = (bodyTextarea?.value || '').trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const mins = Math.max(1, Math.ceil(words / 210));
+        const wordsEl = document.getElementById('st-telemetry-words');
+        const readEl = document.getElementById('st-telemetry-read');
+        const charsEl = document.getElementById('st-telemetry-chars');
+        if (wordsEl) wordsEl.textContent = `${words} kelime`;
+        if (readEl) readEl.textContent = `${mins} dk okuma`;
+        if (charsEl) charsEl.textContent = `${text.length} karakter`;
+
+        if (autosaveTimer) window.clearTimeout(autosaveTimer);
+        autosaveTimer = window.setTimeout(() => {
+          const data = collectStudioData();
+          if (data.title.length >= 3 || data.body.length >= 60) {
+            writeJSON('hunor-studio-autosave', data);
+            const statusEl = document.getElementById('st-autosave-status');
+            if (statusEl) {
+              const now = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+              statusEl.textContent = `Otomatik kaydedildi · ${now}`;
+            }
+          }
+        }, 1200);
+      }
+      bodyTextarea?.addEventListener('input', updateStudioTelemetry);
+      updateStudioTelemetry();
 
       // Download & Copy MDX
       function triggerDownload(filename: string, content: string, mime: string) {
@@ -2273,6 +2544,10 @@ Literatür bulgularını burada sentezleyin.</textarea>
 
       document.getElementById('btn-studio-github-push')?.addEventListener('click', () => {
         const { mdx, filename, data } = generateMdxOutput();
+        if (data.title.length < 5 || data.summary.length < 20 || data.authors.length === 0 || !data.coverAlt) {
+          showToast('GitHub\'a göndermeden önce başlık, özet (min 20 karakter), en az 1 yazar ve kapak alt metnini doldurun.');
+          return;
+        }
         pushFileToGitHub(
           `content/articles/${filename}`,
           mdx,
