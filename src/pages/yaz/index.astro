@@ -1,0 +1,773 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ARTICLE_CATEGORIES, ARTICLE_TYPES, CAMPUSES } from '../../content.config';
+import { AVAILABLE_COVER_IMAGES } from '../../utils/panelStorage';
+import { withBase } from '../../utils/url';
+
+const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
+---
+
+<BaseLayout
+  title="Makale Yaz | HÜNÖR Yayın"
+  description="Hacettepe Üniversitesi Nörobilim Topluluğu (HÜNÖR) yazarları için sade, modern ve teknik bilgi gerektirmeyen makale yazma ve gönderme stüdyosu."
+  canonicalPath="/yaz"
+>
+  <!-- Top Sticky Writer Bar (Medium-style) -->
+  <div class="sticky top-24 z-30 border-b border-[var(--rule-hairline)] bg-[var(--surface-page)]/95 backdrop-blur-xs no-print">
+    <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <span class="kicker">Yazar Stüdyosu</span>
+        <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+        <span id="w-autosave-label" class="font-mono text-[11px] text-[var(--ink-muted)]">
+          Taslak tarayıcınızda otomatik saklanır
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] p-0.5 font-mono text-[11px]">
+          <button
+            type="button"
+            id="w-mode-edit"
+            aria-pressed="true"
+            class="cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-2.5 py-1 font-semibold text-[var(--ink-primary)]"
+          >
+            Yaz
+          </button>
+          <button
+            type="button"
+            id="w-mode-preview"
+            aria-pressed="false"
+            class="cursor-pointer rounded-[2px] px-2.5 py-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
+            Önizle
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="w-open-submit-btn"
+          class="cursor-pointer rounded-[3px] bg-[var(--accent-crimson-fill)] px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+        >
+          Yayın Kuruluna Gönder →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Medium-Style Writing Canvas -->
+  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Edit Mode -->
+    <div id="w-edit-view" class="space-y-7">
+      <!-- Cover Image Picker -->
+      <section class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+              Kapak Görseli
+            </p>
+            <p class="text-xs text-[var(--ink-secondary)]">
+              Hazır bilimsel illüstrasyonlardan seçin veya kendi görselinizi yükleyin.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="w-toggle-gallery"
+              class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+            >
+              Görsel Galerisi
+            </button>
+            <label class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]">
+              Görsel Yükle
+              <input type="file" id="w-cover-file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Selected Cover Preview -->
+        <div class="mt-3 overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]">
+          <img
+            id="w-cover-preview"
+            src={withBase(featuredCovers[0].path)}
+            data-selected-path={featuredCovers[0].path}
+            data-base-prefix={withBase('/')}
+            alt="Seçili kapak görseli"
+            class="aspect-[21/9] w-full object-cover"
+          />
+        </div>
+
+        <!-- Collapsible Visual Gallery -->
+        <div id="w-cover-gallery" class="mt-3 hidden grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {
+            featuredCovers.map((img, i) => (
+              <button
+                type="button"
+                data-pick-cover={img.path}
+                data-pick-label={img.label}
+                class:list={[
+                  'w-cover-option group cursor-pointer overflow-hidden rounded-[2px] border text-left transition-all',
+                  i === 0
+                    ? 'border-[var(--accent-crimson)] ring-1 ring-[var(--accent-crimson)]'
+                    : 'border-[var(--rule-hairline)] hover:border-[var(--rule-strong)]',
+                ]}
+              >
+                <img
+                  src={withBase(img.path)}
+                  alt={img.label}
+                  loading="lazy"
+                  class="aspect-[16/10] w-full object-cover"
+                />
+                <span class="block truncate bg-[var(--surface-page)] px-2 py-1 font-mono text-[10px] text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]">
+                  {img.label}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Title & Subtitle (Clean Medium Canvas) -->
+      <section class="space-y-3">
+        <textarea
+          id="w-title"
+          rows="2"
+          placeholder="Makale başlığınızı buraya yazın..."
+          class="w-full resize-none border-0 bg-transparent font-serif text-3xl font-bold leading-tight tracking-tight text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/55 focus:outline-none sm:text-5xl"
+        ></textarea>
+
+        <input
+          type="text"
+          id="w-subtitle"
+          placeholder="Kısa alt başlık veya vurucu giriş cümlesi (isteğe bağlı)..."
+          class="w-full border-0 border-b border-[var(--rule-hairline)] bg-transparent pb-3 font-serif text-lg italic text-[var(--ink-secondary)] placeholder:text-[var(--ink-muted)]/55 focus:border-[var(--accent-crimson)] focus:outline-none sm:text-xl"
+        />
+      </section>
+
+      <!-- Quick Formatting & Template Bar -->
+      <section class="space-y-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-t-[3px] border border-b-0 border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3 py-2">
+          <div class="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Yazı biçimlendirme">
+            <button type="button" data-w-fmt="bold" title="Kalın (Ctrl+B)" class="cursor-pointer rounded-[2px] px-2.5 py-1 font-serif text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">B</button>
+            <button type="button" data-w-fmt="italic" title="İtalik (Ctrl+I)" class="cursor-pointer rounded-[2px] px-2.5 py-1 font-serif text-xs italic text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">I</button>
+            <span class="mx-1 h-4 w-px bg-[var(--rule-hairline)]" aria-hidden="true"></span>
+            <button type="button" data-w-fmt="h2" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]">Başlık</button>
+            <button type="button" data-w-fmt="h3" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Alt Başlık</button>
+            <button type="button" data-w-fmt="quote" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">“Alıntı”</button>
+            <button type="button" data-w-fmt="list" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">• Liste</button>
+            <button type="button" data-w-fmt="callout" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Bilgi Kutusu</button>
+            <button type="button" data-w-fmt="math" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Formül</button>
+          </div>
+
+          <select
+            id="w-template"
+            aria-label="Hazır taslak seç"
+            class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-primary)]"
+          >
+            <option value="">Hazır Taslak Seç ▾</option>
+            <option value="populer">Popüler Bilim Yazısı</option>
+            <option value="derleme">Literatür Derlemesi</option>
+            <option value="analiz">Makale Analizi</option>
+            <option value="okuma">Okuma Grubu Özeti</option>
+          </select>
+        </div>
+
+        <textarea
+          id="w-body"
+          rows="16"
+          placeholder="Hikayenizi veya bilimsel derlemenizi yazmaya başlayın...&#10;&#10;İpucu: Bölüm başlıkları için yukarıdaki 'Başlık' düğmesini, önemli vurgular için 'Alıntı' veya 'Bilgi Kutusu' düğmesini kullanabilirsiniz."
+          class="w-full rounded-b-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-5 py-5 font-serif text-base leading-[1.85] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:border-[var(--accent-crimson)] focus:outline-none sm:text-lg"
+        ></textarea>
+
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
+          <div class="flex items-center gap-3 tabular-nums">
+            <span id="w-word-count">0 kelime</span>
+            <span>·</span>
+            <span id="w-read-time">1 dk okuma</span>
+          </div>
+          <button
+            type="button"
+            id="w-clear-draft"
+            class="cursor-pointer text-[var(--ink-muted)] hover:text-[var(--accent-crimson)] hover:underline"
+          >
+            Taslağı Temizle
+          </button>
+        </div>
+      </section>
+
+      <!-- Writer & Article Metadata (Plain Turkish, Zero Code Terms) -->
+      <section class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 space-y-5">
+        <div class="border-b border-[var(--rule-hairline)] pb-3">
+          <span class="kicker">Yazar &amp; Yayın Bilgileri</span>
+          <h2 class="mt-0.5 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            Makalenizin Künyesi
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="w-author-name" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Yazar Adı Soyadı *
+            </label>
+            <input
+              type="text"
+              id="w-author-name"
+              placeholder="Örn. Zeynep Kaya"
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="w-author-email" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              İletişim E-postası *
+            </label>
+            <input
+              type="email"
+              id="w-author-email"
+              placeholder="ad.soyad@hacettepe.edu.tr"
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="w-category" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Disiplin / Kategori *
+            </label>
+            <select
+              id="w-category"
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            >
+              {ARTICLE_CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="w-type" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Yazı Türü
+              </label>
+              <select
+                id="w-type"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              >
+                {ARTICLE_TYPES.map((t) => <option value={t}>{t}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="w-campus" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Yerleşke
+              </label>
+              <select
+                id="w-campus"
+                class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+              >
+                {CAMPUSES.map((c) => <option value={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="w-summary" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Kısa Özet * (Okuyuculara gösterilecek 1–2 cümle)
+          </label>
+          <textarea
+            id="w-summary"
+            rows="2"
+            placeholder="Yazınızın temel sorusunu ve okuyucunun ne öğreneceğini kısaca özetleyin..."
+            class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="w-tags" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Anahtar Kavramlar (virgülle ayırın)
+            </label>
+            <input
+              type="text"
+              id="w-tags"
+              placeholder="hipokampus, uyku, bellek, plastisite"
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="w-references" class="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Kaynakça (Her satıra 1 kaynak)
+            </label>
+            <textarea
+              id="w-references"
+              rows="2"
+              placeholder="Kandel, E. R., et al. (2021). Principles of Neural Science."
+              class="mt-1.5 w-full rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Publication Preview Mode -->
+    <article id="w-preview-view" class="hidden space-y-6 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10">
+      <div class="border-b border-[var(--rule-strong)] pb-5">
+        <p id="wp-meta" class="kicker">Bilişsel Nörobilim · Beytepe</p>
+        <h1 id="wp-title" class="mt-2 font-serif text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+          Başlıksız Taslak
+        </h1>
+        <p id="wp-subtitle" class="mt-2 font-serif text-lg italic text-[var(--ink-secondary)]"></p>
+        <p id="wp-byline" class="mt-4 font-mono text-xs text-[var(--ink-muted)]"></p>
+      </div>
+      <img id="wp-cover" src="" alt="" class="aspect-[16/9] w-full rounded-[2px] border border-[var(--rule-hairline)] object-cover" />
+      <div id="wp-body" class="prose-hunor max-w-none space-y-4"></div>
+    </article>
+  </div>
+
+  <!-- Submit to Editorial Board Modal (Zero GitHub Required) -->
+  <dialog
+    id="w-submit-dialog"
+    aria-labelledby="w-submit-title"
+    class="m-auto w-[min(92vw,34rem)] rounded-[4px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-0 text-[var(--ink-primary)] shadow-2xl backdrop:bg-black/70"
+  >
+    <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-5 py-3.5">
+      <div>
+        <span class="kicker">Yayın Kuruluna Gönder</span>
+        <h2 id="w-submit-title" class="font-serif text-xl font-bold text-[var(--ink-primary)]">
+          Makaleniz İncelemeye Hazır
+        </h2>
+      </div>
+      <button
+        type="button"
+        id="w-close-dialog"
+        aria-label="Pencereyi kapat"
+        class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] px-2 py-1 font-mono text-xs text-[var(--ink-muted)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="space-y-5 p-5 sm:p-6">
+      <!-- Friendly Readiness Checklist -->
+      <ul id="w-checklist" class="space-y-2 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3.5 font-mono text-xs"></ul>
+
+      <p class="text-xs leading-relaxed text-[var(--ink-secondary)]">
+        Hiçbir teknik işlem veya GitHub hesabı gerekmez. Aşağıdaki seçeneklerden biriyle yazınızı
+        HÜNÖR Yayın Kurulu’na doğrudan iletebilirsiniz; editörlerimiz akademik inceleme sonrası
+        makalenizi adınızla yayına alır.
+      </p>
+
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          id="w-btn-download-pkg"
+          class="flex w-full cursor-pointer items-center justify-between rounded-[3px] bg-[var(--accent-crimson-fill)] px-4 py-3 text-left text-white transition-opacity hover:opacity-90"
+        >
+          <span>
+            <strong class="block font-mono text-xs uppercase tracking-wider">1. Hazır Makale Dosyasını İndir</strong>
+            <span class="block text-[11px] text-white/85">Tüm künye ve kaynakça otomatik düzenlenir — editöre iletmeye hazır</span>
+          </span>
+          <span class="font-mono text-sm">↓</span>
+        </button>
+
+        <button
+          type="button"
+          id="w-btn-mailto"
+          class="flex w-full cursor-pointer items-center justify-between rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-subtle)] px-4 py-3 text-left text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)]"
+        >
+          <span>
+            <strong class="block font-mono text-xs uppercase tracking-wider">2. E-posta ile Yayın Kuruluna İlet</strong>
+            <span class="block text-[11px] text-[var(--ink-secondary)]">Hazır başvuru e-postasını açar ve metni panoya kopyalar</span>
+          </span>
+          <span class="font-mono text-sm">✉</span>
+        </button>
+
+        <button
+          type="button"
+          id="w-btn-copy-all"
+          class="flex w-full cursor-pointer items-center justify-between rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-4 py-2.5 text-left text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          <span class="font-mono text-xs font-medium">3. Tüm Makaleyi Panoya Kopyala (WhatsApp / Drive için)</span>
+          <span class="font-mono text-xs">⧉</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    import { slugifyTR } from '../../utils/panelStorage';
+
+    (function () {
+      const DRAFT_KEY = 'hunor-writer-studio-draft';
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+      const titleEl = $<HTMLTextAreaElement>('w-title');
+      const subtitleEl = $<HTMLInputElement>('w-subtitle');
+      const bodyEl = $<HTMLTextAreaElement>('w-body');
+      const authorNameEl = $<HTMLInputElement>('w-author-name');
+      const authorEmailEl = $<HTMLInputElement>('w-author-email');
+      const categoryEl = $<HTMLSelectElement>('w-category');
+      const typeEl = $<HTMLSelectElement>('w-type');
+      const campusEl = $<HTMLSelectElement>('w-campus');
+      const summaryEl = $<HTMLTextAreaElement>('w-summary');
+      const tagsEl = $<HTMLInputElement>('w-tags');
+      const refsEl = $<HTMLTextAreaElement>('w-references');
+      const coverPreview = $<HTMLImageElement>('w-cover-preview');
+      const autosaveLabel = $('w-autosave-label');
+      const dialog = $<HTMLDialogElement>('w-submit-dialog');
+
+      if (!titleEl || !bodyEl) return;
+
+      // Prefill author info from signed-in member session if available
+      try {
+        const profRaw = localStorage.getItem('hunor-member-profile');
+        if (profRaw) {
+          const prof = JSON.parse(profRaw);
+          if (prof.name && authorNameEl && !authorNameEl.value) authorNameEl.value = prof.name;
+          if (prof.email && authorEmailEl && !authorEmailEl.value) authorEmailEl.value = prof.email;
+          if (prof.campus && campusEl && (prof.campus === 'Beytepe' || prof.campus === 'Sıhhiye')) {
+            campusEl.value = prof.campus;
+          }
+        }
+      } catch {}
+
+      // Restore local draft
+      try {
+        const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          if (saved.title) titleEl.value = saved.title;
+          if (saved.subtitle && subtitleEl) subtitleEl.value = saved.subtitle;
+          if (saved.body) bodyEl.value = saved.body;
+          if (saved.authorName && authorNameEl) authorNameEl.value = saved.authorName;
+          if (saved.authorEmail && authorEmailEl) authorEmailEl.value = saved.authorEmail;
+          if (saved.category && categoryEl) categoryEl.value = saved.category;
+          if (saved.type && typeEl) typeEl.value = saved.type;
+          if (saved.campus && campusEl) campusEl.value = saved.campus;
+          if (saved.summary && summaryEl) summaryEl.value = saved.summary;
+          if (saved.tags && tagsEl) tagsEl.value = saved.tags;
+          if (saved.refs && refsEl) refsEl.value = saved.refs;
+        }
+      } catch {}
+
+      function updateCountsAndAutosave() {
+        const text = (bodyEl?.value || '').trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const mins = Math.max(1, Math.ceil(words / 210));
+        const wEl = $('w-word-count');
+        const rEl = $('w-read-time');
+        if (wEl) wEl.textContent = `${words} kelime`;
+        if (rEl) rEl.textContent = `${mins} dk okuma`;
+
+        try {
+          localStorage.setItem(
+            DRAFT_KEY,
+            JSON.stringify({
+              title: titleEl?.value || '',
+              subtitle: subtitleEl?.value || '',
+              body: bodyEl?.value || '',
+              authorName: authorNameEl?.value || '',
+              authorEmail: authorEmailEl?.value || '',
+              category: categoryEl?.value || '',
+              type: typeEl?.value || '',
+              campus: campusEl?.value || '',
+              summary: summaryEl?.value || '',
+              tags: tagsEl?.value || '',
+              refs: refsEl?.value || '',
+            })
+          );
+          if (autosaveLabel) {
+            const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            autosaveLabel.textContent = `Otomatik kaydedildi · ${t}`;
+          }
+        } catch {}
+      }
+
+      [titleEl, subtitleEl, bodyEl, authorNameEl, authorEmailEl, categoryEl, typeEl, campusEl, summaryEl, tagsEl, refsEl].forEach(
+        (el) => el?.addEventListener('input', updateCountsAndAutosave)
+      );
+      updateCountsAndAutosave();
+
+      // Cover Gallery & Upload
+      const gallery = $('w-cover-gallery');
+      $('w-toggle-gallery')?.addEventListener('click', () => {
+        if (!gallery) return;
+        const hidden = gallery.classList.contains('hidden');
+        gallery.classList.toggle('hidden', !hidden);
+        gallery.classList.toggle('grid', hidden);
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-pick-cover]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const path = btn.dataset.pickCover || '';
+          if (!coverPreview || !path) return;
+          const prefix = (coverPreview.dataset.basePrefix || '/').replace(/\/$/, '');
+          coverPreview.src = `${prefix}${path}`;
+          coverPreview.dataset.selectedPath = path;
+          document.querySelectorAll('.w-cover-option').forEach((b) => {
+            b.classList.remove('border-[var(--accent-crimson)]', 'ring-1', 'ring-[var(--accent-crimson)]');
+            b.classList.add('border-[var(--rule-hairline)]');
+          });
+          btn.classList.remove('border-[var(--rule-hairline)]');
+          btn.classList.add('border-[var(--accent-crimson)]', 'ring-1', 'ring-[var(--accent-crimson)]');
+        });
+      });
+
+      $<HTMLInputElement>('w-cover-file')?.addEventListener('change', (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file || !coverPreview) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          coverPreview.src = String(reader.result || '');
+          const clean = slugifyTR(titleEl.value || file.name.replace(/\.[^.]+$/, '')) || 'kapak';
+          coverPreview.dataset.selectedPath = `/images/articles/${clean}-kapak.png`;
+          if ((window as unknown as { hunorToast?: (m: string) => void }).hunorToast) {
+            (window as unknown as { hunorToast: (m: string) => void }).hunorToast('Kapak görseli eklendi.');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Formatting Toolbar
+      function wrapSelection(before: string, after = '', placeholder = '') {
+        if (!bodyEl) return;
+        const start = bodyEl.selectionStart ?? bodyEl.value.length;
+        const end = bodyEl.selectionEnd ?? bodyEl.value.length;
+        const selected = bodyEl.value.slice(start, end) || placeholder;
+        bodyEl.value = bodyEl.value.slice(0, start) + before + selected + after + bodyEl.value.slice(end);
+        bodyEl.focus();
+        bodyEl.setSelectionRange(start + before.length, start + before.length + selected.length);
+        updateCountsAndAutosave();
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-w-fmt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fmt = btn.dataset.wFmt;
+          if (fmt === 'bold') wrapSelection('**', '**', 'önemli kavram');
+          else if (fmt === 'italic') wrapSelection('*', '*', 'vurgulu ifade');
+          else if (fmt === 'h2') wrapSelection('\n\n## ', '\n\n', 'Yeni Bölüm Başlığı');
+          else if (fmt === 'h3') wrapSelection('\n\n### ', '\n\n', 'Alt Başlık');
+          else if (fmt === 'quote') wrapSelection('\n\n> ', '\n\n', 'Dikkat çekici bir alıntı veya bulgu...');
+          else if (fmt === 'list') wrapSelection('\n- ', '\n', 'Madde metni');
+          else if (fmt === 'callout') wrapSelection('\n\n<Callout type="info" title="Bilgi Notu">\n', '\n</Callout>\n\n', 'Okuyucular için kısa açıklama...');
+          else if (fmt === 'math') wrapSelection('\n\n$$\n', '\n$$\n\n', 'V_m = -70\\text{ mV}');
+        });
+      });
+
+      bodyEl.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          wrapSelection('**', '**', 'kalın metin');
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') {
+          e.preventDefault();
+          wrapSelection('*', '*', 'italik metin');
+        }
+      });
+
+      // Templates
+      const templates: Record<string, string> = {
+        populer: `## Merak Uyandıran Soru\n\nGünlük hayattan bir örnekle konuya giriş yapın...\n\n## Beynimizde Neler Oluyor?\n\nNörobiyolojik süreci anlaşılır ve bilimsel doğrulukla anlatın...\n\n> Okuyucunun aklında kalacak temel çıkarım.\n\n## Bilim Ne Diyor?\n\nGüncel araştırmaların özeti ve sonuç...`,
+        derleme: `## Giriş ve Araştırma Sorusu\n\nKonunun nörobilim literatüründeki önemi...\n\n## Nöroanatomik ve Hücresel Mekanizmalar\n\nİlgili beyin bölgeleri, devreler ve reseptör dinamikleri...\n\n## Klinik ve Güncel Bulgular\n\nSon yıllardaki deneysel çalışmaların sentezi...\n\n## Sonuç\n\nAçık sorular ve gelecek araştırmalar...`,
+        analiz: `## İncelenen Makalenin Künyesi ve Hipotezi\n\nÇalışmanın amacı ve temel sorusu...\n\n## Yöntem ve Deneysel Tasarım\n\nÖrneklem, yöntem ve analiz yaklaşımı...\n\n## Temel Bulgular ve Değerlendirme\n\nGüçlü yönler, kısıtlılıklar ve literatüre katkısı...`,
+        okuma: `## Okuma Grubu Oturumu\n\nHÜNÖR Okuma Grubu'nda ele alınan makale ve temel tartışma ekseni...\n\n## Öne Çıkan Sorular\n\n- Birinci tartışma başlığı\n- İkinci tartışma başlığı\n\n## Çıkarımlar\n\nOturumun özeti...`,
+      };
+
+      $<HTMLSelectElement>('w-template')?.addEventListener('change', (e) => {
+        const sel = e.target as HTMLSelectElement;
+        const tpl = templates[sel.value];
+        if (!tpl) return;
+        if (bodyEl.value.trim().length > 80 && !window.confirm('Mevcut yazınız seçilen taslakla değiştirilsin mi?')) {
+          sel.value = '';
+          return;
+        }
+        bodyEl.value = tpl;
+        sel.value = '';
+        updateCountsAndAutosave();
+      });
+
+      $('w-clear-draft')?.addEventListener('click', () => {
+        if (!window.confirm('Yazı taslağınız temizlensin mi?')) return;
+        titleEl.value = '';
+        if (subtitleEl) subtitleEl.value = '';
+        bodyEl.value = '';
+        if (summaryEl) summaryEl.value = '';
+        if (tagsEl) tagsEl.value = '';
+        if (refsEl) refsEl.value = '';
+        localStorage.removeItem(DRAFT_KEY);
+        updateCountsAndAutosave();
+      });
+
+      // Edit vs Live Preview Switcher
+      const editView = $('w-edit-view');
+      const previewView = $('w-preview-view');
+      const editBtn = $('w-mode-edit');
+      const previewBtn = $('w-mode-preview');
+
+      function escapeHtml(s: string) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderMarkdownPreview(md: string): string {
+        return md
+          .split(/\n{2,}/)
+          .map((block) => {
+            const b = block.trim();
+            if (!b) return '';
+            if (b.startsWith('### ')) return `<h3 class="font-serif text-xl font-bold text-[var(--ink-primary)]">${escapeHtml(b.slice(4))}</h3>`;
+            if (b.startsWith('## ')) return `<h2 class="font-serif text-2xl font-bold text-[var(--ink-primary)] border-b border-[var(--rule-hairline)] pb-1.5">${escapeHtml(b.slice(3))}</h2>`;
+            if (b.startsWith('> ')) return `<blockquote class="border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-4 py-2.5 italic">${escapeHtml(b.slice(2))}</blockquote>`;
+            if (b.startsWith('- ')) {
+              const items = b.split('\n').map((l) => `<li>${escapeHtml(l.replace(/^-\s*/, ''))}</li>`).join('');
+              return `<ul class="list-disc pl-5 space-y-1">${items}</ul>`;
+            }
+            const formatted = escapeHtml(b)
+              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+              .replace(/\*(.+?)\*/g, '<em>$1</em>');
+            return `<p>${formatted}</p>`;
+          })
+          .join('');
+      }
+
+      function setMode(mode: 'edit' | 'preview') {
+        const isEdit = mode === 'edit';
+        editView?.classList.toggle('hidden', !isEdit);
+        previewView?.classList.toggle('hidden', isEdit);
+        editBtn?.setAttribute('aria-pressed', isEdit ? 'true' : 'false');
+        previewBtn?.setAttribute('aria-pressed', !isEdit ? 'true' : 'false');
+        if (editBtn && previewBtn) {
+          editBtn.className = isEdit
+            ? 'cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-2.5 py-1 font-semibold text-[var(--ink-primary)]'
+            : 'cursor-pointer rounded-[2px] px-2.5 py-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]';
+          previewBtn.className = !isEdit
+            ? 'cursor-pointer rounded-[2px] bg-[var(--surface-elevated)] px-2.5 py-1 font-semibold text-[var(--ink-primary)]'
+            : 'cursor-pointer rounded-[2px] px-2.5 py-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]';
+        }
+        if (!isEdit) {
+          const wpMeta = $('wp-meta');
+          const wpTitle = $('wp-title');
+          const wpSub = $('wp-subtitle');
+          const wpBy = $('wp-byline');
+          const wpCover = $<HTMLImageElement>('wp-cover');
+          const wpBody = $('wp-body');
+          if (wpMeta) wpMeta.textContent = `${categoryEl?.value || ''} · ${campusEl?.value || ''} · ${typeEl?.value || ''}`;
+          if (wpTitle) wpTitle.textContent = titleEl?.value.trim() || 'Başlıksız Taslak';
+          if (wpSub) wpSub.textContent = subtitleEl?.value.trim() || '';
+          if (wpBy) wpBy.textContent = `${authorNameEl?.value.trim() || 'Yazar Adı'} · ${new Date().toLocaleDateString('tr-TR')}`;
+          if (wpCover && coverPreview) {
+            wpCover.src = coverPreview.src;
+            wpCover.alt = titleEl?.value.trim() || 'Kapak görseli';
+          }
+          if (wpBody) wpBody.innerHTML = renderMarkdownPreview(bodyEl?.value || '');
+        }
+      }
+
+      editBtn?.addEventListener('click', () => setMode('edit'));
+      previewBtn?.addEventListener('click', () => setMode('preview'));
+
+      // Build clean, ready-to-publish MDX automatically behind the scenes
+      function buildReadyMdx() {
+        const title = titleEl?.value.trim() || 'Başlıksız Makale';
+        const subtitle = subtitleEl?.value.trim() || '';
+        const authorName = authorNameEl?.value.trim() || 'HÜNÖR Yazarı';
+        const authorSlug = slugifyTR(authorName) || 'hunor-yazari';
+        const today = new Date().toISOString().slice(0, 10);
+        const filename = `${today}-${slugifyTR(title) || 'yeni-makale'}.mdx`;
+        const tags = (tagsEl?.value || '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+        const refs = (refsEl?.value || '')
+          .split('\n')
+          .map((r) => r.trim())
+          .filter(Boolean);
+        const coverPath = coverPreview?.dataset.selectedPath || '/images/articles/hipokampal-bellek-kapak.png';
+        const q = (s: string) => JSON.stringify(s);
+
+        const fm = [
+          '---',
+          `title: ${q(title)}`,
+          ...(subtitle ? [`subtitle: ${q(subtitle)}`] : []),
+          `authors: [${q(authorSlug)}]`,
+          `date: ${q(today)}`,
+          `campus: ${q(campusEl?.value || 'Ortak')}`,
+          `category: ${q(categoryEl?.value || 'Bilişsel Nörobilim')}`,
+          `articleType: ${q(typeEl?.value || 'Popüler Bilim Yazısı')}`,
+          `tags: [${tags.map(q).join(', ')}]`,
+          `summary: ${q(summaryEl?.value.trim() || title)}`,
+          `coverImage: ${q(coverPath)}`,
+          `coverAlt: ${q(`${title} kapak illüstrasyonu`)}`,
+          `references:`,
+          ...(refs.length > 0 ? refs.map((r) => `  - ${q(r)}`) : ['  []']),
+          'featured: false',
+          'draft: true',
+          '---',
+          '',
+          `{/* Yazar İletişim: ${authorName} (${authorEmailEl?.value.trim() || 'belirtilmedi'}) */}`,
+          '',
+          bodyEl?.value.trim() || '',
+        ]
+          .join('\n')
+          .replace('references:\n  []', 'references: []');
+
+        return { filename, mdx: fm, title, authorName };
+      }
+
+      // Open Submission Modal
+      $('w-open-submit-btn')?.addEventListener('click', () => {
+        const listEl = $('w-checklist');
+        const checks = [
+          { ok: (titleEl?.value.trim().length || 0) >= 5, label: 'Makale başlığı yazıldı' },
+          { ok: (bodyEl?.value.trim().length || 0) >= 80, label: 'Makale metni dolduruldu' },
+          { ok: (authorNameEl?.value.trim().length || 0) >= 2, label: 'Yazar adı girildi' },
+          { ok: (summaryEl?.value.trim().length || 0) >= 20, label: 'Kısa özet eklendi' },
+        ];
+        if (listEl) {
+          listEl.innerHTML = checks
+            .map(
+              (c) => `
+              <li class="flex items-center gap-2 ${c.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--accent-crimson)]'}">
+                <span>${c.ok ? '✓' : '○'}</span>
+                <span>${c.label}</span>
+              </li>
+            `
+            )
+            .join('');
+        }
+        dialog?.showModal();
+      });
+
+      $('w-close-dialog')?.addEventListener('click', () => dialog?.close());
+
+      $('w-btn-download-pkg')?.addEventListener('click', () => {
+        const { filename, mdx } = buildReadyMdx();
+        const blob = new Blob([mdx], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        if ((window as unknown as { hunorToast?: (m: string) => void }).hunorToast) {
+          (window as unknown as { hunorToast: (m: string) => void }).hunorToast(`${filename} indirildi! Yayın Kurulu'na iletebilirsiniz.`);
+        }
+      });
+
+      $('w-btn-mailto')?.addEventListener('click', async () => {
+        const { mdx, title, authorName } = buildReadyMdx();
+        try {
+          await navigator.clipboard.writeText(mdx);
+        } catch {}
+        const subject = encodeURIComponent(`[HÜNÖR Yayın Makale Başvurusu] ${title} — ${authorName}`);
+        const mailBody = encodeURIComponent(
+          `Merhaba HÜNÖR Yayın Kurulu,\n\n"${title}" başlıklı makalemi incelemeniz için gönderiyorum.\n\nYazar: ${authorName}\nKategori: ${categoryEl?.value || ''}\nYerleşke: ${campusEl?.value || ''}\n\n(Hazır makale metni panoya kopyalandı; aşağıya yapıştırabilir veya indirdiğiniz dosyayı ekleyebilirsiniz.)\n\n---\n${bodyEl?.value.trim().slice(0, 1400) || ''}`
+        );
+        window.location.href = `mailto:hunorobilim@gmail.com?subject=${subject}&body=${mailBody}`;
+        if ((window as unknown as { hunorToast?: (m: string) => void }).hunorToast) {
+          (window as unknown as { hunorToast: (m: string) => void }).hunorToast('E-posta taslağı açıldı ve tam metin panoya kopyalandı.');
+        }
+      });
+
+      $('w-btn-copy-all')?.addEventListener('click', async () => {
+        const { mdx } = buildReadyMdx();
+        try {
+          await navigator.clipboard.writeText(mdx);
+          if ((window as unknown as { hunorToast?: (m: string) => void }).hunorToast) {
+            (window as unknown as { hunorToast: (m: string) => void }).hunorToast('Hazır makale metni panoya kopyalandı.');
+          }
+        } catch {}
+      });
+    })();
+  </script>
+</BaseLayout>

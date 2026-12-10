@@ -144,6 +144,21 @@ export const GET: APIRoute = async () => {
       references: [],
     },
     {
+      id: 'portal-writer',
+      type: 'yazar',
+      typeLabel: 'Yazar',
+      title: 'Makale Yaz — Yazar Stüdyosu',
+      subtitle: 'Sıfır Teknik Engel · Canlı Önizleme · Tek Tıkla Gönderim',
+      summary:
+        'Kod veya GitHub bilmeden Medium rahatlığında makalenizi yazın, kapak görselinizi seçin ve Yayın Kurulu incelemesine gönderin.',
+      url: '/yaz',
+      category: 'Yazar Stüdyosu',
+      campus: 'Ortak',
+      tags: ['yaz', 'makale yaz', 'yazar', 'gönder', 'stüdyo', 'katkı'],
+      authorNames: ['HÜNÖR Yayın Kurulu'],
+      references: [],
+    },
+    {
       id: 'portal-uye',
       type: 'yazar',
       typeLabel: 'Üyelik',

@@ -125,10 +125,10 @@ draft: false
               </span>
             </li>
             <li class="flex items-start gap-4 py-4">
-              <span class="font-mono text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF]">03</span>
+              <span class="font-mono text-xs font-bold text-[#0F766E] dark:border-[#2DD4BF] dark:text-[#2DD4BF]">03</span>
               <span>
-                Git tabanlı açık kaynak iş akışı (Pull Request &amp; CI doğrulaması) sayesinde yayın sürecini
-                şeffaf, izlenebilir ve sürdürülebilir kılmak.
+                Teknik bilgi gerektirmeyen modern Yazar Stüdyosu ve şeffaf akademik hakemlik süreciyle
+                her fakülteden öğrencinin kolayca bilim üretebilmesini sağlamak.
               </span>
             </li>
           </ul>
@@ -315,11 +315,12 @@ draft: false
             AŞAMA 01
           </div>
           <h3 class="mt-4 font-serif text-xl font-bold text-[var(--ink-primary)]">
-            Otomatik Teknik Doğrulama (CI)
+            Yazı Stüdyosunda Hazırlık
           </h3>
           <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Pull Request açıldığında üst bilgi (frontmatter) alanlarının Zod şemasına uygunluğu, yazar
-            kimlikleri, kırık bağlantılar, KaTeX söz dizimi ve görsel yolları otomatik olarak test edilir.
+            Yazarlar, tarayıcı içindeki sade <strong>Makale Yaz (/yaz)</strong> stüdyosunda yazılarını
+            hazırlar, kapak görselini seçer ve tek tıkla Yayın Kurulu’na gönderir. Hiçbir teknik araç
+            veya kod bilgisi gerekmez.
           </p>
         </div>
 
@@ -341,141 +342,169 @@ draft: false
             AŞAMA 03
           </div>
           <h3 class="mt-4 font-serif text-xl font-bold text-[var(--ink-primary)]">
-            Dil ve Yayın Onayı
+            Dil Düzenleme ve Canlı Yayın
           </h3>
           <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Türkçe imla kuralları, akademik üslup ve okunabilirlik düzenlemelerinin ardından PR birleştirilir
-            (merge) ve makale otomatik olarak statik derleme ile canlı sitede yayımlanır.
+            Türkçe imla, akademik üslup ve tipografi son kontrollerinin ardından makaleniz adınız,
+            yazar profiliniz ve Google Scholar künyesiyle açık erişimli olarak yayımlanır.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Yazar Rehberi -->
+  <!-- Modern Yazar Rehberi (Zero GitHub / Medium-Simple Flow) -->
   <section
     id="yazar-rehberi"
     class="scroll-mt-24 border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/45 py-12 sm:py-16"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl border-b border-[var(--rule-strong)] pb-4">
-        <p class="kicker">Katkıda Bulunun</p>
-        <h2 class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
-          Yazarlar İçin Makale Ekleme Rehberi
-        </h2>
-        <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-          Topluluk üyeleri hazırladıkları yazıları{' '}
-          <code class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-xs text-[var(--accent-crimson)]">
-            content/articles/
-          </code>{' '}
-          klasörüne ekleyip Pull Request açarak yayına gönderebilirler.
-        </p>
+      <div class="flex flex-col gap-5 border-b border-[var(--rule-strong)] pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <p class="kicker">Yazarlar İçin · Sıfır Teknik Engel</p>
+          <h2 class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
+            Yazarlar İçin Makale Ekleme Rehberi
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            HÜNÖR Yayın’da makale yayımlamak için kod, Markdown veya GitHub bilmenize gerek yoktur.
+            Medium rahatlığındaki <strong>Yazar Stüdyosu</strong> ile yazınızı dakikalar içinde hazırlayıp
+            Yayın Kurulumuza iletebilirsiniz.
+          </p>
+        </div>
+
+        <a
+          href={withBase('/yaz')}
+          class="inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] bg-[var(--accent-crimson-fill)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+        >
+          Hemen Makale Yaz →
+        </a>
       </div>
 
-      <div class="mt-8 grid gap-8 lg:grid-cols-12">
-        <div class="space-y-5 lg:col-span-5">
-          <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
-            <h3 class="font-serif text-lg font-bold text-[var(--ink-primary)]">
-              1. Dosya Adlandırma Kuralı
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Dosya adları yalnızca küçük İngilizce karakterler, rakamlar ve tire (<code class="font-mono">-</code>) içermelidir:
-            </p>
-            <div class="mt-3 space-y-2 text-xs">
-              <div class="rounded-[2px] border border-[#0F766E]/35 bg-[#0F766E]/[0.06] p-3 text-[#0F5E57] dark:border-[#2DD4BF]/30 dark:bg-[#2DD4BF]/[0.08] dark:text-[#5EEAD4]">
-                <strong class="block font-mono text-[10px] uppercase tracking-wider">Doğru:</strong>
-                <code class="mt-0.5 block font-mono">2026-12-07-hipokampal-bellek-konsolidasyonu.mdx</code>
-              </div>
-              <div class="rounded-[2px] border border-[var(--accent-crimson)]/35 bg-[var(--accent-crimson)]/[0.06] p-3 text-[var(--accent-crimson)]">
-                <strong class="block font-mono text-[10px] uppercase tracking-wider">Yanlış:</strong>
-                <code class="mt-0.5 block font-mono">Hipokampal Bellek Konsolidasyonu (Son).docx</code>
-              </div>
-            </div>
-          </div>
+      <!-- 3-Step Friendly Writer Journey -->
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        <article class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
+          <span class="font-mono text-xs font-bold text-[var(--accent-crimson)]">01 · YAZ</span>
+          <h3 class="mt-2 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            Yazar Stüdyosunu Açın
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <a href={withBase('/yaz')} class="font-semibold text-[var(--accent-crimson)] hover:underline">Makale Yaz</a>
+            sayfasında başlığınızı, özetinizi ve metninizi doğrudan tarayıcıda yazın. Hazır şablonlar,
+            biçimlendirme araçları ve otomatik taslak kaydı elinizin altında.
+          </p>
+        </article>
 
-          <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
-            <h3 class="font-serif text-lg font-bold text-[var(--ink-primary)]">
-              2. Görsel Kuralları
+        <article class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
+          <span class="font-mono text-xs font-bold text-[var(--accent-navy)]">02 · GÖRSELLEŞTİR</span>
+          <h3 class="mt-2 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            Kapak ve Kaynakça Ekleyin
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Bilimsel illüstrasyon galerisinden kapak görselinizi seçin veya kendi görselinizi yükleyin.
+            Kullandığınız makale/kitap kaynaklarını alt alta yazın; numaralandırma otomatik yapılır.
+          </p>
+        </article>
+
+        <article class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
+          <span class="font-mono text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF]">03 · GÖNDER</span>
+          <h3 class="mt-2 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            Tek Tıkla Yayın Kuruluna İletin
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <strong>“Yayın Kuruluna Gönder”</strong> düğmesine tıklayın. Makaleniz e-posta veya hazır dosya
+            olarak editörlerimize ulaşır; hakem incelemesi sonrası adınızla canlı yayına alınır.
+          </p>
+        </article>
+      </div>
+
+      <!-- Writing Standards & Quality Checklist -->
+      <div class="mt-8 grid gap-6 lg:grid-cols-12">
+        <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6 lg:col-span-7">
+          <span class="kicker">Yayın İlkeleri</span>
+          <h3 class="mt-1 font-serif text-xl font-bold text-[var(--ink-primary)]">
+            İyi Bir HÜNÖR Makalesi Nasıl Olmalı?
+          </h3>
+          <ul class="mt-4 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 font-mono text-xs font-bold text-[var(--accent-crimson)]">✓</span>
+              <span><strong class="text-[var(--ink-primary)]">Kanıta Dayalı ve Güncel:</strong> İddialar hakemli dergilere (Nature, Science, Neuron, Brain vb.) veya temel ders kitaplarına dayandırılmalıdır.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 font-mono text-xs font-bold text-[var(--accent-crimson)]">✓</span>
+              <span><strong class="text-[var(--ink-primary)]">Disiplinlerarası Anlaşılırlık:</strong> Hem Sıhhiye’den tıp/sağlık hem Beytepe’den mühendislik/psikoloji okuyucularının takip edebileceği açık bir dil kullanılmalıdır.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 font-mono text-xs font-bold text-[var(--accent-crimson)]">✓</span>
+              <span><strong class="text-[var(--ink-primary)]">Özgünlük ve Telif:</strong> Yazı özgün olmalı; başka kaynaklardan kullanılan bilimsel figürler için mutlaka kaynak atfı belirtilmelidir.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="flex flex-col justify-between rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6 lg:col-span-5">
+          <div>
+            <span class="kicker">Kabul Edilen Yazı Türleri</span>
+            <h3 class="mt-1 font-serif text-xl font-bold text-[var(--ink-primary)]">
+              Hangi Formatlarda Yazabilirsiniz?
             </h3>
-            <ul class="mt-3 space-y-2.5 text-sm text-[var(--ink-secondary)]">
-              <li class="flex items-start gap-2.5">
-                <span class="mt-1 font-mono text-xs font-bold text-[var(--accent-crimson)]">—</span>
-                <span>
-                  Görseller{' '}
-                  <code class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-xs">
-                    public/images/articles/
-                  </code>{' '}
-                  dizinine kaydedilmelidir.
-                </span>
+            <ul class="mt-4 space-y-2 text-xs text-[var(--ink-secondary)]">
+              <li class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-2">
+                <strong class="text-[var(--ink-primary)]">Popüler Bilim Yazısı</strong>
+                <span class="font-mono text-[var(--ink-muted)]">600 – 1.500 kelime</span>
               </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-1 font-mono text-xs font-bold text-[var(--accent-crimson)]">—</span>
-                <span>
-                  Tercih edilen formatlar: <code class="font-mono text-xs">.webp</code> veya optimize edilmiş <code class="font-mono text-xs">.png</code> / <code class="font-mono text-xs">.jpg</code> (ideal dosya boyutu 500 KB altı).
-                </span>
+              <li class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-2">
+                <strong class="text-[var(--ink-primary)]">Makale Analizi</strong>
+                <span class="font-mono text-[var(--ink-muted)]">800 – 2.000 kelime</span>
               </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-1 font-mono text-xs font-bold text-[var(--accent-crimson)]">—</span>
-                <span>
-                  Başka kaynaklardan alınan bilimsel figürler için mutlaka kaynak atfı ve lisans uyumluluğu belirtilmelidir.
-                </span>
+              <li class="flex items-center justify-between border-b border-[var(--rule-hairline)] pb-2">
+                <strong class="text-[var(--ink-primary)]">Literatür Derlemesi</strong>
+                <span class="font-mono text-[var(--ink-muted)]">1.500 – 4.000 kelime</span>
+              </li>
+              <li class="flex items-center justify-between pt-1">
+                <strong class="text-[var(--ink-primary)]">Okuma Grubu / Etkinlik Özeti</strong>
+                <span class="font-mono text-[var(--ink-muted)]">500 – 1.200 kelime</span>
               </li>
             </ul>
           </div>
 
-          <div class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] p-6">
-            <h3 class="font-serif text-lg font-bold text-[var(--ink-primary)]">
-              3. Git Katkı Akışı
-            </h3>
-            <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Depoyu fork ettikten sonra yeni makaleniz için{' '}
-              <code class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-1 py-0.5 font-mono">
-                makale/makale-kisa-adi
-              </code>{' '}
-              adında bir dal açın, üst bilgi doğrulamasını{' '}
-              <code class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-1 py-0.5 font-mono">
-                npm run validate
-              </code>{' '}
-              ile test edin ve Pull Request oluşturun.
-            </p>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7">
-          <div class="overflow-hidden rounded-[3px] border border-[var(--rule-strong)] bg-[#141312] text-[#F2EFE9]">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272B33] bg-[#1B1F24] px-4 py-3">
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C5C0B8]">
-                  YAML Frontmatter Şablonu (.mdx)
-                </span>
-              </div>
-
-              <button
-                type="button"
-                id="copy-frontmatter-btn"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[#3E434D] bg-[#272B33] px-3 py-1.5 font-mono text-xs font-semibold text-[#F2EFE9] transition-colors hover:border-[#E05252] hover:text-white"
-              >
-                <svg
-                  class="h-3.5 w-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                </svg>
-                <span id="copy-frontmatter-label">Şablonu Kopyala</span>
-              </button>
-            </div>
-
-            <pre class="overflow-x-auto p-5 font-mono text-xs leading-relaxed text-[#E4DFD6] sm:text-[13px]"><code id="frontmatter-template-code">{frontmatterTemplate}</code></pre>
+          <div class="mt-6 flex flex-wrap items-center gap-2.5">
+            <a
+              href={withBase('/yaz')}
+              class="inline-flex flex-1 items-center justify-center rounded-[3px] bg-[var(--accent-crimson-fill)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+            >
+              Yazar Stüdyosunu Aç →
+            </a>
+            <a
+              href={withBase('/admin')}
+              class="inline-flex items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2.5 font-mono text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+            >
+              Editör Girişi
+            </a>
           </div>
         </div>
       </div>
+
+      <!-- Optional Collapsed Developer Note (Hidden from regular writers) -->
+      <details class="mt-6 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-3 text-xs text-[var(--ink-muted)]">
+        <summary class="cursor-pointer font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+          Geliştiriciler ve teknik katkıcılar için MDX / Git notu
+        </summary>
+        <div class="mt-3 space-y-3 border-t border-[var(--rule-hairline)] pt-3">
+          <p class="leading-relaxed">
+            Açık kaynak geliştiriciler dilerse <code class="font-mono">content/articles/YYYY-MM-DD-slug.mdx</code> biçiminde
+            doğrudan Pull Request açabilir veya <a href={withBase('/cms/')} class="text-[var(--accent-crimson)] hover:underline">Sveltia CMS</a> üzerinden düzenleme yapabilir.
+          </p>
+          <div class="flex items-center justify-end">
+            <button
+              type="button"
+              id="copy-frontmatter-btn"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+            >
+              <span id="copy-frontmatter-label">MDX Üst Bilgi Şablonunu Kopyala</span>
+            </button>
+          </div>
+          <pre class="overflow-x-auto rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]"><code id="frontmatter-template-code">{frontmatterTemplate}</code></pre>
+        </div>
+      </details>
     </div>
   </section>
 

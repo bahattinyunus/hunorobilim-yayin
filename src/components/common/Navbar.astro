@@ -21,6 +21,7 @@ const mobileNavLinks = [
   { label: 'Ana Sayfa', href: '/' },
   { label: 'Makaleler', href: '/makaleler' },
   { label: 'Okuma Listem', href: '/makaleler?kaydedilenler=1' },
+  { label: 'Makale Yaz (Yazar Stüdyosu)', href: '/yaz' },
   { label: 'Üye Girişi / Paneli', href: '/uye-paneli' },
   { label: 'Editör Girişi', href: '/admin' },
   { label: 'Seriler', href: '/seriler' },
@@ -59,6 +60,24 @@ function isActive(href: string): boolean {
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
+        <!-- Direct Medium-Style Write CTA -->
+        <a
+          href={withBase('/yaz')}
+          aria-label="Makale Yaz"
+          class:list={[
+            'inline-flex h-8 items-center gap-1.5 rounded-[3px] border px-2.5 font-mono text-[11px] font-semibold transition-colors',
+            isActive('/yaz')
+              ? 'border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] text-white'
+              : 'border-[var(--accent-crimson)]/40 bg-[var(--surface-elevated)] text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson-fill)] hover:text-white',
+          ]}
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span class="hidden sm:inline">Yaz</span>
+        </a>
+
         <!-- TailAdmin-Style Unified Account & Portal Dropdown -->
         <div class="relative" id="nav-account-wrapper">
           <button
