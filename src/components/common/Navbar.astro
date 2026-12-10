@@ -4,39 +4,29 @@ import { stripBase, withBase } from '../../utils/url';
 
 const currentPath = stripBase(Astro.url.pathname);
 
-const navLinks = [
+const primaryLinks = [
   { label: 'Makaleler', href: '/makaleler' },
-  { label: 'Nöro-Ağ', href: '/baglanti-agi' },
-  { label: '3D Beyin', href: '/beyin-haritasi' },
-  { label: 'Laboratuvar', href: '/laboratuvar' },
-  { label: 'Sözlük', href: '/sozluk' },
   { label: 'Seriler', href: '/seriler' },
-  { label: 'ICYMI', href: '/icymi' },
-  { label: 'Söyleşiler', href: '/soylesiler' },
-  { label: 'Flashcards', href: '/flashcards' },
   { label: 'Hakkında', href: '/hakkinda' },
 ];
 
-const mobileNavLinks = [
-  { label: 'Ana Sayfa', href: '/' },
-  { label: 'Makaleler', href: '/makaleler' },
-  { label: 'Okuma Listem', href: '/makaleler?kaydedilenler=1' },
-  { label: 'Makale Yaz (Yazar Stüdyosu)', href: '/yaz' },
-  { label: 'Üye Girişi / Paneli', href: '/uye-paneli' },
-  { label: 'Editör Girişi', href: '/admin' },
-  { label: 'Seriler', href: '/seriler' },
-  { label: 'Nöro-Ağ Keşif Haritası', href: '/baglanti-agi' },
-  { label: '3D Beyin Haritası', href: '/beyin-haritasi' },
-  { label: 'Elektrofizyoloji Lab', href: '/laboratuvar' },
-  { label: 'Nörobilim Sözlüğü', href: '/sozluk' },
-  { label: 'ICYMI', href: '/icymi' },
+const exploreTools = [
+  { label: 'Nöro-Ağ Keşif Haritası', desc: 'Makale, yazar ve kavram grafiği', href: '/baglanti-agi' },
+  { label: '3D Beyin Haritası', desc: 'Etkileşimli kortikal & subkortikal atlas', href: '/beyin-haritasi' },
+  { label: 'Elektrofizyoloji Lab', desc: 'Hodgkin–Huxley & EEG simülatörü', href: '/laboratuvar' },
+  { label: 'Nörobilim Sözlüğü', desc: 'A–Z Türkçe & Latince kavramlar', href: '/sozluk' },
+  { label: 'Flashcards & Quiz', desc: 'Aktif tekrar desteleri & nöromit testi', href: '/flashcards' },
+];
+
+const exploreCommunity = [
+  { label: 'ICYMI Radarı', href: '/icymi' },
   { label: 'Söyleşiler', href: '/soylesiler' },
-  { label: 'Flashcards', href: '/flashcards' },
+  { label: 'Etkinlikler', href: '/etkinlikler' },
   { label: 'Disiplinler', href: '/kategoriler' },
   { label: 'Yazarlar', href: '/yazarlar' },
-  { label: 'Etkinlikler', href: '/etkinlikler' },
-  { label: 'Hakkında', href: '/hakkinda' },
 ];
+
+const explorePaths = [...exploreTools, ...exploreCommunity].map((i) => i.href);
 
 function isActive(href: string): boolean {
   if (href === '/') {
@@ -44,233 +34,18 @@ function isActive(href: string): boolean {
   }
   return currentPath === href || currentPath.startsWith(`${href}/`);
 }
+
+const isExploreActive = explorePaths.some((href) => isActive(href));
 ---
 
 <header
-  class="sticky top-0 z-40 w-full border-b border-[var(--rule-hairline)] bg-[var(--surface-page)]/95 transition-colors no-print"
+  class="sticky top-0 z-40 w-full border-b border-[var(--rule-hairline)] bg-[var(--surface-page)]/92 backdrop-blur-md transition-colors no-print"
 >
-  <!-- Tier 1: Top Editorial Utility Bar -->
-  <div class="border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/60">
-    <div class="mx-auto flex h-10 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-      <div class="flex min-w-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-        <span class="truncate sm:hidden">HÜNÖR · Beytepe &amp; Sıhhiye</span>
-        <span class="hidden truncate sm:inline">
-          Hacettepe Üniversitesi Nörobilim Topluluğu · Beytepe &amp; Sıhhiye
-        </span>
-      </div>
-
-      <div class="flex shrink-0 items-center gap-2">
-        <!-- Direct Medium-Style Write CTA -->
-        <a
-          href={withBase('/yaz')}
-          aria-label="Makale Yaz"
-          class:list={[
-            'inline-flex h-8 items-center gap-1.5 rounded-[3px] border px-2.5 font-mono text-[11px] font-semibold transition-colors',
-            isActive('/yaz')
-              ? 'border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] text-white'
-              : 'border-[var(--accent-crimson)]/40 bg-[var(--surface-elevated)] text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson-fill)] hover:text-white',
-          ]}
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-          </svg>
-          <span class="hidden sm:inline">Yaz</span>
-        </a>
-
-        <!-- TailAdmin-Style Unified Account & Portal Dropdown -->
-        <div class="relative" id="nav-account-wrapper">
-          <button
-            type="button"
-            id="nav-account-trigger"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            aria-controls="nav-account-dropdown"
-            class:list={[
-              'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[3px] border bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium transition-colors',
-              isActive('/uye-paneli') || isActive('/admin')
-                ? 'border-[var(--accent-crimson)] text-[var(--accent-crimson)] font-semibold'
-                : 'border-[var(--rule-hairline)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
-            ]}
-          >
-            <span
-              data-nav-member-dot
-              class="hidden h-1.5 w-1.5 rounded-full bg-emerald-600"
-              aria-hidden="true"
-            ></span>
-            <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <span data-nav-member-label class="hidden sm:inline">Hesap</span>
-            <svg class="h-3 w-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"></path>
-            </svg>
-          </button>
-
-          <div
-            id="nav-account-dropdown"
-            role="menu"
-            hidden
-            class="absolute right-0 z-50 mt-1.5 w-64 origin-top-right rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-1.5 shadow-2xl"
-          >
-            <!-- Guest View -->
-            <div id="nav-acc-guest">
-              <div class="px-2.5 py-2 border-b border-[var(--rule-hairline)]">
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                  Okuyucu Üyeliği
-                </p>
-                <p class="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                  Okuma listesi, notlar ve flashcard takibi
-                </p>
-              </div>
-              <div class="py-1">
-                <a
-                  href={withBase('/uye-paneli')}
-                  role="menuitem"
-                  class="flex items-center justify-between rounded-[2px] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-crimson)]"
-                >
-                  <span>Okuyucu Üye Girişi</span>
-                  <span class="font-mono text-[10px] text-[var(--ink-muted)]">→</span>
-                </a>
-                <a
-                  href={withBase('/uye-paneli?tab=register')}
-                  role="menuitem"
-                  class="flex items-center justify-between rounded-[2px] px-2.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-                >
-                  <span>Ücretsiz Üye Ol</span>
-                  <span class="font-mono text-[10px] text-[var(--accent-crimson)]">Yeni</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- Signed-In Member View -->
-            <div id="nav-acc-member" class="hidden">
-              <div class="flex items-center gap-2.5 border-b border-[var(--rule-hairline)] px-2.5 py-2">
-                <div
-                  id="nav-acc-initials"
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--accent-crimson)] bg-[var(--surface-subtle)] font-serif text-xs font-bold text-[var(--accent-crimson)]"
-                >
-                  ÜY
-                </div>
-                <div class="min-w-0">
-                  <p id="nav-acc-name" class="truncate text-xs font-bold text-[var(--ink-primary)]">Üye</p>
-                  <p id="nav-acc-handle" class="truncate font-mono text-[10px] text-[var(--ink-muted)]">@uye</p>
-                </div>
-              </div>
-              <div class="py-1">
-                <a href={withBase('/uye-paneli')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
-                  Çalışma Masası
-                </a>
-                <a href={withBase('/uye-paneli?section=bookmarks')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]">
-                  Okuma Listem
-                </a>
-                <a href={withBase('/uye-paneli?section=notes')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]">
-                  Notlarım
-                </a>
-                <a href={withBase('/uye-paneli?section=settings')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]">
-                  Profil &amp; Tercihler
-                </a>
-              </div>
-            </div>
-
-            <!-- Editorial & Publisher Section (Always cleanly separated) -->
-            <div class="border-t border-[var(--rule-hairline)] pt-1">
-              <p class="px-2.5 pt-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                Yayın Kurulu
-              </p>
-              <a
-                href={withBase('/admin')}
-                role="menuitem"
-                class="mt-0.5 flex items-center justify-between rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-              >
-                <span>Editör &amp; Yayıncı Paneli</span>
-                <span id="nav-acc-admin-badge" class="hidden rounded-[2px] bg-emerald-600/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-700 dark:text-emerald-400">
-                  Aktif
-                </span>
-              </a>
-              <a
-                href={withBase('/cms/')}
-                role="menuitem"
-                class="flex items-center justify-between rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-crimson)]"
-              >
-                <span>Sveltia Görsel CMS</span>
-                <span class="font-mono text-[10px] text-[var(--ink-muted)]">↗</span>
-              </a>
-            </div>
-
-            <!-- Quick Logout (Only visible when signed in) -->
-            <div id="nav-acc-logout-wrap" class="hidden border-t border-[var(--rule-hairline)] pt-1 mt-1">
-              <button
-                type="button"
-                id="nav-acc-logout-btn"
-                role="menuitem"
-                class="w-full cursor-pointer rounded-[2px] px-2.5 py-1.5 text-left font-mono text-[11px] font-medium text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)]/10"
-              >
-                Oturumu Kapat
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <a
-          href={withBase('/makaleler?kaydedilenler=1')}
-          aria-label="Kaydedilen makaleler (Okuma Listem)"
-          class="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
-        >
-          <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
-          </svg>
-          <span class="hidden lg:inline">Okuma Listem</span>
-          <span data-nav-bookmark-count class="rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--ink-primary)]">
-            0
-          </span>
-        </a>
-
-        <span class="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)] lg:inline">
-          Açık Erişim · CC BY-NC 4.0
-        </span>
-        <span class="hidden h-3 w-px bg-[var(--rule-hairline)] lg:inline-block" aria-hidden="true"></span>
-
-        <button
-          type="button"
-          data-search-open
-          aria-label="Yayınlarda ara (Ctrl+K)"
-          class="inline-flex h-8 items-center gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 text-xs text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)] cursor-pointer"
-        >
-          <svg
-            class="h-3.5 w-3.5 shrink-0"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <span class="hidden sm:inline font-medium">Ara</span>
-          <kbd
-            class="hidden md:inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-muted)]"
-          >
-            Ctrl K
-          </kbd>
-        </button>
-
-        <ThemeToggle />
-      </div>
-    </div>
-  </div>
-
-  <!-- Tier 2: Main Masthead & Navigation Bar -->
-  <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-    <!-- Masthead Brand -->
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <!-- Left: Editorial Masthead Brand -->
     <a
       href={withBase('/')}
-      class="group flex shrink-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)]"
+      class="group flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)]"
     >
       <img
         src={withBase('/assets/hunor-logo.png')}
@@ -279,113 +54,411 @@ function isActive(href: string): boolean {
         height="34"
         class="h-8.5 w-8.5 rounded-full object-cover ring-1 ring-[var(--rule-hairline)] transition-opacity group-hover:opacity-90"
       />
-      <div class="flex items-baseline gap-1.5 leading-none">
-        <span class="font-serif text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
-          HÜNÖR
-        </span>
-        <span class="font-serif text-xl font-bold tracking-tight text-[var(--accent-crimson)] sm:text-2xl">
-          YAYIN
+      <div class="flex flex-col leading-none">
+        <div class="flex items-baseline gap-1">
+          <span class="font-serif text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-[22px]">
+            HÜNÖR
+          </span>
+          <span class="font-serif text-xl font-bold tracking-tight text-[var(--accent-crimson)] sm:text-[22px]">
+            YAYIN
+          </span>
+        </div>
+        <span class="hidden font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--ink-muted)] xl:inline">
+          Beytepe &amp; Sıhhiye
         </span>
       </div>
     </a>
 
-    <!-- Desktop Navigation -->
-    <nav aria-label="Ana gezinme" class="hidden items-center gap-2.5 lg:flex xl:gap-4">
-      {
-        navLinks.map((item) => {
-          const active = isActive(item.href);
-          return (
-            <a
-              href={withBase(item.href)}
-              aria-current={active ? 'page' : undefined}
-              class:list={[
-                'whitespace-nowrap border-b-2 py-2 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)] xl:text-sm',
-                active
-                  ? 'border-[var(--accent-crimson)] font-semibold text-[var(--ink-primary)]'
-                  : 'border-transparent font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-hairline)] hover:text-[var(--ink-primary)]',
-              ]}
-            >
-              {item.label}
-            </a>
-          );
-        })
-      }
+    <!-- Center: Clean, Uncluttered Primary Navigation (Broadsheet Standard) -->
+    <nav aria-label="Ana gezinme" class="hidden items-center gap-1 md:flex">
+      <a
+        href={withBase('/makaleler')}
+        aria-current={isActive('/makaleler') ? 'page' : undefined}
+        class:list={[
+          'rounded-[3px] px-3 py-1.5 text-sm transition-colors',
+          isActive('/makaleler')
+            ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--ink-primary)]'
+            : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/70 hover:text-[var(--ink-primary)]',
+        ]}
+      >
+        Makaleler
+      </a>
+
+      <a
+        href={withBase('/seriler')}
+        aria-current={isActive('/seriler') ? 'page' : undefined}
+        class:list={[
+          'rounded-[3px] px-3 py-1.5 text-sm transition-colors',
+          isActive('/seriler')
+            ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--ink-primary)]'
+            : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/70 hover:text-[var(--ink-primary)]',
+        ]}
+      >
+        Seriler
+      </a>
+
+      <!-- Explore Dropdown (Interactive Tools + Community) -->
+      <div class="relative" id="nav-explore-wrapper">
+        <button
+          type="button"
+          id="nav-explore-trigger"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="nav-explore-dropdown"
+          class:list={[
+            'inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-3 py-1.5 text-sm transition-colors',
+            isExploreActive
+              ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--ink-primary)]'
+              : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/70 hover:text-[var(--ink-primary)]',
+          ]}
+        >
+          <span>Keşfet</span>
+          <svg class="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+
+        <div
+          id="nav-explore-dropdown"
+          role="menu"
+          hidden
+          class="absolute left-0 z-50 mt-2 w-[340px] origin-top-left rounded-[4px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-2 shadow-2xl"
+        >
+          <p class="px-2.5 pt-1 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+            Etkileşimli Nörobilim Araçları
+          </p>
+          <div class="space-y-0.5">
+            {
+              exploreTools.map((tool) => (
+                <a
+                  href={withBase(tool.href)}
+                  role="menuitem"
+                  class:list={[
+                    'block rounded-[3px] px-2.5 py-2 transition-colors',
+                    isActive(tool.href)
+                      ? 'bg-[var(--surface-subtle)] text-[var(--accent-crimson)]'
+                      : 'hover:bg-[var(--surface-subtle)]',
+                  ]}
+                >
+                  <span class="block text-xs font-semibold text-[var(--ink-primary)]">{tool.label}</span>
+                  <span class="block text-[11px] text-[var(--ink-muted)]">{tool.desc}</span>
+                </a>
+              ))
+            }
+          </div>
+
+          <div class="mt-2 border-t border-[var(--rule-hairline)] pt-2">
+            <p class="px-2.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              Arşiv &amp; Topluluk
+            </p>
+            <div class="grid grid-cols-2 gap-0.5">
+              {
+                exploreCommunity.map((item) => (
+                  <a
+                    href={withBase(item.href)}
+                    role="menuitem"
+                    class:list={[
+                      'rounded-[3px] px-2.5 py-1.5 text-xs font-medium transition-colors',
+                      isActive(item.href)
+                        ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--accent-crimson)]'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a
+        href={withBase('/hakkinda')}
+        aria-current={isActive('/hakkinda') ? 'page' : undefined}
+        class:list={[
+          'rounded-[3px] px-3 py-1.5 text-sm transition-colors',
+          isActive('/hakkinda')
+            ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--ink-primary)]'
+            : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/70 hover:text-[var(--ink-primary)]',
+        ]}
+      >
+        Hakkında
+      </a>
     </nav>
 
-    <!-- Mobile Menu Button -->
-    <button
-      type="button"
-      id="mobile-menu-toggle"
-      aria-expanded="false"
-      aria-controls="mobile-nav-drawer"
-      aria-label="Gezinme menüsünü aç veya kapat"
-      class="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)] lg:hidden cursor-pointer"
-    >
-      <svg
-        id="mobile-menu-icon-open"
-        class="h-4.5 w-4.5"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+    <!-- Right: Focused Action Controls (Search, Theme, Write, Account) -->
+    <div class="flex shrink-0 items-center gap-2">
+      <!-- Search Trigger -->
+      <button
+        type="button"
+        data-search-open
+        aria-label="Yayınlarda ara (Ctrl+K)"
+        class="inline-flex h-8.5 cursor-pointer items-center gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 text-xs text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-crimson)]"
       >
-        <line x1="4" x2="20" y1="6" y2="6"></line>
-        <line x1="4" x2="20" y1="12" y2="12"></line>
-        <line x1="4" x2="20" y1="18" y2="18"></line>
-      </svg>
-      <svg
-        id="mobile-menu-icon-close"
-        class="hidden h-4.5 w-4.5"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <span class="hidden lg:inline font-medium">Ara</span>
+        <kbd class="hidden xl:inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-muted)]">
+          Ctrl K
+        </kbd>
+      </button>
+
+      <!-- Medium-Style Write CTA -->
+      <a
+        href={withBase('/yaz')}
+        aria-label="Makale Yaz"
+        class:list={[
+          'inline-flex h-8.5 items-center gap-1.5 rounded-[3px] border px-3 font-mono text-xs font-semibold transition-colors',
+          isActive('/yaz')
+            ? 'border-[var(--accent-crimson-fill)] bg-[var(--accent-crimson-fill)] text-white'
+            : 'border-[var(--accent-crimson)]/45 bg-[var(--surface-elevated)] text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson-fill)] hover:text-white',
+        ]}
       >
-        <path d="M18 6 6 18"></path>
-        <path d="m6 6 12 12"></path>
-      </svg>
-    </button>
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+        <span class="hidden sm:inline">Yaz</span>
+      </a>
+
+      <!-- Unified TailAdmin Account & Portal Dropdown -->
+      <div class="relative" id="nav-account-wrapper">
+        <button
+          type="button"
+          id="nav-account-trigger"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="nav-account-dropdown"
+          class:list={[
+            'inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-[3px] border bg-[var(--surface-elevated)] px-2.5 font-mono text-xs font-medium transition-colors',
+            isActive('/uye-paneli') || isActive('/admin')
+              ? 'border-[var(--accent-crimson)] text-[var(--accent-crimson)] font-semibold'
+              : 'border-[var(--rule-hairline)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
+          ]}
+        >
+          <span
+            data-nav-member-dot
+            class="hidden h-1.5 w-1.5 rounded-full bg-emerald-600"
+            aria-hidden="true"
+          ></span>
+          <svg class="h-3.5 w-3.5 text-[var(--accent-crimson)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span data-nav-member-label class="hidden sm:inline">Hesap</span>
+          <svg class="h-3 w-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+
+        <div
+          id="nav-account-dropdown"
+          role="menu"
+          hidden
+          class="absolute right-0 z-50 mt-2 w-64 origin-top-right rounded-[4px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-1.5 shadow-2xl"
+        >
+          <!-- Guest View -->
+          <div id="nav-acc-guest">
+            <div class="border-b border-[var(--rule-hairline)] px-2.5 py-2">
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                Okuyucu Üyeliği
+              </p>
+              <p class="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                Okuma listesi, notlar ve flashcard takibi
+              </p>
+            </div>
+            <div class="py-1">
+              <a
+                href={withBase('/uye-paneli')}
+                role="menuitem"
+                class="flex items-center justify-between rounded-[2px] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-crimson)]"
+              >
+                <span>Okuyucu Üye Girişi</span>
+                <span class="font-mono text-[10px] text-[var(--ink-muted)]">→</span>
+              </a>
+              <a
+                href={withBase('/uye-paneli?tab=register')}
+                role="menuitem"
+                class="flex items-center justify-between rounded-[2px] px-2.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              >
+                <span>Ücretsiz Üye Ol</span>
+                <span class="font-mono text-[10px] text-[var(--accent-crimson)]">Yeni</span>
+              </a>
+              <a
+                href={withBase('/makaleler?kaydedilenler=1')}
+                role="menuitem"
+                class="flex items-center justify-between rounded-[2px] px-2.5 py-2 text-xs text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              >
+                <span>Okuma Listem</span>
+                <span data-nav-bookmark-count class="rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[var(--ink-primary)]">
+                  0
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Signed-In Member View -->
+          <div id="nav-acc-member" class="hidden">
+            <div class="flex items-center gap-2.5 border-b border-[var(--rule-hairline)] px-2.5 py-2">
+              <div
+                id="nav-acc-initials"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--accent-crimson)] bg-[var(--surface-subtle)] font-serif text-xs font-bold text-[var(--accent-crimson)]"
+              >
+                ÜY
+              </div>
+              <div class="min-w-0">
+                <p id="nav-acc-name" class="truncate text-xs font-bold text-[var(--ink-primary)]">Üye</p>
+                <p id="nav-acc-handle" class="truncate font-mono text-[10px] text-[var(--ink-muted)]">@uye</p>
+              </div>
+            </div>
+            <div class="py-1">
+              <a href={withBase('/uye-paneli')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
+                Çalışma Masası
+              </a>
+              <a href={withBase('/uye-paneli?section=bookmarks')} role="menuitem" class="flex items-center justify-between rounded-[2px] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]">
+                <span>Okuma Listem</span>
+                <span data-nav-bookmark-count class="rounded-[2px] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[var(--ink-primary)]">0</span>
+              </a>
+              <a href={withBase('/uye-paneli?section=notes')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]">
+                Notlarım
+              </a>
+              <a href={withBase('/uye-paneli?section=settings')} role="menuitem" class="block rounded-[2px] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]">
+                Profil &amp; Tercihler
+              </a>
+            </div>
+          </div>
+
+          <!-- Editorial & Publisher Section -->
+          <div class="border-t border-[var(--rule-hairline)] pt-1">
+            <p class="px-2.5 pt-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              Yayın Kurulu
+            </p>
+            <a
+              href={withBase('/admin')}
+              role="menuitem"
+              class="mt-0.5 flex items-center justify-between rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            >
+              <span>Editör &amp; Yayıncı Paneli</span>
+              <span id="nav-acc-admin-badge" class="hidden rounded-[2px] bg-emerald-600/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-700 dark:text-emerald-400">
+                Aktif
+              </span>
+            </a>
+            <a
+              href={withBase('/cms/')}
+              role="menuitem"
+              class="flex items-center justify-between rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-crimson)]"
+            >
+              <span>Sveltia Görsel CMS</span>
+              <span class="font-mono text-[10px] text-[var(--ink-muted)]">↗</span>
+            </a>
+          </div>
+
+          <!-- Quick Logout -->
+          <div id="nav-acc-logout-wrap" class="mt-1 hidden border-t border-[var(--rule-hairline)] pt-1">
+            <button
+              type="button"
+              id="nav-acc-logout-btn"
+              role="menuitem"
+              class="w-full cursor-pointer rounded-[2px] px-2.5 py-1.5 text-left font-mono text-[11px] font-medium text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)]/10"
+            >
+              Oturumu Kapat
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ThemeToggle />
+
+      <!-- Mobile Menu Button -->
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Gezinme menüsünü aç veya kapat"
+        class="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] md:hidden"
+      >
+        <svg id="mobile-menu-icon-open" class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6"></line>
+          <line x1="4" x2="20" y1="12" y2="12"></line>
+          <line x1="4" x2="20" y1="18" y2="18"></line>
+        </svg>
+        <svg id="mobile-menu-icon-close" class="hidden h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
   </div>
 
-  <!-- Mobile Drawer -->
+  <!-- Structured Mobile Drawer -->
   <div
     id="mobile-nav-drawer"
     hidden
-    class="border-t border-[var(--rule-hairline)] bg-[var(--surface-page)] px-4 py-3 lg:hidden"
+    class="max-h-[80vh] overflow-y-auto border-t border-[var(--rule-hairline)] bg-[var(--surface-page)] px-4 py-4 md:hidden"
   >
-    <nav aria-label="Mobil gezinme" class="flex flex-col divide-y divide-[var(--rule-hairline)]">
-      {
-        mobileNavLinks.map((item) => {
-          const active = isActive(item.href);
-          return (
-            <a
-              href={withBase(item.href)}
-              aria-current={active ? 'page' : undefined}
-              class:list={[
-                'flex min-h-[44px] items-center justify-between py-3 text-sm transition-colors',
-                active
-                  ? 'border-l-2 border-[var(--accent-crimson)] pl-3 font-semibold text-[var(--ink-primary)]'
-                  : 'pl-3 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-              ]}
-            >
-              <span>{item.label}</span>
-              {active && (
-                <span class="font-mono text-[10px] uppercase tracking-widest text-[var(--accent-crimson)]">
-                  Aktif
-                </span>
-              )}
-            </a>
-          );
-        })
-      }
+    <nav aria-label="Mobil gezinme" class="space-y-5">
+      <div>
+        <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+          Yayınlar
+        </p>
+        <div class="mt-1.5 flex flex-col">
+          {
+            [{ label: 'Ana Sayfa', href: '/' }, ...primaryLinks, { label: 'Makale Yaz', href: '/yaz' }].map((item) => {
+              const active = isActive(item.href);
+              return (
+                <a
+                  href={withBase(item.href)}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'flex min-h-[44px] items-center justify-between rounded-[3px] px-3 py-2.5 text-sm transition-colors',
+                    active
+                      ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--accent-crimson)]'
+                      : 'font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]/60',
+                  ]}
+                >
+                  <span>{item.label}</span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+
+      <div class="border-t border-[var(--rule-hairline)] pt-4">
+        <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+          Keşfet &amp; Araçlar
+        </p>
+        <div class="mt-1.5 grid grid-cols-2 gap-1">
+          {
+            [...exploreTools, ...exploreCommunity].map((item) => (
+              <a
+                href={withBase(item.href)}
+                class="flex min-h-[44px] items-center rounded-[3px] px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="border-t border-[var(--rule-hairline)] pt-4">
+        <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+          Hesap &amp; Yayın Kurulu
+        </p>
+        <div class="mt-1.5 flex flex-col">
+          <a href={withBase('/uye-paneli')} class="flex min-h-[44px] items-center rounded-[3px] px-3 py-2 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
+            Üye Girişi / Çalışma Masası
+          </a>
+          <a href={withBase('/admin')} class="flex min-h-[44px] items-center rounded-[3px] px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]">
+            Editör &amp; Yayıncı Paneli
+          </a>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
@@ -397,9 +470,8 @@ function isActive(href: string): boolean {
     var openIcon = document.getElementById('mobile-menu-icon-open');
     var closeIcon = document.getElementById('mobile-menu-icon-close');
 
-    if (!toggleBtn || !drawer) return;
-
-    function setOpen(isOpen) {
+    function setMobileOpen(isOpen) {
+      if (!toggleBtn || !drawer) return;
       toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       drawer.hidden = !isOpen;
       if (openIcon && closeIcon) {
@@ -412,66 +484,62 @@ function isActive(href: string): boolean {
       }
     }
 
-    toggleBtn.addEventListener('click', function () {
-      var expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-      setOpen(!expanded);
-    });
+    if (toggleBtn && drawer) {
+      toggleBtn.addEventListener('click', function () {
+        setMobileOpen(toggleBtn.getAttribute('aria-expanded') !== 'true');
+      });
+      drawer.addEventListener('click', function (event) {
+        var link = event.target && event.target.closest ? event.target.closest('a') : null;
+        if (link) setMobileOpen(false);
+      });
+    }
+
+    // Dropdown helper (Explore & Account)
+    function bindDropdown(triggerId, menuId, wrapperId) {
+      var trigger = document.getElementById(triggerId);
+      var menu = document.getElementById(menuId);
+      var wrapper = document.getElementById(wrapperId);
+      if (!trigger || !menu || !wrapper) return function () {};
+
+      function setOpen(open) {
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.hidden = !open;
+      }
+
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var next = menu.hidden;
+        // Close other dropdowns
+        if (next) {
+          var others = document.querySelectorAll('[role="menu"]:not(#' + menuId + ')');
+          for (var i = 0; i < others.length; i++) others[i].hidden = true;
+        }
+        setOpen(next);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!wrapper.contains(e.target)) setOpen(false);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.hidden) {
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+
+      return setOpen;
+    }
+
+    bindDropdown('nav-explore-trigger', 'nav-explore-dropdown', 'nav-explore-wrapper');
+    var setAccOpen = bindDropdown('nav-account-trigger', 'nav-account-dropdown', 'nav-account-wrapper');
 
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
-        setOpen(false);
+      if (event.key === 'Escape' && toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
+        setMobileOpen(false);
         toggleBtn.focus();
       }
     });
-
-    drawer.addEventListener('click', function (event) {
-      var link = event.target && event.target.closest ? event.target.closest('a') : null;
-      if (link) {
-        setOpen(false);
-      }
-    });
-
-    function syncBookmarkCount() {
-      var count = 0;
-      try {
-        var raw = localStorage.getItem('hunor-bookmarks');
-        var arr = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(arr)) count = arr.length;
-      } catch (e) {}
-      var badges = document.querySelectorAll('[data-nav-bookmark-count]');
-      for (var i = 0; i < badges.length; i++) {
-        badges[i].textContent = String(count);
-      }
-    }
-
-    // Account Dropdown Management
-    var accTrigger = document.getElementById('nav-account-trigger');
-    var accDropdown = document.getElementById('nav-account-dropdown');
-    var accWrapper = document.getElementById('nav-account-wrapper');
-
-    function setAccOpen(open) {
-      if (!accTrigger || !accDropdown) return;
-      accTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      accDropdown.hidden = !open;
-    }
-
-    if (accTrigger && accDropdown) {
-      accTrigger.addEventListener('click', function (e) {
-        e.stopPropagation();
-        setAccOpen(accDropdown.hidden);
-      });
-      document.addEventListener('click', function (e) {
-        if (accWrapper && !accWrapper.contains(e.target)) {
-          setAccOpen(false);
-        }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !accDropdown.hidden) {
-          setAccOpen(false);
-          accTrigger.focus();
-        }
-      });
-    }
 
     var accLogoutBtn = document.getElementById('nav-acc-logout-btn');
     if (accLogoutBtn) {
@@ -484,6 +552,19 @@ function isActive(href: string): boolean {
         window.dispatchEvent(new CustomEvent('hunor:member-changed'));
         if (window.hunorToast) window.hunorToast('Üye oturumunuz kapatıldı.');
       });
+    }
+
+    function syncBookmarkCount() {
+      var count = 0;
+      try {
+        var raw = localStorage.getItem('hunor-bookmarks');
+        var arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) count = arr.length;
+      } catch (e) {}
+      var badges = document.querySelectorAll('[data-nav-bookmark-count]');
+      for (var i = 0; i < badges.length; i++) {
+        badges[i].textContent = String(count);
+      }
     }
 
     function syncMemberLabel() {

@@ -61,6 +61,7 @@
     background-color: var(--surface-page);
     color: var(--ink-primary);
     font-family: var(--font-sans);
+    overflow-x: hidden;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
