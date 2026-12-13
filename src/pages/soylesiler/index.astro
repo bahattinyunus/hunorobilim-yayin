@@ -4,6 +4,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCampusStyle } from '../../utils/categories';
 import { formatDateTR } from '../../utils/formatDate';
 import { withBase } from '../../utils/url';
+import { BRAIN_REGIONS } from '../../data/brainAtlas';
+
+function findBrainRegionId(regionLabel: string): string | null {
+  const norm = regionLabel.toLocaleLowerCase('tr-TR');
+  const matched = BRAIN_REGIONS.find(
+    (r) => norm.includes(r.name.toLocaleLowerCase('tr-TR')) || r.name.toLocaleLowerCase('tr-TR').includes(norm)
+  );
+  return matched ? matched.id : null;
+}
 
 const allInterviews = (await getCollection('interviews')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -109,9 +118,20 @@ for (const interview of allInterviews) {
               })}
             </div>
 
-            <p class="font-mono text-xs text-[var(--ink-muted)]">
-              Gösterilen: <strong id="interview-visible-count" class="text-[var(--ink-primary)]">{allInterviews.length}</strong> söyleşi
-            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="relative">
+                <label for="interview-search" class="sr-only">Söyleşilerde ara</label>
+                <input
+                  id="interview-search"
+                  type="search"
+                  placeholder="Araştırmacı, alan veya soru ara..."
+                  class="w-56 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+                />
+              </div>
+              <p class="font-mono text-xs text-[var(--ink-muted)]">
+                Gösterilen: <strong id="interview-visible-count" class="text-[var(--ink-primary)]">{allInterviews.length}</strong> söyleşi
+              </p>
+            </div>
           </div>
         )
       }
@@ -122,12 +142,30 @@ for (const interview of allInterviews) {
             {allInterviews.map((interview, interviewIndex) => {
               const campusStyle = getCampusStyle(interview.data.campus);
               const isoDate = interview.data.date.toISOString();
+              const matchedBrainId = findBrainRegionId(interview.data.favoriteRegion);
+              const brainHref = matchedBrainId
+                ? withBase(`/beyin-haritasi?bolge=${matchedBrainId}`)
+                : withBase('/beyin-haritasi');
+              const searchStr = [
+                interview.data.name,
+                interview.data.title,
+                interview.data.institution,
+                interview.data.field,
+                interview.data.summary,
+                interview.data.favoriteRegion,
+                interview.data.advice,
+                ...interview.data.qa.map((q) => `${q.question} ${q.answer}`),
+              ]
+                .join(' ')
+                .toLocaleLowerCase('tr-TR');
 
               return (
                 <article
+                  id={interview.id}
                   data-interview-card
                   data-campus={interview.data.campus}
-                  class="rounded-[3px] border border-[var(--rule-hairline)] border-t-[3px] border-t-[var(--rule-strong)] bg-[var(--surface-elevated)]"
+                  data-search={searchStr}
+                  class="scroll-mt-24 rounded-[3px] border border-[var(--rule-hairline)] border-t-[3px] border-t-[var(--rule-strong)] bg-[var(--surface-elevated)]"
                 >
                   <!-- Editorial Magazine Spread Header -->
                   <div class="grid lg:grid-cols-12">
@@ -181,10 +219,14 @@ for (const interview of allInterviews) {
                           <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                             Favori Beyin Bölgesi:
                           </span>
-                          <span class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--ink-primary)]">
+                          <a
+                            href={brainHref}
+                            class="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+                          >
                             <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-crimson)]"></span>
-                            {interview.data.favoriteRegion}
-                          </span>
+                            <span>{interview.data.favoriteRegion}</span>
+                            <span aria-hidden="true" class="text-[10px]">↗</span>
+                          </a>
                         </div>
                       </div>
 
@@ -210,13 +252,22 @@ for (const interview of allInterviews) {
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        data-toggle-all-qa
-                        class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
-                      >
-                        Tümünü Aç
-                      </button>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          data-interview-copy={interview.id}
+                          class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+                        >
+                          Bağlantıyı Kopyala
+                        </button>
+                        <button
+                          type="button"
+                          data-toggle-all-qa
+                          class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+                        >
+                          Tümünü Aç
+                        </button>
+                      </div>
                     </div>
 
                     <div
@@ -278,7 +329,6 @@ for (const interview of allInterviews) {
 
   <script>
     (function () {
-      // Campus filter
       const campusPills = Array.from(
         document.querySelectorAll<HTMLButtonElement>('.interview-campus-pill')
       );
@@ -286,31 +336,67 @@ for (const interview of allInterviews) {
         document.querySelectorAll<HTMLElement>('[data-interview-card]')
       );
       const visibleCountEl = document.getElementById('interview-visible-count');
+      const searchEl = document.getElementById('interview-search') as HTMLInputElement | null;
+
+      let activeCampus = 'all';
+      let searchQuery = '';
 
       const activeClass =
         'interview-campus-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border border-[var(--accent-crimson)] bg-[var(--accent-crimson)] px-3.5 py-2 text-xs font-semibold text-white transition-colors';
       const inactiveClass =
         'interview-campus-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]';
 
+      function applyFilter() {
+        campusPills.forEach((p) => {
+          const selected = p.getAttribute('data-campus') === activeCampus;
+          p.setAttribute('aria-selected', selected ? 'true' : 'false');
+          p.className = selected ? activeClass : inactiveClass;
+        });
+
+        const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+        let visible = 0;
+        interviewCards.forEach((card) => {
+          const matchCampus = activeCampus === 'all' || card.getAttribute('data-campus') === activeCampus;
+          const matchQ = !q || (card.getAttribute('data-search') || '').includes(q);
+          const match = matchCampus && matchQ;
+          card.classList.toggle('hidden', !match);
+          if (match) visible++;
+        });
+
+        if (visibleCountEl) visibleCountEl.textContent = String(visible);
+      }
+
       campusPills.forEach((pill) => {
         pill.addEventListener('click', () => {
-          const campus = pill.getAttribute('data-campus') || 'all';
-          campusPills.forEach((p) => {
-            const selected = p.getAttribute('data-campus') === campus;
-            p.setAttribute('aria-selected', selected ? 'true' : 'false');
-            p.className = selected ? activeClass : inactiveClass;
-          });
-
-          let visible = 0;
-          interviewCards.forEach((card) => {
-            const match = campus === 'all' || card.getAttribute('data-campus') === campus;
-            card.classList.toggle('hidden', !match);
-            if (match) visible++;
-          });
-
-          if (visibleCountEl) visibleCountEl.textContent = String(visible);
+          activeCampus = pill.getAttribute('data-campus') || 'all';
+          applyFilter();
         });
       });
+
+      searchEl?.addEventListener('input', () => {
+        searchQuery = searchEl.value || '';
+        applyFilter();
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-interview-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.interviewCopy;
+          if (!id) return;
+          const url = `${window.location.origin}${window.location.pathname}#${id}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            const w = window as unknown as { hunorToast?: (m: string) => void };
+            if (w.hunorToast) w.hunorToast('Söyleşi bağlantısı panoya kopyalandı.');
+          } catch {}
+        });
+      });
+
+      if (window.location.hash) {
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target) {
+          requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        }
+      }
 
       // Toggle all Q&A details per card
       const toggleButtons = Array.from(

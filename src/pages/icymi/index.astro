@@ -114,9 +114,20 @@ for (const digest of allDigests) {
           }
         </div>
 
-        <p class="font-mono text-xs text-[var(--ink-muted)]">
-          Gösterilen: <strong id="icymi-visible-count" class="text-[var(--ink-primary)]">{allDigests.length}</strong> özet
-        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative">
+            <label for="icymi-search" class="sr-only">ICYMI özetlerinde ara</label>
+            <input
+              id="icymi-search"
+              type="search"
+              placeholder="Dergi, DOI veya anahtar kelime..."
+              class="w-60 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+            />
+          </div>
+          <p class="font-mono text-xs text-[var(--ink-muted)]">
+            Gösterilen: <strong id="icymi-visible-count" class="text-[var(--ink-primary)]">{allDigests.length}</strong> özet
+          </p>
+        </div>
       </div>
 
       <!-- Hairline-Divided Research Highlights Dispatches -->
@@ -131,12 +142,25 @@ for (const digest of allDigests) {
                 const catMeta = getCategoryMeta(item.data.category);
                 const campusStyle = getCampusStyle(item.data.campus);
                 const isoDate = item.data.date.toISOString();
+                const searchStr = [
+                  item.data.title,
+                  item.data.originalTitle,
+                  item.data.journal,
+                  item.data.doi,
+                  item.data.takeaway,
+                  item.data.whyItMatters,
+                  ...item.data.keyFindings,
+                ]
+                  .join(' ')
+                  .toLocaleLowerCase('tr-TR');
 
                 return (
                   <article
+                    id={item.id}
                     data-icymi-card
                     data-category={item.data.category}
-                    class="grid gap-6 py-8 lg:grid-cols-12 lg:gap-10"
+                    data-search={searchStr}
+                    class="grid scroll-mt-24 gap-6 py-8 transition-colors target:bg-[var(--surface-subtle)]/50 lg:grid-cols-12 lg:gap-10"
                   >
                     <!-- Left Wire Metadata Column -->
                     <div class="flex flex-col justify-between gap-4 lg:col-span-4 lg:border-r lg:border-[var(--rule-hairline)] lg:pr-8">
@@ -186,7 +210,7 @@ for (const digest of allDigests) {
                         </p>
                       </div>
 
-                      <div class="flex flex-wrap items-center gap-4 pt-1">
+                      <div class="flex flex-wrap items-center gap-2 pt-1">
                         <a
                           href={`https://doi.org/${item.data.doi}`}
                           target="_blank"
@@ -199,6 +223,22 @@ for (const digest of allDigests) {
                             <path d="M7 17 17 7" />
                           </svg>
                         </a>
+
+                        <button
+                          type="button"
+                          data-icymi-copy-summary={`${item.data.title} (${item.data.journal}, ${item.data.year}) — ${item.data.takeaway} · DOI: https://doi.org/${item.data.doi}`}
+                          class="cursor-pointer inline-flex items-center gap-1 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 font-mono text-[10.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+                        >
+                          60sn Özeti Kopyala
+                        </button>
+
+                        <button
+                          type="button"
+                          data-icymi-copy-link={item.id}
+                          class="cursor-pointer inline-flex items-center gap-1 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 font-mono text-[10.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+                        >
+                          Bağlantı
+                        </button>
 
                         {item.data.relatedSlug && (
                           <a
@@ -293,25 +333,33 @@ for (const digest of allDigests) {
       const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-icymi-card]'));
       const countEl = document.getElementById('icymi-visible-count');
       const emptyEl = document.getElementById('icymi-empty-filter');
+      const searchEl = document.getElementById('icymi-search') as HTMLInputElement | null;
 
       if (pills.length === 0 || cards.length === 0) return;
+
+      let activeCategory = 'all';
+      let searchQuery = '';
 
       const activeClass =
         'icymi-filter-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border border-[var(--accent-crimson)] bg-[var(--accent-crimson)] px-3.5 py-2 text-xs font-semibold text-white transition-colors';
       const inactiveClass =
         'icymi-filter-pill cursor-pointer inline-flex items-center gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]';
 
-      function applyFilter(category: string) {
+      function applyFilter() {
         pills.forEach((pill) => {
-          const isSelected = pill.getAttribute('data-category') === category;
+          const isSelected = pill.getAttribute('data-category') === activeCategory;
           pill.setAttribute('aria-selected', isSelected ? 'true' : 'false');
           pill.className = isSelected ? activeClass : inactiveClass;
         });
 
+        const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
         let visibleCount = 0;
         cards.forEach((card) => {
           const cardCat = card.getAttribute('data-category') || '';
-          const match = category === 'all' || cardCat === category;
+          const cardSearch = card.getAttribute('data-search') || '';
+          const matchCat = activeCategory === 'all' || cardCat === activeCategory;
+          const matchQ = !q || cardSearch.includes(q);
+          const match = matchCat && matchQ;
           card.classList.toggle('hidden', !match);
           if (match) visibleCount++;
         });
@@ -322,10 +370,50 @@ for (const digest of allDigests) {
 
       pills.forEach((pill) => {
         pill.addEventListener('click', () => {
-          const cat = pill.getAttribute('data-category') || 'all';
-          applyFilter(cat);
+          activeCategory = pill.getAttribute('data-category') || 'all';
+          applyFilter();
         });
       });
+
+      searchEl?.addEventListener('input', () => {
+        searchQuery = searchEl.value || '';
+        applyFilter();
+      });
+
+      const toast = (msg: string) => {
+        const w = window as unknown as { hunorToast?: (m: string) => void };
+        if (w.hunorToast) w.hunorToast(msg);
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('[data-icymi-copy-link]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.icymiCopyLink;
+          if (!id) return;
+          const url = `${window.location.origin}${window.location.pathname}#${id}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            toast('ICYMI bağlantısı panoya kopyalandı.');
+          } catch {}
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-icymi-copy-summary]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const txt = btn.dataset.icymiCopySummary;
+          if (!txt) return;
+          try {
+            await navigator.clipboard.writeText(txt);
+            toast('60 saniyelik literatür özeti panoya kopyalandı.');
+          } catch {}
+        });
+      });
+
+      if (window.location.hash) {
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target) {
+          requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        }
+      }
     })();
   </script>
 </BaseLayout>

@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   READER_PREFS: 'hunor-reader-prefs',
   FLASHCARDS_MASTERED: 'hunor-flashcards-mastered',
   FLASHCARDS_SRS: 'hunor-flashcards-srs',
+  GLOSSARY_STARRED: 'hunor-glossary-starred',
   RECENT_SEARCHES: 'hunor-recent-searches',
 
   // Member Panel & Auth keys

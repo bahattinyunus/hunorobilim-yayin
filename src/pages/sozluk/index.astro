@@ -92,10 +92,18 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
           />
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <span id="glossary-count" class="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
             {GLOSSARY_TERMS.length} kavram listeleniyor
           </span>
+          <button
+            type="button"
+            id="glossary-starred-filter"
+            aria-pressed="false"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+          >
+            ★ Favorilerim (0)
+          </button>
           <button
             type="button"
             id="glossary-reset"
@@ -220,7 +228,23 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
                     )}
                   </p>
 
-                  <div class="pt-1">
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      data-star-term={item.id}
+                      aria-pressed="false"
+                      class="inline-flex items-center gap-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+                    >
+                      ☆ Kaydet
+                    </button>
+                    <button
+                      type="button"
+                      data-speak-term={item.id}
+                      data-speak-text={`${item.term}. ${item.definition}`}
+                      class="inline-flex items-center gap-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+                    >
+                      Dinle
+                    </button>
                     <button
                       type="button"
                       data-copy-term-link={item.id}
@@ -302,6 +326,7 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
   function initGlossary() {
     const searchInput = document.getElementById('glossary-search') as HTMLInputElement | null;
     const countEl = document.getElementById('glossary-count');
+    const starredFilterBtn = document.getElementById('glossary-starred-filter') as HTMLButtonElement | null;
     const resetBtn = document.getElementById('glossary-reset');
     const emptyResetBtn = document.getElementById('glossary-empty-reset');
     const emptyBox = document.getElementById('glossary-empty');
@@ -309,12 +334,58 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-glossary-item]'));
     const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-glossary-cat]'));
     const letterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-glossary-letter]'));
+    const starBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-star-term]'));
+    const speakBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-speak-term]'));
 
     if (!listEl || items.length === 0) return;
 
+    const STAR_KEY = 'hunor-glossary-starred';
     let activeCat = '';
     let activeLetter = '';
     let query = '';
+    let starredOnly = false;
+
+    const toast = (msg: string) => {
+      const w = window as unknown as { hunorToast?: (m: string) => void };
+      if (w.hunorToast) w.hunorToast(msg);
+    };
+
+    function loadStarred(): Set<string> {
+      try {
+        const raw = localStorage.getItem(STAR_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? new Set(arr.filter((x): x is string => typeof x === 'string')) : new Set();
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveStarred(set: Set<string>) {
+      try {
+        localStorage.setItem(STAR_KEY, JSON.stringify(Array.from(set)));
+      } catch {}
+    }
+
+    const starredSet = loadStarred();
+
+    function syncStarUI() {
+      if (starredFilterBtn) {
+        starredFilterBtn.textContent = `★ Favorilerim (${starredSet.size})`;
+        starredFilterBtn.setAttribute('aria-pressed', starredOnly ? 'true' : 'false');
+        starredFilterBtn.classList.toggle('!border-[var(--accent-crimson-fill)]', starredOnly);
+        starredFilterBtn.classList.toggle('!bg-[var(--accent-crimson-fill)]', starredOnly);
+        starredFilterBtn.classList.toggle('!text-white', starredOnly);
+      }
+      starBtns.forEach((btn) => {
+        const tid = btn.dataset.starTerm || '';
+        const isStarred = starredSet.has(tid);
+        btn.setAttribute('aria-pressed', isStarred ? 'true' : 'false');
+        btn.textContent = isStarred ? '★ Favori' : '☆ Kaydet';
+        btn.classList.toggle('!border-[var(--accent-crimson)]', isStarred);
+        btn.classList.toggle('!bg-[var(--accent-crimson)]/10', isStarred);
+        btn.classList.toggle('!text-[var(--accent-crimson)]', isStarred);
+      });
+    }
 
     const activeBtnClasses = [
       '!border-[var(--ink-primary)]',
@@ -344,7 +415,8 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
         const matchCat = !activeCat || item.dataset.category === activeCat;
         const matchLetter = !activeLetter || item.dataset.letter === activeLetter;
         const matchSearch = !q || (item.dataset.search ?? '').includes(q);
-        const show = matchCat && matchLetter && matchSearch;
+        const matchStar = !starredOnly || starredSet.has(item.id);
+        const show = matchCat && matchLetter && matchSearch && matchStar;
 
         item.classList.toggle('hidden', !show);
         if (show) visible += 1;
@@ -363,14 +435,55 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
       }
 
       syncButtonGroups();
+      syncStarUI();
     }
 
     function resetAll() {
       activeCat = '';
       activeLetter = '';
       query = '';
+      starredOnly = false;
       if (searchInput) searchInput.value = '';
       applyFilter();
+    }
+
+    starredFilterBtn?.addEventListener('click', () => {
+      starredOnly = !starredOnly;
+      applyFilter();
+    });
+
+    starBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.starTerm;
+        if (!tid) return;
+        if (starredSet.has(tid)) {
+          starredSet.delete(tid);
+          toast('Kavram favorilerden çıkarıldı.');
+        } else {
+          starredSet.add(tid);
+          toast('Kavram favorilerinize kaydedildi.');
+        }
+        saveStarred(starredSet);
+        applyFilter();
+      });
+    });
+
+    if ('speechSynthesis' in window) {
+      const synth = window.speechSynthesis;
+      speakBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = btn.dataset.speakText || '';
+          if (!text) return;
+          synth.cancel();
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = 'tr-TR';
+          const trVoice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith('tr'));
+          if (trVoice) utt.voice = trVoice;
+          synth.speak(utt);
+        });
+      });
+    } else {
+      speakBtns.forEach((btn) => btn.classList.add('hidden'));
     }
 
     for (const btn of catBtns) {
@@ -405,6 +518,7 @@ const presentLetters = new Set(GLOSSARY_TERMS.map((item) => getInitialLetter(ite
           await navigator.clipboard.writeText(url);
           const original = btn.textContent || 'Bağlantıyı Kopyala';
           btn.textContent = 'Kopyalandı ✓';
+          toast('Kavram bağlantısı panoya kopyalandı.');
           window.setTimeout(() => {
             btn.textContent = original;
           }, 1800);

@@ -211,7 +211,10 @@ const routeLabelMap: Record<string, string> = {
             const dossierNo = String(idx + 1).padStart(2, '0');
 
             return (
-              <article class="group flex h-full flex-col overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--rule-strong)]">
+              <article
+                id={series.id}
+                class="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--rule-strong)] target:ring-2 target:ring-[var(--accent-crimson)]"
+              >
                 <!-- Gazette Dossier Header Bar -->
                 <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.1em]">
                   <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)]">
@@ -424,15 +427,25 @@ const routeLabelMap: Record<string, string> = {
                       <span aria-hidden="true">→</span>
                     </a>
                   ) : topic.status === 'Yazar Aranıyor' ? (
-                    <a
-                      href={issueHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)] hover:text-white"
-                    >
-                      <span>Bu Konuyu Yaz (GitHub Issue)</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <a
+                        href={withBase(
+                          `/yaz?baslik=${encodeURIComponent(topic.title)}&yerleske=${encodeURIComponent(topic.campus)}&ozet=${encodeURIComponent(topic.description)}&seri=${encodeURIComponent(topic.series)}`
+                        )}
+                        class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)] hover:text-white"
+                      >
+                        <span>Yazar Stüdyosunda Yaz</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                      <a
+                        href={issueHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono text-[10.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:underline"
+                      >
+                        GitHub ↗
+                      </a>
+                    </div>
                   ) : (
                     <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-amber-800 dark:text-amber-300">
                       Editoryal inceleme ve yazım süreci devam ediyor

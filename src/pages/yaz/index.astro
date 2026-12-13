@@ -667,6 +667,38 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
         loadDraftIntoForm(initialActive);
       }
 
+      // Topic Board Prefill (?baslik=...&yerleske=...&ozet=...&seri=...)
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramTitle = urlParams.get('baslik')?.trim();
+        if (paramTitle) {
+          const existingMatch = draftsStore.items.find(
+            (d) => d.title.trim().toLocaleLowerCase('tr-TR') === paramTitle.toLocaleLowerCase('tr-TR')
+          );
+          if (existingMatch) {
+            draftsStore.activeId = existingMatch.id;
+            loadDraftIntoForm(existingMatch);
+          } else {
+            const topicDraft = createEmptyDraft();
+            const paramCampus = urlParams.get('yerleske')?.trim();
+            const paramSummary = urlParams.get('ozet')?.trim();
+            const paramSeries = urlParams.get('seri')?.trim();
+            topicDraft.title = paramTitle;
+            if (paramCampus === 'Beytepe' || paramCampus === 'Sıhhiye' || paramCampus === 'Ortak') {
+              topicDraft.campus = paramCampus;
+            }
+            if (paramSummary) topicDraft.summary = paramSummary;
+            if (paramSeries) topicDraft.tags = paramSeries;
+            topicDraft.body = `## ${paramTitle}\n\n${paramSummary ? paramSummary + '\n\n' : ''}## Literatür ve Mekanizmalar\n\nBuraya bilimsel derlemenizi veya analiz bulgularınızı yazabilirsiniz...\n`;
+            draftsStore.items.unshift(topicDraft);
+            draftsStore.activeId = topicDraft.id;
+            loadDraftIntoForm(topicDraft);
+            toast('Konu panosundan yeni taslak hazırlandı!');
+          }
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      } catch {}
+
       function updateCountsAndAutosave() {
         const text = (bodyEl?.value || '').trim();
         const words = text ? text.split(/\s+/).filter(Boolean).length : 0;

@@ -91,6 +91,51 @@ function getDatePartsTR(date: Date) {
     </div>
   </section>
 
+  <!-- Interactive Campus & Type Filter Strip -->
+  <section class="border-b border-[var(--rule-hairline)] bg-[var(--surface-elevated)] py-4">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Yerleşke filtresi">
+        {(['all', 'Beytepe', 'Sıhhiye', 'Ortak'] as const).map((camp, idx) => (
+          <button
+            type="button"
+            data-event-campus-btn={camp}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'event-campus-pill cursor-pointer rounded-[3px] border px-3 py-1 font-mono text-xs font-semibold transition-colors',
+              idx === 0
+                ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--surface-page)]'
+                : 'border-[var(--rule-hairline)] bg-[var(--surface-page)] text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]',
+            ]}
+          >
+            {camp === 'all' ? 'Tüm Yerleşkeler' : camp}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <label for="event-type-select" class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Tür:
+          </label>
+          <select
+            id="event-type-select"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-xs text-[var(--ink-primary)] focus:border-[var(--rule-strong)] focus:outline-none"
+          >
+            <option value="all">Tüm Türler</option>
+            <option value="Sempozyum">Sempozyum</option>
+            <option value="Seminer">Seminer</option>
+            <option value="Okuma Grubu">Okuma Grubu</option>
+            <option value="Atölye">Atölye</option>
+          </select>
+        </div>
+
+        <span class="font-mono text-xs text-[var(--ink-muted)]">
+          <strong id="events-visible-count" class="tabular-nums text-[var(--ink-primary)]">{allEvents.length}</strong> etkinlik
+        </span>
+      </div>
+    </div>
+  </section>
+
   <!-- Yaklaşan Etkinlikler (Print Academic Schedule) -->
   <section class="py-12 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -118,7 +163,14 @@ function getDatePartsTR(date: Date) {
               const { day, monthYear } = getDatePartsTR(event.data.date);
 
               return (
-                <article class="grid gap-6 py-8 lg:grid-cols-12 lg:gap-8">
+                <article
+                  data-event-card
+                  data-campus={event.data.campus}
+                  data-event-type={event.data.type}
+                  data-event-status={event.data.status}
+                  data-event-date={isoDate}
+                  class="grid gap-6 py-8 lg:grid-cols-12 lg:gap-8"
+                >
                   <!-- Left Monospace Date Block + Poster Frame -->
                   <div class="flex flex-col justify-between gap-4 lg:col-span-4 lg:border-r lg:border-[var(--rule-hairline)] lg:pr-8">
                     <div class="flex items-start justify-between gap-4 border-b border-[var(--rule-hairline)] pb-4">
@@ -134,10 +186,16 @@ function getDatePartsTR(date: Date) {
                         </p>
                       </div>
 
-                      <span class="inline-flex items-center gap-1.5 rounded-[2px] border border-[#0F766E]/35 bg-[#0F766E]/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F5E57] dark:border-[#2DD4BF]/35 dark:bg-[#2DD4BF]/10 dark:text-[#5EEAD4]">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
-                        Yaklaşan
-                      </span>
+                      <div class="flex flex-col items-end gap-1.5">
+                        <span class="inline-flex items-center gap-1.5 rounded-[2px] border border-[#0F766E]/35 bg-[#0F766E]/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F5E57] dark:border-[#2DD4BF]/35 dark:bg-[#2DD4BF]/10 dark:text-[#5EEAD4]">
+                          <span class="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
+                          Yaklaşan
+                        </span>
+                        <span
+                          data-event-countdown={isoDate}
+                          class="hidden rounded-[2px] border border-[var(--accent-crimson)]/35 bg-[var(--accent-crimson)]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-crimson)]"
+                        ></span>
+                      </div>
                     </div>
 
                     <div class="aspect-[16/10] overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]">
@@ -224,6 +282,18 @@ function getDatePartsTR(date: Date) {
                         >
                           ↓ Takvime Ekle (.ics)
                         </button>
+                        <button
+                          type="button"
+                          data-gcal-btn
+                          data-ics-title={event.data.title}
+                          data-ics-date={isoDate}
+                          data-ics-time={event.data.time}
+                          data-ics-location={`${event.data.location} (${event.data.campus})`}
+                          data-ics-summary={event.data.summary}
+                          class="inline-flex items-center gap-1 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2.5 font-mono text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+                        >
+                          Google Takvim ↗
+                        </button>
                         {event.data.registrationUrl && (
                           <a
                             href={event.data.registrationUrl}
@@ -301,7 +371,13 @@ function getDatePartsTR(date: Date) {
               const { day, monthYear } = getDatePartsTR(event.data.date);
 
               return (
-                <article class="grid items-start gap-5 p-5 sm:p-6 lg:grid-cols-12 lg:gap-6">
+                <article
+                  data-event-card
+                  data-campus={event.data.campus}
+                  data-event-type={event.data.type}
+                  data-event-status={event.data.status}
+                  class="grid items-start gap-5 p-5 sm:p-6 lg:grid-cols-12 lg:gap-6"
+                >
                   <!-- Monospace Date Block -->
                   <div class="flex items-center justify-between gap-4 border-b border-[var(--rule-hairline)] pb-3 lg:col-span-3 lg:flex-col lg:items-start lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
                     <div>
@@ -441,6 +517,89 @@ function getDatePartsTR(date: Date) {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        const w = window as unknown as { hunorToast?: (m: string) => void };
+        if (w.hunorToast) w.hunorToast('Etkinlik takvim dosyası (.ics) indirildi.');
+      });
+    }
+
+    // Google Calendar quick-add
+    document.querySelectorAll<HTMLButtonElement>('[data-gcal-btn]').forEach((btn) => {
+      if (btn.dataset.boundGcal === 'true') return;
+      btn.dataset.boundGcal = 'true';
+      btn.addEventListener('click', () => {
+        const title = btn.dataset.icsTitle || 'HÜNÖR Etkinliği';
+        const isoDate = btn.dataset.icsDate || '';
+        const timeStr = btn.dataset.icsTime || '14:00';
+        const location = btn.dataset.icsLocation || 'Hacettepe Üniversitesi';
+        const summary = btn.dataset.icsSummary || '';
+        const dateObj = new Date(isoDate);
+        const yyyy = String(dateObj.getUTCFullYear());
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(dateObj.getUTCDate()).padStart(2, '0');
+        const timeMatch = /(\d{1,2})[:.](\d{2})/.exec(timeStr);
+        const startHour = timeMatch ? timeMatch[1].padStart(2, '0') : '14';
+        const startMin = timeMatch ? timeMatch[2] : '00';
+        const endHour = String((parseInt(startHour, 10) + 2) % 24).padStart(2, '0');
+        const dates = `${yyyy}${mm}${dd}T${startHour}${startMin}00/${yyyy}${mm}${dd}T${endHour}${startMin}00`;
+        const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&ctz=Europe/Istanbul&details=${encodeURIComponent(summary)}&location=${encodeURIComponent(location)}`;
+        window.open(gcalUrl, '_blank', 'noopener,noreferrer');
+      });
+    });
+
+    // Live countdown badges on upcoming events
+    document.querySelectorAll<HTMLElement>('[data-event-countdown]').forEach((el) => {
+      const iso = el.dataset.eventCountdown;
+      if (!iso) return;
+      const targetMs = Date.parse(iso);
+      if (Number.isNaN(targetMs)) return;
+      const diffDays = Math.ceil((targetMs - Date.now()) / 86400000);
+      if (diffDays < 0) return;
+      el.textContent = diffDays === 0 ? 'Bugün!' : diffDays === 1 ? 'Yarın!' : `${diffDays} gün kaldı`;
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    });
+
+    // Campus & Type Filters
+    const campusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-event-campus-btn]'));
+    const typeSel = document.getElementById('event-type-select') as HTMLSelectElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-event-card]'));
+    const countEl = document.getElementById('events-visible-count');
+    let activeCampus = 'all';
+    let activeType = 'all';
+
+    function applyEventFilters() {
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchCampus = activeCampus === 'all' || card.dataset.campus === activeCampus;
+        const matchType = activeType === 'all' || card.dataset.eventType === activeType;
+        const show = matchCampus && matchType;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+      if (countEl) countEl.textContent = String(visible);
+    }
+
+    campusBtns.forEach((btn) => {
+      if (btn.dataset.boundEv === 'true') return;
+      btn.dataset.boundEv = 'true';
+      btn.addEventListener('click', () => {
+        activeCampus = btn.dataset.eventCampusBtn || 'all';
+        campusBtns.forEach((b) => {
+          const sel = b === btn;
+          b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+          b.className = sel
+            ? 'event-campus-pill cursor-pointer rounded-[3px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-3 py-1 font-mono text-xs font-semibold text-[var(--surface-page)] transition-colors'
+            : 'event-campus-pill cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1 font-mono text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]';
+        });
+        applyEventFilters();
+      });
+    });
+
+    if (typeSel && typeSel.dataset.boundEv !== 'true') {
+      typeSel.dataset.boundEv = 'true';
+      typeSel.addEventListener('change', () => {
+        activeType = typeSel.value || 'all';
+        applyEventFilters();
       });
     }
   }

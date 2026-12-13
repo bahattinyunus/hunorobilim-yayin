@@ -149,6 +149,43 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
           İncelemek için tıklayın →
         </p>
       </div>
+
+      <!-- Interactive 3D Neuroanatomy Quiz Overlay -->
+      <div
+        data-brain-quiz-bar
+        hidden
+        class="absolute right-3 bottom-3 left-3 z-20 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)]/96 p-3.5 shadow-2xl backdrop-blur-xs sm:right-auto sm:max-w-md"
+      >
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--accent-crimson)]">
+            3D Bölge Bulma Testi
+          </span>
+          <span data-quiz-score class="font-mono text-[10px] font-semibold tabular-nums text-[var(--ink-primary)]">
+            Doğru: 0 / 0 · Seri: 0
+          </span>
+        </div>
+        <p class="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+          Bu işlev veya sendrom hangi beyin bölgesine ait? (3D modelden tıklayın)
+        </p>
+        <p data-quiz-clue class="mt-1 font-serif text-sm font-bold leading-snug text-[var(--ink-primary)]"></p>
+        <p data-quiz-feedback class="mt-1.5 hidden font-mono text-[11px] font-semibold"></p>
+        <div class="mt-2.5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-quiz-reveal
+            class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+          >
+            Cevabı Göster
+          </button>
+          <button
+            type="button"
+            data-quiz-next
+            class="cursor-pointer rounded-[2px] bg-[var(--ink-primary)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--surface-page)] hover:bg-[var(--accent-crimson)] hover:text-white"
+          >
+            Sonraki Soru →
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Bottom Precision Segmented Toolbar -->
@@ -201,9 +238,18 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
           </svg>
           <span>Otomatik Döndür</span>
         </button>
+
+        <button
+          type="button"
+          data-btn-quiz
+          aria-pressed="false"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+        >
+          Bölge Testi
+        </button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <div
           class="inline-flex items-center overflow-hidden rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)]"
         >
@@ -230,6 +276,24 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
             +
           </button>
         </div>
+
+        <button
+          type="button"
+          data-btn-share-region
+          title="Seçili bölgenin bağlantısını kopyala"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          Bağlantı
+        </button>
+
+        <button
+          type="button"
+          data-btn-export-png
+          title="3D görüntüyü PNG olarak indir"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          ↓ PNG
+        </button>
 
         <button
           type="button"
@@ -851,9 +915,19 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
     const btnCutaway = root.querySelector<HTMLButtonElement>('[data-btn-cutaway]');
     const cutawayLabel = root.querySelector<HTMLElement>('[data-cutaway-label]');
     const btnAutoRotate = root.querySelector<HTMLButtonElement>('[data-btn-autorotate]');
+    const btnQuiz = root.querySelector<HTMLButtonElement>('[data-btn-quiz]');
+    const btnShareRegion = root.querySelector<HTMLButtonElement>('[data-btn-share-region]');
+    const btnExportPng = root.querySelector<HTMLButtonElement>('[data-btn-export-png]');
     const btnZoomIn = root.querySelector<HTMLButtonElement>('[data-btn-zoom-in]');
     const btnZoomOut = root.querySelector<HTMLButtonElement>('[data-btn-zoom-out]');
     const btnReset = root.querySelector<HTMLButtonElement>('[data-btn-reset]');
+
+    const quizBar = root.querySelector<HTMLElement>('[data-brain-quiz-bar]');
+    const quizScoreEl = root.querySelector<HTMLElement>('[data-quiz-score]');
+    const quizClueEl = root.querySelector<HTMLElement>('[data-quiz-clue]');
+    const quizFeedbackEl = root.querySelector<HTMLElement>('[data-quiz-feedback]');
+    const quizRevealBtn = root.querySelector<HTMLButtonElement>('[data-quiz-reveal]');
+    const quizNextBtn = root.querySelector<HTMLButtonElement>('[data-quiz-next]');
 
     const layerFilterButtons = Array.from(
       root.querySelectorAll<HTMLButtonElement>('[data-layer-filter]')
@@ -1065,11 +1139,19 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
       }
     }
 
-    function selectRegion(regionId: string, focusCamera = true): void {
+    function selectRegion(regionId: string, focusCamera = true, updateUrl = true): void {
       const region = regionMap.get(regionId);
       if (!region) return;
       selectedId = region.id;
       renderInspector(region);
+
+      if (updateUrl) {
+        try {
+          const nextParams = new URLSearchParams(window.location.search);
+          nextParams.set('bolge', region.id);
+          window.history.replaceState(null, '', `${window.location.pathname}?${nextParams.toString()}`);
+        } catch {}
+      }
 
       // Automatically reveal subcortical structures when a deep region is selected
       if (region.layer === 'subcortical' && !isCutaway) {
@@ -1085,6 +1167,88 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
         targetRotX = clamp(y * 0.35 + 0.1, -0.55, 0.55);
       }
     }
+
+    // 3D Quiz Engine
+    let quizMode = false;
+    let quizTarget: ResolvedBrainRegion | null = null;
+    let quizCorrect = 0;
+    let quizAttempts = 0;
+    let quizStreak = 0;
+
+    function updateQuizScore(): void {
+      if (quizScoreEl) {
+        quizScoreEl.textContent = `Doğru: ${quizCorrect} / ${quizAttempts} · Seri: ${quizStreak}`;
+      }
+    }
+
+    function nextQuizQuestion(): void {
+      if (regions.length === 0) return;
+      const pool = regions.filter((r) => r.id !== quizTarget?.id);
+      const pick = (pool.length > 0 ? pool : regions)[Math.floor(Math.random() * (pool.length || regions.length))];
+      quizTarget = pick;
+      if (pick.layer === 'subcortical' && !isCutaway) {
+        isCutaway = true;
+        updateCutawayUI();
+      }
+      const clues = [
+        ...pick.functions.map((f) => `İşlev: ${f}`),
+        ...pick.syndromes.map((s) => `Klinik Tablo: ${s.name}`),
+      ];
+      const clue = clues[Math.floor(Math.random() * Math.max(1, clues.length))] || pick.summary;
+      if (quizClueEl) quizClueEl.textContent = clue;
+      if (quizFeedbackEl) {
+        quizFeedbackEl.classList.add('hidden');
+        quizFeedbackEl.textContent = '';
+      }
+      updateQuizScore();
+    }
+
+    function setQuizMode(active: boolean): void {
+      quizMode = active;
+      if (btnQuiz) {
+        btnQuiz.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btnQuiz.className = active
+          ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] bg-[var(--accent-crimson-fill)] px-3 py-1.5 font-mono text-[11px] font-semibold text-white transition-colors'
+          : 'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]';
+      }
+      if (quizBar) quizBar.hidden = !active;
+      if (active) {
+        nextQuizQuestion();
+      }
+    }
+
+    btnQuiz?.addEventListener('click', () => setQuizMode(!quizMode));
+    quizNextBtn?.addEventListener('click', nextQuizQuestion);
+    quizRevealBtn?.addEventListener('click', () => {
+      if (!quizTarget) return;
+      selectRegion(quizTarget.id, true, false);
+      if (quizFeedbackEl) {
+        quizFeedbackEl.classList.remove('hidden');
+        quizFeedbackEl.className = 'mt-1.5 font-mono text-[11px] font-semibold text-[var(--accent-navy)]';
+        quizFeedbackEl.textContent = `Yanıt: ${quizTarget.name} (${quizTarget.lobeLabel})`;
+      }
+    });
+
+    btnShareRegion?.addEventListener('click', async () => {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?bolge=${encodeURIComponent(selectedId)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        const w = window as unknown as { hunorToast?: (m: string) => void };
+        if (w.hunorToast) w.hunorToast('Beyin bölgesi bağlantısı panoya kopyalandı.');
+      } catch {}
+    });
+
+    btnExportPng?.addEventListener('click', () => {
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `hunor-beyin-haritasi-${selectedId}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      const w = window as unknown as { hunorToast?: (m: string) => void };
+      if (w.hunorToast) w.hunorToast('3D beyin atlası PNG olarak indirildi.');
+    });
 
     // Event bindings
     btnCortex?.addEventListener('click', () => {
@@ -1234,12 +1398,59 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
       if (!dragMoved) {
         const hit = findHotspotAt(e.clientX, e.clientY);
         if (hit) {
-          selectRegion(hit.region.id, false);
+          if (quizMode && quizTarget) {
+            quizAttempts += 1;
+            if (hit.region.id === quizTarget.id) {
+              quizCorrect += 1;
+              quizStreak += 1;
+              selectRegion(hit.region.id, false, false);
+              if (quizFeedbackEl) {
+                quizFeedbackEl.classList.remove('hidden');
+                quizFeedbackEl.className = 'mt-1.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400';
+                quizFeedbackEl.textContent = `✓ Doğru! ${hit.region.name}`;
+              }
+              updateQuizScore();
+              window.setTimeout(() => {
+                if (quizMode) nextQuizQuestion();
+              }, 1150);
+            } else {
+              quizStreak = 0;
+              if (quizFeedbackEl) {
+                quizFeedbackEl.classList.remove('hidden');
+                quizFeedbackEl.className = 'mt-1.5 font-mono text-[11px] font-semibold text-[var(--accent-crimson)]';
+                quizFeedbackEl.textContent = `✕ Bu ${hit.region.name} — İpucu: ${quizTarget.lobeLabel}`;
+              }
+              updateQuizScore();
+            }
+          } else {
+            selectRegion(hit.region.id, false);
+          }
         }
       }
       isDragging = false;
       if (canvas.hasPointerCapture(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const idx = regions.findIndex((r) => r.id === selectedId);
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        const nextIdx = (idx + step + regions.length) % regions.length;
+        selectRegion(regions[nextIdx].id, true);
+      } else if (e.key.toLowerCase() === 'c') {
+        isCutaway = !isCutaway;
+        updateCutawayUI();
+      } else if (e.key.toLowerCase() === 'r') {
+        autoRotate = !autoRotate;
+        updateAutoRotateUI();
       }
     });
 
@@ -1639,7 +1850,7 @@ const subcorticalRegions = resolvedRegions.filter((r) => r.layer === 'subcortica
     const params = new URLSearchParams(window.location.search);
     const paramRegion = params.get('bolge') || window.location.hash.replace('#', '');
     if (paramRegion && regionMap.has(paramRegion)) {
-      selectRegion(paramRegion, true);
+      selectRegion(paramRegion, true, false);
     } else {
       const fallbackRegion = regionMap.get(selectedId) ?? regions[0];
       if (fallbackRegion) {

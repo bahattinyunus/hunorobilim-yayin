@@ -216,8 +216,41 @@ const graphPayload = { nodes, edges };
           type="search"
           id="graph-search-input"
           placeholder="Düğüm veya kavram ara..."
-          class="w-full rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none sm:w-52"
+          class="w-full rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-crimson)] focus:outline-none sm:w-48"
         />
+        <div class="inline-flex overflow-hidden rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)]">
+          <button
+            type="button"
+            id="graph-zoom-out"
+            aria-label="Uzaklaştır"
+            class="cursor-pointer px-2.5 py-1.5 font-mono text-xs font-bold text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            id="graph-zoom-in"
+            aria-label="Yakınlaştır"
+            class="cursor-pointer border-l border-[var(--rule-hairline)] px-2.5 py-1.5 font-mono text-xs font-bold text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+          >
+            +
+          </button>
+        </div>
+        <button
+          type="button"
+          id="graph-pause-btn"
+          aria-pressed="false"
+          class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          Fiziği Durdur
+        </button>
+        <button
+          type="button"
+          id="graph-png-btn"
+          class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          ↓ PNG
+        </button>
         <button
           type="button"
           id="graph-reset-btn"
@@ -299,7 +332,7 @@ const graphPayload = { nodes, edges };
 
           <p id="insp-summary" class="text-xs leading-relaxed text-[var(--ink-secondary)]"></p>
 
-          <div>
+          <div class="flex flex-wrap items-center gap-2">
             <a
               id="insp-link"
               href="#"
@@ -307,6 +340,13 @@ const graphPayload = { nodes, edges };
             >
               Sayfaya Git →
             </a>
+            <button
+              type="button"
+              id="insp-copy-link"
+              class="cursor-pointer inline-flex items-center gap-1 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+            >
+              Düğüm Bağlantısı
+            </button>
           </div>
 
           <div class="border-t border-[var(--rule-hairline)] pt-4">
@@ -427,6 +467,7 @@ const graphPayload = { nodes, edges };
       let lastPointer = { x: 0, y: 0 };
       let activeFilter: string = 'all';
       let searchQuery = '';
+      let physicsPaused = false;
 
       function screenToWorld(sx: number, sy: number) {
         return {
@@ -455,17 +496,30 @@ const graphPayload = { nodes, edges };
         return null;
       }
 
-      function renderInspector(node: SimNode | null) {
+      function renderInspector(node: SimNode | null, syncUrl = true) {
         const emptyEl = document.getElementById('graph-inspector-empty');
         const detailEl = document.getElementById('graph-inspector-detail');
         if (!emptyEl || !detailEl) return;
         if (!node) {
           emptyEl.classList.remove('hidden');
           detailEl.classList.add('hidden');
+          if (syncUrl) {
+            try {
+              window.history.replaceState(null, '', window.location.pathname);
+            } catch {}
+          }
           return;
         }
         emptyEl.classList.add('hidden');
         detailEl.classList.remove('hidden');
+
+        if (syncUrl) {
+          try {
+            const np = new URLSearchParams(window.location.search);
+            np.set('odak', node.id);
+            window.history.replaceState(null, '', `${window.location.pathname}?${np.toString()}`);
+          } catch {}
+        }
 
         const setTxt = (id: string, val: string) => {
           const el = document.getElementById(id);
@@ -659,7 +713,7 @@ const graphPayload = { nodes, edges };
       let isCanvasVisible = true;
       function loop() {
         if (isCanvasVisible && document.visibilityState === 'visible') {
-          stepPhysics();
+          if (!physicsPaused) stepPhysics();
           draw();
         }
         rafId = requestAnimationFrame(loop);
@@ -746,6 +800,44 @@ const graphPayload = { nodes, edges };
         searchQuery = ((e.target as HTMLInputElement).value || '').trim().toLocaleLowerCase('tr-TR');
       });
 
+      document.getElementById('graph-zoom-in')?.addEventListener('click', () => {
+        zoom = Math.min(2.4, zoom * 1.18);
+      });
+      document.getElementById('graph-zoom-out')?.addEventListener('click', () => {
+        zoom = Math.max(0.45, zoom * 0.85);
+      });
+
+      const pauseGraphBtn = document.getElementById('graph-pause-btn');
+      pauseGraphBtn?.addEventListener('click', () => {
+        physicsPaused = !physicsPaused;
+        pauseGraphBtn.setAttribute('aria-pressed', physicsPaused ? 'true' : 'false');
+        pauseGraphBtn.textContent = physicsPaused ? 'Fiziği Başlat' : 'Fiziği Durdur';
+        pauseGraphBtn.classList.toggle('!border-[var(--accent-crimson)]', physicsPaused);
+        pauseGraphBtn.classList.toggle('!text-[var(--accent-crimson)]', physicsPaused);
+      });
+
+      document.getElementById('graph-png-btn')?.addEventListener('click', () => {
+        if (!canvas) return;
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'hunor-noro-ag.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        const w = window as unknown as { hunorToast?: (m: string) => void };
+        if (w.hunorToast) w.hunorToast('Nöro-Ağ grafiği PNG olarak indirildi.');
+      });
+
+      document.getElementById('insp-copy-link')?.addEventListener('click', async () => {
+        if (!selectedNode) return;
+        const url = `${window.location.origin}${window.location.pathname}?odak=${encodeURIComponent(selectedNode.id)}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          const w = window as unknown as { hunorToast?: (m: string) => void };
+          if (w.hunorToast) w.hunorToast('Düğüm bağlantısı panoya kopyalandı.');
+        } catch {}
+      });
+
       document.getElementById('graph-reset-btn')?.addEventListener('click', () => {
         zoom = 1;
         panX = 0;
@@ -753,6 +845,12 @@ const graphPayload = { nodes, edges };
         selectedNode = null;
         activeFilter = 'all';
         searchQuery = '';
+        physicsPaused = false;
+        if (pauseGraphBtn) {
+          pauseGraphBtn.setAttribute('aria-pressed', 'false');
+          pauseGraphBtn.textContent = 'Fiziği Durdur';
+          pauseGraphBtn.classList.remove('!border-[var(--accent-crimson)]', '!text-[var(--accent-crimson)]');
+        }
         const input = document.getElementById('graph-search-input') as HTMLInputElement | null;
         if (input) input.value = '';
         filterBtns[0]?.click();
@@ -771,6 +869,16 @@ const graphPayload = { nodes, edges };
           }
         });
       });
+
+      // Auto-focus from ?odak=<nodeId>
+      const focusParam = new URLSearchParams(window.location.search).get('odak');
+      if (focusParam && nodeMap.has(focusParam)) {
+        const target = nodeMap.get(focusParam)!;
+        selectedNode = target;
+        panX = -target.x * zoom;
+        panY = -target.y * zoom;
+        renderInspector(target, false);
+      }
 
       window.addEventListener('beforeunload', () => cancelAnimationFrame(rafId));
     })();
