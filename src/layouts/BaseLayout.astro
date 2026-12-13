@@ -227,6 +227,70 @@ const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
       <span id="hunor-global-toast-text"></span>
     </div>
 
+    <!-- Global Keyboard Shortcuts Modal -->
+    <dialog
+      id="hunor-shortcuts-dialog"
+      aria-labelledby="hunor-shortcuts-title"
+      class="m-auto w-[min(92vw,38rem)] rounded-[4px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-0 text-[var(--ink-primary)] shadow-2xl backdrop:bg-black/75 no-print"
+    >
+      <div class="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-5 py-3.5">
+        <div>
+          <span class="kicker">Hızlı Gezinme</span>
+          <h2 id="hunor-shortcuts-title" class="font-serif text-lg font-bold text-[var(--ink-primary)]">
+            Klavye Kısayolları
+          </h2>
+        </div>
+        <button
+          type="button"
+          id="hunor-shortcuts-close"
+          aria-label="Kısayollar penceresini kapat"
+          class="cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+        >
+          ESC
+        </button>
+      </div>
+      <div class="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
+        <div>
+          <p class="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+            Gezinme &amp; Arama
+          </p>
+          <dl class="space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-[var(--ink-secondary)]">Evrensel Arama</dt>
+              <dd class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">Ctrl+K / /</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-[var(--ink-secondary)]">Kısayollar Penceresi</dt>
+              <dd class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">?</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-[var(--ink-secondary)]">Menü / Modal Kapat</dt>
+              <dd class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">ESC</dd>
+            </div>
+          </dl>
+        </div>
+        <div>
+          <p class="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+            Okuma &amp; Çalışma Araçları
+          </p>
+          <dl class="space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-[var(--ink-secondary)]">Makale Odak Modu</dt>
+              <dd class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">F</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-[var(--ink-secondary)]">Flashcard Çevir</dt>
+              <dd class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">Space</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-[var(--ink-secondary)]">Kart Geçişi / Puanlama</dt>
+              <dd class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">← → · 1 / 2 / 3</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </dialog>
+
     <script is:inline>
       (function () {
         var btn = document.getElementById('back-to-top');
@@ -258,6 +322,40 @@ const activeJsonLd = jsonLd ?? defaultOrgJsonLd;
             toastEl.classList.remove('opacity-100', 'translate-y-0');
           }, 2800);
         };
+
+        // Global Keyboard Shortcuts Modal ('?')
+        var shortcutsDlg = document.getElementById('hunor-shortcuts-dialog');
+        var shortcutsClose = document.getElementById('hunor-shortcuts-close');
+        if (shortcutsDlg && typeof shortcutsDlg.showModal === 'function') {
+          function openShortcuts() {
+            if (!shortcutsDlg.open) shortcutsDlg.showModal();
+          }
+          if (shortcutsClose) {
+            shortcutsClose.addEventListener('click', function () {
+              shortcutsDlg.close();
+            });
+          }
+          shortcutsDlg.addEventListener('click', function (e) {
+            if (e.target === shortcutsDlg) shortcutsDlg.close();
+          });
+          document.addEventListener('click', function (e) {
+            var trg = e.target && e.target.closest ? e.target.closest('[data-shortcuts-open]') : null;
+            if (trg) {
+              e.preventDefault();
+              openShortcuts();
+            }
+          });
+          document.addEventListener('keydown', function (e) {
+            var activeTag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            var isEditable = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable);
+            if (isEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) return;
+            if (e.key === '?') {
+              e.preventDefault();
+              openShortcuts();
+            }
+          });
+        }
       })();
     </script>
   </body>

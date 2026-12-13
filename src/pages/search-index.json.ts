@@ -7,7 +7,7 @@ import { BRAIN_REGIONS } from '../data/brainAtlas';
 
 export interface SearchRecord {
   id: string;
-  type: 'makale' | 'sozluk' | 'beyin' | 'icymi' | 'soylesi' | 'yazar';
+  type: 'makale' | 'sozluk' | 'beyin' | 'icymi' | 'soylesi' | 'yazar' | 'etkinlik';
   typeLabel: string;
   title: string;
   subtitle: string;
@@ -30,6 +30,7 @@ export const GET: APIRoute = async () => {
   const authors = await getCollection('authors');
   const icymiItems = await getCollection('icymi');
   const interviews = await getCollection('interviews');
+  const events = await getCollection('events');
 
   const authorMap = new Map(authors.map((author) => [author.id, author.data.name]));
 
@@ -127,6 +128,22 @@ export const GET: APIRoute = async () => {
     references: [],
   }));
 
+  const eventRecords: SearchRecord[] = events.map((ev) => ({
+    id: `etkinlik-${ev.id}`,
+    type: 'etkinlik',
+    typeLabel: 'Etkinlik',
+    title: ev.data.title,
+    subtitle: `${ev.data.type} · ${ev.data.speaker} · ${ev.data.location}`,
+    summary: ev.data.summary,
+    url: '/etkinlikler',
+    category: ev.data.status,
+    campus: ev.data.campus,
+    tags: [ev.data.type, ev.data.speaker, ev.data.status],
+    authorNames: [ev.data.speaker],
+    references: [],
+    date: toISODate(ev.data.date),
+  }));
+
   const portalRecords: SearchRecord[] = [
     {
       id: 'portal-neuro-graph',
@@ -173,6 +190,66 @@ export const GET: APIRoute = async () => {
       authorNames: ['HÜNÖR Topluluğu'],
       references: [],
     },
+    {
+      id: 'portal-lab',
+      type: 'beyin',
+      typeLabel: 'Laboratuvar',
+      title: 'Sanal Elektrofizyoloji & EEG Laboratuvarı',
+      subtitle: 'Hodgkin–Huxley (RK4) · TTX/TEA Blokajı · EEG & Uyku İğcikleri',
+      summary:
+        'Gerçek zamanlı aksiyon potansiyeli simülatörü, ses monitörü, sentetik çok bantlı kortikal EEG ve CSV/PNG veri dışa aktarımı.',
+      url: '/laboratuvar',
+      category: 'Hesaplamalı Nörobilim',
+      campus: 'Ortak',
+      tags: ['hodgkin', 'huxley', 'eeg', 'lab', 'aksiyon potansiyeli', 'uyku', 'rk4'],
+      authorNames: ['HÜNÖR Yayın'],
+      references: [],
+    },
+    {
+      id: 'portal-flashcards',
+      type: 'sozluk',
+      typeLabel: 'Flashcards',
+      title: 'Nörobilim Bilgi Kartları & Nöromit Sınavı',
+      subtitle: 'SM-2 Aralıklı Tekrar · 5 Deste · Kanıta Dayalı Quiz',
+      summary:
+        'Beyin anatomisi, nadir sendromlar, sinema vakaları ve nöromitleri aralıklı tekrar (SM-2) sistemiyle çalışın.',
+      url: '/flashcards',
+      category: 'Aktif Tekrar',
+      campus: 'Ortak',
+      tags: ['flashcard', 'quiz', 'sınav', 'nöromit', 'aralıklı tekrar', 'sm2'],
+      authorNames: ['HÜNÖR Yayın'],
+      references: [],
+    },
+    {
+      id: 'portal-seriler',
+      type: 'makale',
+      typeLabel: 'Seriler',
+      title: 'Yayın Serileri & BrainFacts Tematik Dizin',
+      subtitle: '6 Tematik Seri · 5 Temel Nörobilim Sütunu',
+      summary:
+        'Beynin Perde Arkası, Nöropsikolojik Hastalıklar, Nöromitler ve Filmlerden Vakalar serilerini keşfedin.',
+      url: '/seriler',
+      category: 'Tematik Dizin',
+      campus: 'Ortak',
+      tags: ['seriler', 'brainfacts', 'tema', 'konu önerileri'],
+      authorNames: ['HÜNÖR Yayın'],
+      references: [],
+    },
+    {
+      id: 'portal-hakkinda',
+      type: 'yazar',
+      typeLabel: 'Topluluk',
+      title: 'HÜNÖR Hakkında, Yayın Kurulu & Yazar Rehberi',
+      subtitle: 'Beytepe & Sıhhiye · Açık Erişim İlkeleri · Katkı Çağrısı',
+      summary:
+        'Hacettepe Üniversitesi Nörobilim Topluluğu misyonu, editör kurulu ve yazarlar için yayın yönergesi.',
+      url: '/hakkinda',
+      category: 'Kurumsal',
+      campus: 'Ortak',
+      tags: ['hakkında', 'kurul', 'yazar rehberi', 'hacettepe', 'hünör'],
+      authorNames: ['HÜNÖR Topluluğu'],
+      references: [],
+    },
   ];
 
   const searchIndex: SearchRecord[] = [
@@ -181,6 +258,7 @@ export const GET: APIRoute = async () => {
     ...brainRecords,
     ...icymiRecords,
     ...interviewRecords,
+    ...eventRecords,
     ...authorRecords,
     ...portalRecords,
   ];

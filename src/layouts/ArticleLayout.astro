@@ -8,11 +8,20 @@ import ArticleCard from '../components/article/ArticleCard.astro';
 import { getCategoryMeta, getCampusStyle } from '../utils/categories';
 import { formatDateTR, toISODate } from '../utils/formatDate';
 import { withBase } from '../utils/url';
+import { GLOSSARY_TERMS } from '../data/glossary';
 
 interface AdjacentArticle {
   id: string;
   title: string;
   category: string;
+}
+
+interface SeriesContext {
+  id: string;
+  title: string;
+  tagline: string;
+  currentIndex: number;
+  articles: { id: string; title: string; isCurrent: boolean }[];
 }
 
 interface Props {
@@ -27,6 +36,7 @@ interface Props {
   }[];
   prevArticle?: AdjacentArticle | null;
   nextArticle?: AdjacentArticle | null;
+  seriesContext?: SeriesContext | null;
 }
 
 const {
@@ -37,7 +47,21 @@ const {
   relatedArticles = [],
   prevArticle = null,
   nextArticle = null,
+  seriesContext = null,
 } = Astro.props;
+
+const glossaryPayload = GLOSSARY_TERMS.map((g) => ({
+  id: g.id,
+  term: g.term,
+  englishTerm: g.englishTerm,
+  latinOrSymbol: g.latinOrSymbol ?? '',
+  category: g.category,
+  definition: g.definition,
+  clinicalOrLabNote: g.clinicalOrLabNote,
+  glossaryUrl: withBase(`/sozluk#${g.id}`),
+  brainUrl: g.brainRegionId ? withBase(`/beyin-haritasi?bolge=${g.brainRegionId}`) : null,
+}));
+const serializedGlossary = JSON.stringify(glossaryPayload).replace(/</g, '\\u003c');
 const { data } = article;
 
 const categoryMeta = getCategoryMeta(data.category);
@@ -303,6 +327,26 @@ const scholarMeta = {
 
             <button
               type="button"
+              id="font-family-btn"
+              aria-pressed="false"
+              title="Yazı tipini Serif / Sans-serif arasında değiştir"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              Serif
+            </button>
+
+            <button
+              type="button"
+              id="glossary-hints-btn"
+              aria-pressed="true"
+              title="Metin içi sözlük kavramı vurgularını aç veya kapat"
+              class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              Kavramlar: Açık
+            </button>
+
+            <button
+              type="button"
               id="focus-mode-btn"
               aria-pressed="false"
               class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
@@ -413,6 +457,61 @@ const scholarMeta = {
     <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <!-- Main Content Column -->
       <div data-article-main class="min-w-0 space-y-10 lg:col-span-8">
+        {
+          seriesContext && (
+            <aside
+              aria-label="Yayın serisi"
+              class="rounded-[3px] border border-[var(--rule-hairline)] border-l-[3px] border-l-[var(--accent-crimson)] bg-[var(--surface-elevated)] p-4 sm:p-5 no-print"
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p class="kicker">
+                    Yayın Serisi · Bölüm {seriesContext.currentIndex} / {seriesContext.articles.length}
+                  </p>
+                  <h2 class="mt-0.5 font-serif text-lg font-bold text-[var(--ink-primary)]">
+                    <a
+                      href={withBase(`/seriler#${seriesContext.id}`)}
+                      class="transition-colors hover:text-[var(--accent-crimson)]"
+                    >
+                      {seriesContext.title}
+                    </a>
+                  </h2>
+                </div>
+                <a
+                  href={withBase(`/seriler#${seriesContext.id}`)}
+                  class="font-mono text-[11px] font-semibold text-[var(--accent-crimson)] hover:underline"
+                >
+                  Seri Dizini →
+                </a>
+              </div>
+              <p class="mt-1 text-xs text-[var(--ink-secondary)]">{seriesContext.tagline}</p>
+              {seriesContext.articles.length > 1 && (
+                <ol class="mt-3 space-y-1 border-t border-[var(--rule-hairline)] pt-2.5 text-xs">
+                  {seriesContext.articles.map((item, idx) => (
+                    <li class="flex items-baseline gap-2">
+                      <span class="font-mono text-[10px] font-semibold tabular-nums text-[var(--ink-muted)]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      {item.isCurrent ? (
+                        <span class="font-semibold text-[var(--accent-crimson)]">
+                          {item.title} (Okunan)
+                        </span>
+                      ) : (
+                        <a
+                          href={withBase(`/makaleler/${item.id}`)}
+                          class="text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] hover:underline"
+                        >
+                          {item.title}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </aside>
+          )
+        }
+
         <article
           id="article-content"
           class="prose prose-hunor max-w-[68ch] [&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:mr-2.5 [&>p:first-of-type]:first-letter:pt-1 [&>p:first-of-type]:first-letter:font-serif [&>p:first-of-type]:first-letter:text-[3.5rem] [&>p:first-of-type]:first-letter:font-bold [&>p:first-of-type]:first-letter:leading-[0.82] [&>p:first-of-type]:first-letter:text-[var(--accent-crimson)]"
@@ -511,6 +610,14 @@ const scholarMeta = {
             </button>
             <button
               type="button"
+              id="download-ris-btn"
+              data-ris-filename={`${bibtexKey}.ris`}
+              class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              ↓ .ris İndir
+            </button>
+            <button
+              type="button"
               id="copy-citation-btn"
               class="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
             >
@@ -558,6 +665,21 @@ const scholarMeta = {
       <!-- Sticky Right Rail -->
       <aside data-article-sidebar class="lg:col-span-4 no-print">
         <div class="sticky top-22 space-y-6">
+          <!-- Live Reading Telemetry Strip -->
+          <div
+            id="article-read-status-box"
+            data-total-minutes={String(readingTime.minutes)}
+            data-article-slug={article.id}
+            class="flex items-center justify-between gap-2 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2.5"
+          >
+            <span id="article-read-status-label" class="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">
+              ~{readingTime.minutes} dk okuma kaldı
+            </span>
+            <span id="article-read-pct" class="font-mono text-[11px] font-bold tabular-nums text-[var(--accent-crimson)]">
+              %0
+            </span>
+          </div>
+
           <TableOfContents headings={headings} />
 
           <!-- Share & Print Actions -->
@@ -848,31 +970,137 @@ const scholarMeta = {
       <img id="lightbox-img" src="" alt="" class="max-h-[75vh] max-w-full object-contain" />
     </div>
   </dialog>
+
+  <!-- Floating Inline Glossary Card Popover -->
+  <div
+    id="hunor-glossary-popover"
+    role="dialog"
+    aria-label="Kavram kartı"
+    hidden
+    class="fixed z-50 w-[min(92vw,24rem)] rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-4 shadow-2xl no-print"
+  >
+    <div class="flex items-start justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
+      <div class="min-w-0">
+        <p id="gp-category" class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-crimson)]"></p>
+        <h3 id="gp-term" class="mt-0.5 font-serif text-lg font-bold leading-snug text-[var(--ink-primary)]"></h3>
+        <p id="gp-sub" class="font-mono text-[11px] italic text-[var(--ink-muted)]"></p>
+      </div>
+      <button
+        type="button"
+        id="gp-close"
+        aria-label="Kavram kartını kapat"
+        class="shrink-0 cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] px-2 py-0.5 font-mono text-xs text-[var(--ink-muted)] hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+      >
+        ✕
+      </button>
+    </div>
+    <p id="gp-def" class="mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]"></p>
+    <div class="mt-2.5 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/70 px-2.5 py-2">
+      <p class="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+        Klinik / Laboratuvar Notu
+      </p>
+      <p id="gp-note" class="mt-0.5 text-[11px] leading-relaxed text-[var(--ink-secondary)]"></p>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-[11px]">
+      <a id="gp-glossary-link" href={withBase('/sozluk')} class="font-semibold text-[var(--accent-crimson)] hover:underline">
+        Sözlükte Aç →
+      </a>
+      <a id="gp-brain-link" href={withBase('/beyin-haritasi')} class="hidden font-semibold text-[var(--accent-navy)] hover:underline">
+        3D Beyinde Gör →
+      </a>
+    </div>
+  </div>
+
+  <script type="application/json" id="hunor-glossary-payload" set:html={serializedGlossary} />
 </BaseLayout>
 
 <script is:inline>
   (function () {
-    // 1. Reading progress bar
+    // 1. Reading progress bar, remaining time & completion tracking
     var progressBar = document.getElementById('reading-progress');
     var articleEl = document.getElementById('article-content');
+    var statusBox = document.getElementById('article-read-status-box');
+    var statusLabel = document.getElementById('article-read-status-label');
+    var statusPct = document.getElementById('article-read-pct');
+    var totalMinutes = statusBox ? parseInt(statusBox.getAttribute('data-total-minutes') || '5', 10) || 5 : 5;
+    var activeArticleSlug = statusBox ? statusBox.getAttribute('data-article-slug') || '' : '';
+    var hasMarkedCompleted = false;
+
+    try {
+      var initHist = JSON.parse(localStorage.getItem('hunor-read-articles') || '[]');
+      if (Array.isArray(initHist) && activeArticleSlug) {
+        var existingRec = initHist.find(function (item) {
+          return item && item.slug === activeArticleSlug;
+        });
+        if (existingRec && existingRec.completed === true) {
+          hasMarkedCompleted = true;
+        }
+      }
+    } catch (e) {}
+
+    function renderReadTelemetry(pct) {
+      var rounded = Math.round(pct);
+      if (statusPct) statusPct.textContent = '%' + rounded;
+      if (statusLabel) {
+        if (hasMarkedCompleted || rounded >= 82) {
+          statusLabel.textContent = '✓ Okuma Tamamlandı';
+          statusLabel.classList.add('text-emerald-700', 'dark:text-emerald-400');
+        } else {
+          var rem = Math.max(1, Math.ceil(totalMinutes * (1 - pct / 100)));
+          statusLabel.textContent = '~' + rem + ' dk okuma kaldı';
+          statusLabel.classList.remove('text-emerald-700', 'dark:text-emerald-400');
+        }
+      }
+    }
+
+    function markArticleCompleted() {
+      if (hasMarkedCompleted || !activeArticleSlug) return;
+      hasMarkedCompleted = true;
+      try {
+        var rawH = localStorage.getItem('hunor-read-articles');
+        var list = rawH ? JSON.parse(rawH) : [];
+        if (!Array.isArray(list)) list = [];
+        var idx = list.findIndex(function (item) {
+          return item && item.slug === activeArticleSlug;
+        });
+        if (idx >= 0) {
+          list[idx].completed = true;
+          list[idx].readAt = new Date().toISOString();
+        } else {
+          list.unshift({
+            slug: activeArticleSlug,
+            readAt: new Date().toISOString(),
+            completed: true,
+          });
+        }
+        localStorage.setItem('hunor-read-articles', JSON.stringify(list));
+        window.dispatchEvent(new CustomEvent('hunor:reading-changed', { detail: { slug: activeArticleSlug, completed: true } }));
+      } catch (e) {}
+      if (window.hunorToast) window.hunorToast('Makale tamamlandı olarak işaretlendi ✓');
+    }
 
     function updateProgress() {
-      if (!progressBar) return;
       var scrollTop = window.scrollY || document.documentElement.scrollTop;
       var targetHeight = articleEl
         ? articleEl.offsetTop + articleEl.offsetHeight - window.innerHeight * 0.4
         : document.documentElement.scrollHeight - window.innerHeight;
       var total = Math.max(1, targetHeight);
       var pct = Math.min(100, Math.max(0, (scrollTop / total) * 100));
-      progressBar.style.width = pct.toFixed(2) + '%';
+      if (progressBar) progressBar.style.width = pct.toFixed(2) + '%';
+      if (pct >= 82 && !hasMarkedCompleted) {
+        markArticleCompleted();
+      }
+      renderReadTelemetry(pct);
     }
 
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress, { passive: true });
     updateProgress();
 
-    // 2. Reader Font Scale & Focus Mode
+    // 2. Reader Font Scale, Font Family, Glossary Hints & Focus Mode
     var scale = 1.0;
+    var fontFamily = 'serif';
+    var glossaryHints = true;
     try {
       var savedPrefs = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
       var savedScale = typeof savedPrefs.scale === 'number'
@@ -883,19 +1111,31 @@ const scholarMeta = {
       if (savedScale !== null) {
         scale = Math.max(0.85, Math.min(1.3, savedScale));
       }
+      if (savedPrefs.fontFamily === 'sans') {
+        fontFamily = 'sans';
+      }
+      if (savedPrefs.glossaryHints === false) {
+        glossaryHints = false;
+      }
       if (savedPrefs.focus === true) {
         document.documentElement.classList.add('reading-focus');
       }
     } catch (e) {}
 
+    function saveReaderPref(patch) {
+      try {
+        var cur = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
+        Object.keys(patch).forEach(function (k) {
+          cur[k] = patch[k];
+        });
+        localStorage.setItem('hunor-reader-prefs', JSON.stringify(cur));
+      } catch (e) {}
+    }
+
     function applyFontScale(next) {
       scale = Math.max(0.85, Math.min(1.3, Math.round(next * 100) / 100));
       document.documentElement.style.setProperty('--reader-font-scale', String(scale));
-      try {
-        var cur = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
-        cur.scale = scale;
-        localStorage.setItem('hunor-reader-prefs', JSON.stringify(cur));
-      } catch (e) {}
+      saveReaderPref({ scale: scale });
     }
     applyFontScale(scale);
 
@@ -903,10 +1143,52 @@ const scholarMeta = {
     var resetFontBtn = document.getElementById('font-reset-btn');
     var incBtn = document.getElementById('font-inc-btn');
     var focusBtn = document.getElementById('focus-mode-btn');
+    var fontFamilyBtn = document.getElementById('font-family-btn');
+    var glossaryHintsBtn = document.getElementById('glossary-hints-btn');
 
     if (decBtn) decBtn.addEventListener('click', function () { applyFontScale(scale - 0.1); });
     if (resetFontBtn) resetFontBtn.addEventListener('click', function () { applyFontScale(1.0); });
     if (incBtn) incBtn.addEventListener('click', function () { applyFontScale(scale + 0.1); });
+
+    function applyFontFamily(nextFamily) {
+      fontFamily = nextFamily === 'sans' ? 'sans' : 'serif';
+      if (fontFamily === 'sans') {
+        document.documentElement.setAttribute('data-reader-font', 'sans');
+      } else {
+        document.documentElement.removeAttribute('data-reader-font');
+      }
+      if (fontFamilyBtn) {
+        fontFamilyBtn.setAttribute('aria-pressed', fontFamily === 'sans' ? 'true' : 'false');
+        fontFamilyBtn.textContent = fontFamily === 'sans' ? 'Sans' : 'Serif';
+        fontFamilyBtn.classList.toggle('!border-[var(--ink-primary)]', fontFamily === 'sans');
+        fontFamilyBtn.classList.toggle('!text-[var(--ink-primary)]', fontFamily === 'sans');
+      }
+      saveReaderPref({ fontFamily: fontFamily });
+    }
+    applyFontFamily(fontFamily);
+
+    if (fontFamilyBtn) {
+      fontFamilyBtn.addEventListener('click', function () {
+        applyFontFamily(fontFamily === 'serif' ? 'sans' : 'serif');
+      });
+    }
+
+    function applyGlossaryHints(enabled) {
+      glossaryHints = Boolean(enabled);
+      document.documentElement.classList.toggle('glossary-hints-off', !glossaryHints);
+      if (glossaryHintsBtn) {
+        glossaryHintsBtn.setAttribute('aria-pressed', glossaryHints ? 'true' : 'false');
+        glossaryHintsBtn.textContent = glossaryHints ? 'Kavramlar: Açık' : 'Kavramlar: Kapalı';
+      }
+      saveReaderPref({ glossaryHints: glossaryHints });
+    }
+    applyGlossaryHints(glossaryHints);
+
+    if (glossaryHintsBtn) {
+      glossaryHintsBtn.addEventListener('click', function () {
+        applyGlossaryHints(!glossaryHints);
+      });
+    }
 
     function syncFocusBtn() {
       if (!focusBtn) return;
@@ -922,14 +1204,21 @@ const scholarMeta = {
       focusBtn.addEventListener('click', function () {
         var nextFocus = !document.documentElement.classList.contains('reading-focus');
         document.documentElement.classList.toggle('reading-focus', nextFocus);
-        try {
-          var cur = JSON.parse(localStorage.getItem('hunor-reader-prefs') || '{}');
-          cur.focus = nextFocus;
-          localStorage.setItem('hunor-reader-prefs', JSON.stringify(cur));
-        } catch (e) {}
+        saveReaderPref({ focus: nextFocus });
         syncFocusBtn();
       });
     }
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      var isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable);
+      if (isEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) return;
+      if (e.key.toLowerCase() === 'f' && focusBtn) {
+        e.preventDefault();
+        focusBtn.click();
+      }
+    });
 
     // 3. Bookmark button sync (shared localStorage 'hunor-bookmarks' + event)
     function readBookmarks() {
@@ -990,6 +1279,7 @@ const scholarMeta = {
     var copyCitBtn = document.getElementById('copy-citation-btn');
     var copyCitLabel = document.getElementById('copy-citation-label');
     var downloadBibBtn = document.getElementById('download-bib-btn');
+    var downloadRisBtn = document.getElementById('download-ris-btn');
     var activeFormat = 'apa';
 
     tabButtons.forEach(function (btn) {
@@ -1012,13 +1302,32 @@ const scholarMeta = {
 
     function copyText(text, labelEl, defaultLabel) {
       if (!text) return;
+      function onCopied() {
+        labelEl.textContent = 'Kopyalandı ✓';
+        if (window.hunorToast) window.hunorToast('Panoya kopyalandı.');
+        setTimeout(function () {
+          labelEl.textContent = defaultLabel;
+        }, 2000);
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          labelEl.textContent = 'Kopyalandı ✓';
-          setTimeout(function () {
-            labelEl.textContent = defaultLabel;
-          }, 2000);
+        navigator.clipboard.writeText(text).then(onCopied).catch(function () {
+          fallbackCopy();
         });
+      } else {
+        fallbackCopy();
+      }
+      function fallbackCopy() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onCopied();
+        } catch (e) {}
       }
     }
 
@@ -1034,19 +1343,33 @@ const scholarMeta = {
       });
     }
 
+    function downloadTextFile(content, filename, mimeType) {
+      var blob = new Blob([content], { type: mimeType });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     if (downloadBibBtn && bibEl) {
       downloadBibBtn.addEventListener('click', function () {
         var content = bibEl.textContent || '';
         var filename = downloadBibBtn.getAttribute('data-bib-filename') || 'citation.bib';
-        var blob = new Blob([content], { type: 'application/x-bibtex;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        downloadTextFile(content, filename, 'application/x-bibtex;charset=utf-8');
+        if (window.hunorToast) window.hunorToast(filename + ' indirildi.');
+      });
+    }
+
+    if (downloadRisBtn && risEl) {
+      downloadRisBtn.addEventListener('click', function () {
+        var content = risEl.textContent || '';
+        var filename = downloadRisBtn.getAttribute('data-ris-filename') || 'citation.ris';
+        downloadTextFile(content, filename, 'application/x-research-info-systems;charset=utf-8');
+        if (window.hunorToast) window.hunorToast(filename + ' indirildi.');
       });
     }
 
@@ -1129,7 +1452,7 @@ const scholarMeta = {
       });
     }
 
-    // 8. Record article visit in reader history ('hunor-read-articles')
+    // 8. Record article visit in reader history ('hunor-read-articles') preserving completion state
     try {
       var bmEl = document.querySelector('[data-bookmark-btn][data-article-id]');
       var currentSlug = bmEl ? bmEl.getAttribute('data-article-id') : null;
@@ -1137,13 +1460,17 @@ const scholarMeta = {
         var rawHist = localStorage.getItem('hunor-read-articles');
         var hist = rawHist ? JSON.parse(rawHist) : [];
         if (!Array.isArray(hist)) hist = [];
+        var prevItem = hist.find(function (item) {
+          return item && item.slug === currentSlug;
+        });
+        var wasCompleted = Boolean(prevItem && prevItem.completed === true) || hasMarkedCompleted;
         hist = hist.filter(function (item) {
           return item && item.slug !== currentSlug;
         });
         hist.unshift({
           slug: currentSlug,
           readAt: new Date().toISOString(),
-          completed: false,
+          completed: wasCompleted,
         });
         if (hist.length > 100) hist = hist.slice(0, 100);
         localStorage.setItem('hunor-read-articles', JSON.stringify(hist));
@@ -1427,6 +1754,172 @@ const scholarMeta = {
         }
         hideSelectionPopover();
         if (window.getSelection) window.getSelection().removeAllRanges();
+      });
+    }
+
+    // 12. Automatic Inline Glossary Highlighter & Concept Popover
+    var glossaryPayloadEl = document.getElementById('hunor-glossary-payload');
+    var glossaryPop = document.getElementById('hunor-glossary-popover');
+    if (glossaryPayloadEl && glossaryPop && contentRoot) {
+      var gpCat = document.getElementById('gp-category');
+      var gpTerm = document.getElementById('gp-term');
+      var gpSub = document.getElementById('gp-sub');
+      var gpDef = document.getElementById('gp-def');
+      var gpNote = document.getElementById('gp-note');
+      var gpGlossaryLink = document.getElementById('gp-glossary-link');
+      var gpBrainLink = document.getElementById('gp-brain-link');
+      var gpClose = document.getElementById('gp-close');
+
+      var glossaryList = [];
+      try {
+        glossaryList = JSON.parse(glossaryPayloadEl.textContent || '[]');
+      } catch (e) {}
+
+      var glossaryMap = {};
+      var matchEntries = [];
+      glossaryList.forEach(function (item) {
+        if (!item || !item.id || !item.term) return;
+        glossaryMap[item.id] = item;
+        var base = item.term.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+        if (base.length >= 5) {
+          matchEntries.push({ id: item.id, phrase: base });
+        }
+      });
+
+      matchEntries.sort(function (a, b) {
+        return b.phrase.length - a.phrase.length;
+      });
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      var matchedIds = {};
+      var totalAnnotated = 0;
+      var MAX_ANNOTATED = 18;
+      var paragraphs = Array.from(contentRoot.querySelectorAll('p'));
+
+      paragraphs.forEach(function (p) {
+        if (totalAnnotated >= MAX_ANNOTATED) return;
+        var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (node) {
+            if (!node.nodeValue || node.nodeValue.trim().length < 5) return NodeFilter.FILTER_REJECT;
+            var parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (parent.closest('a, code, pre, button, script, style, .katex, .katex-display, [data-glossary-inline]')) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+
+        var textNodes = [];
+        var curNode;
+        while ((curNode = walker.nextNode())) {
+          textNodes.push(curNode);
+        }
+
+        textNodes.forEach(function (tNode) {
+          if (totalAnnotated >= MAX_ANNOTATED || !tNode.parentNode) return;
+          var txt = tNode.nodeValue || '';
+          var lowerTxt = txt.toLocaleLowerCase('tr-TR');
+
+          for (var i = 0; i < matchEntries.length; i++) {
+            if (totalAnnotated >= MAX_ANNOTATED) break;
+            var entry = matchEntries[i];
+            if (matchedIds[entry.id]) continue;
+            var lowerPhrase = entry.phrase.toLocaleLowerCase('tr-TR');
+            var pos = lowerTxt.indexOf(lowerPhrase);
+            if (pos === -1) continue;
+
+            var re = new RegExp('(^|[^\\p{L}\\p{N}])(' + escapeRegExp(entry.phrase) + ')(?=[^\\p{L}\\p{N}]|$)', 'iu');
+            var m = re.exec(txt);
+            if (!m) continue;
+
+            var matchStart = m.index + m[1].length;
+            var matchedText = m[2];
+            var matchEnd = matchStart + matchedText.length;
+
+            var frag = document.createDocumentFragment();
+            if (matchStart > 0) {
+              frag.appendChild(document.createTextNode(txt.slice(0, matchStart)));
+            }
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'glossary-inline-term';
+            btn.setAttribute('data-glossary-inline', entry.id);
+            btn.textContent = matchedText;
+            frag.appendChild(btn);
+            if (matchEnd < txt.length) {
+              frag.appendChild(document.createTextNode(txt.slice(matchEnd)));
+            }
+
+            tNode.parentNode.replaceChild(frag, tNode);
+            matchedIds[entry.id] = true;
+            totalAnnotated += 1;
+            break;
+          }
+        });
+      });
+
+      function closeGlossaryPop() {
+        glossaryPop.hidden = true;
+      }
+
+      function openGlossaryPop(termId, anchorEl) {
+        var item = glossaryMap[termId];
+        if (!item) return;
+        if (gpCat) gpCat.textContent = item.category;
+        if (gpTerm) gpTerm.textContent = item.term;
+        if (gpSub) {
+          gpSub.textContent = item.latinOrSymbol
+            ? item.englishTerm + ' · ' + item.latinOrSymbol
+            : item.englishTerm;
+        }
+        if (gpDef) gpDef.textContent = item.definition;
+        if (gpNote) gpNote.textContent = item.clinicalOrLabNote;
+        if (gpGlossaryLink) gpGlossaryLink.setAttribute('href', item.glossaryUrl);
+        if (gpBrainLink) {
+          if (item.brainUrl) {
+            gpBrainLink.setAttribute('href', item.brainUrl);
+            gpBrainLink.classList.remove('hidden');
+          } else {
+            gpBrainLink.classList.add('hidden');
+          }
+        }
+
+        glossaryPop.hidden = false;
+        var rect = anchorEl.getBoundingClientRect();
+        var popW = glossaryPop.offsetWidth || 360;
+        var popH = glossaryPop.offsetHeight || 240;
+        var left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
+        var top = rect.bottom + 10;
+        if (top + popH > window.innerHeight - 12) {
+          top = Math.max(12, rect.top - popH - 10);
+        }
+        glossaryPop.style.left = left + 'px';
+        glossaryPop.style.top = top + 'px';
+      }
+
+      contentRoot.addEventListener('click', function (e) {
+        var t = e.target;
+        var termBtn = t && t.closest ? t.closest('[data-glossary-inline]') : null;
+        if (!termBtn || document.documentElement.classList.contains('glossary-hints-off')) return;
+        e.stopPropagation();
+        var tid = termBtn.getAttribute('data-glossary-inline') || '';
+        openGlossaryPop(tid, termBtn);
+      });
+
+      if (gpClose) gpClose.addEventListener('click', closeGlossaryPop);
+      document.addEventListener('click', function (e) {
+        if (!glossaryPop.hidden && !glossaryPop.contains(e.target)) {
+          closeGlossaryPop();
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !glossaryPop.hidden) {
+          closeGlossaryPop();
+        }
       });
     }
   })();

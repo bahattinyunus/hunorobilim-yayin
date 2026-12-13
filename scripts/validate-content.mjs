@@ -778,12 +778,57 @@ function validateIcymi(articleStems) {
   return files.length;
 }
 
+function validateDataCrossLinks(articleStems) {
+  let verifiedCount = 0;
+
+  const glossaryPath = path.join(ROOT_DIR, 'src', 'data', 'glossary.ts');
+  if (fs.existsSync(glossaryPath)) {
+    const raw = fs.readFileSync(glossaryPath, 'utf8');
+    const arrayBlockRegex = /relatedArticleSlugs\s*:\s*\[([\s\S]*?)\]/g;
+    let blockMatch;
+    while ((blockMatch = arrayBlockRegex.exec(raw)) !== null) {
+      const slugRegex = /['"]([a-z0-9-]+)['"]/g;
+      let slugMatch;
+      while ((slugMatch = slugRegex.exec(blockMatch[1])) !== null) {
+        const slug = slugMatch[1];
+        verifiedCount += 1;
+        if (!articleStems.has(slug)) {
+          addError(
+            'src/data/glossary.ts',
+            `relatedArticleSlugs içinde yer alan "${slug}" makalesi content/articles/ altında bulunamadı.`
+          );
+        }
+      }
+    }
+  }
+
+  const flashcardsPath = path.join(ROOT_DIR, 'src', 'data', 'flashcards.ts');
+  if (fs.existsSync(flashcardsPath)) {
+    const raw = fs.readFileSync(flashcardsPath, 'utf8');
+    const slugRegex = /relatedSlug\s*:\s*['"]([a-z0-9-]+)['"]/g;
+    let match;
+    while ((match = slugRegex.exec(raw)) !== null) {
+      const slug = match[1];
+      verifiedCount += 1;
+      if (!articleStems.has(slug)) {
+        addError(
+          'src/data/flashcards.ts',
+          `relatedSlug "${slug}" için content/articles/${slug}.mdx makalesi bulunamadı.`
+        );
+      }
+    }
+  }
+
+  return verifiedCount;
+}
+
 function main() {
   const authorIds = validateAuthors();
   const eventCount = validateEvents();
   const { count: articleCount, articleStems } = validateArticles(authorIds);
   const interviewCount = validateInterviews();
   const icymiCount = validateIcymi(articleStems);
+  const crossLinkCount = validateDataCrossLinks(articleStems);
 
   if (errors.length > 0) {
     console.error(`\n❌ İçerik doğrulama başarısız oldu (${errors.length} hata bulundu):\n`);
@@ -795,7 +840,7 @@ function main() {
   }
 
   console.log(
-    `\n✅ Tüm içerikler doğrulandı: ${articleCount} makale, ${authorIds.size} yazar, ${eventCount} etkinlik, ${interviewCount} söyleşi, ${icymiCount} ICYMI özeti sorunsuz.\n`
+    `\n✅ Tüm içerikler doğrulandı: ${articleCount} makale, ${authorIds.size} yazar, ${eventCount} etkinlik, ${interviewCount} söyleşi, ${icymiCount} ICYMI özeti ve ${crossLinkCount} çapraz makale bağlantısı sorunsuz.\n`
   );
   process.exit(0);
 }

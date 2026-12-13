@@ -320,6 +320,49 @@ html.reading-focus #article-content {
   margin-inline: auto;
 }
 
+html[data-reader-font='sans'] .prose-hunor {
+  font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+}
+
+.glossary-inline-term {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--accent-crimson);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.glossary-inline-term:hover,
+.glossary-inline-term:focus-visible {
+  background-color: rgba(139, 0, 0, 0.1);
+  color: var(--accent-crimson);
+  outline: none;
+}
+
+.dark .glossary-inline-term:hover,
+.dark .glossary-inline-term:focus-visible {
+  background-color: rgba(224, 82, 82, 0.18);
+}
+
+html.glossary-hints-off .glossary-inline-term {
+  text-decoration: none;
+  cursor: text;
+  pointer-events: none;
+}
+
+html.writer-zen header,
+html.writer-zen footer {
+  display: none !important;
+}
+
 dialog.hunor-lightbox {
   max-width: min(92vw, 72rem);
   max-height: 90vh;

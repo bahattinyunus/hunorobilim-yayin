@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import { getReadingTime } from '../../utils/readingTime';
+import { EDITORIAL_SERIES } from '../../data/seriesAndPillars';
 
 export async function getStaticPaths() {
   const publishedArticles = await getCollection('articles', ({ data }) => !data.draft);
@@ -74,6 +75,35 @@ const relatedArticles = allPublishedArticles
     authors: resolveAuthors(candidate),
     readingTime: getReadingTime(candidate.body ?? '').text,
   }));
+
+let seriesContext: {
+  id: string;
+  title: string;
+  tagline: string;
+  currentIndex: number;
+  articles: { id: string; title: string; isCurrent: boolean }[];
+} | null = null;
+
+if (entry.data.series) {
+  const seriesMeta = EDITORIAL_SERIES.find((s) => s.title === entry.data.series);
+  const seriesArticles = allPublishedArticles
+    .filter((a) => a.data.series === entry.data.series)
+    .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+  const idx = seriesArticles.findIndex((a) => a.id === entry.id);
+  if (seriesArticles.length > 0 && idx >= 0) {
+    seriesContext = {
+      id: seriesMeta?.id ?? 'seriler',
+      title: entry.data.series,
+      tagline: seriesMeta?.tagline ?? 'HÜNÖR Yayın Tematik Dizisi',
+      currentIndex: idx + 1,
+      articles: seriesArticles.map((a) => ({
+        id: a.id,
+        title: a.data.title,
+        isCurrent: a.id === entry.id,
+      })),
+    };
+  }
+}
 ---
 
 <ArticleLayout
@@ -84,6 +114,7 @@ const relatedArticles = allPublishedArticles
   relatedArticles={relatedArticles}
   prevArticle={prevArticle}
   nextArticle={nextArticle}
+  seriesContext={seriesContext}
 >
   <Content />
 </ArticleLayout>

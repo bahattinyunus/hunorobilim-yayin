@@ -131,6 +131,15 @@ const featuredCategory = featuredArticle ? getCategoryMeta(featuredArticle.data.
 
 const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % GLOSSARY_TERMS.length;
 const dailyTerm = GLOSSARY_TERMS[dayIndex];
+
+const homeArticlesMeta = publishedArticles.map((a) => ({
+  id: a.id,
+  title: a.data.title,
+  category: getCategoryMeta(a.data.category).shortName,
+  readingTime: readingTimeMap.get(a.id) ?? '5 dk okuma',
+  url: withBase(`/makaleler/${a.id}`),
+}));
+const serializedHomeMeta = JSON.stringify(homeArticlesMeta).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
@@ -151,6 +160,54 @@ const dailyTerm = GLOSSARY_TERMS[dayIndex];
       <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
         {publishedArticles.length} Makale · {authors.length} Yazar · {GLOSSARY_TERMS.length} Terim · {BRAIN_REGIONS.length} 3D Bölge
       </p>
+    </div>
+  </section>
+
+  <!-- Returning-Reader Continuity Strip (Hidden for first-time guests) -->
+  <section
+    id="home-continue-strip"
+    aria-label="Okumaya devam et"
+    class="hidden border-b border-[var(--rule-hairline)] bg-[var(--surface-elevated)]"
+  >
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+      <div class="flex min-w-0 flex-1 items-center gap-2.5">
+        <span class="shrink-0 rounded-[2px] border border-[var(--accent-crimson)]/40 bg-[var(--accent-crimson)]/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-crimson)]">
+          Kaldığınız Yerden
+        </span>
+        <a
+          id="home-continue-link"
+          href={withBase('/makaleler')}
+          class="truncate font-serif text-sm font-bold text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-crimson)]"
+        >
+          Okumaya devam edin
+        </a>
+        <span id="home-continue-meta" class="hidden shrink-0 font-mono text-[11px] text-[var(--ink-muted)] md:inline"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+        <span id="home-stat-read" class="rounded-[2px] bg-[var(--surface-subtle)] px-2 py-0.5 text-[var(--ink-secondary)]">
+          0 okundu
+        </span>
+        <a
+          href={withBase('/makaleler?kaydedilenler=1')}
+          id="home-stat-saved"
+          class="rounded-[2px] bg-[var(--surface-subtle)] px-2 py-0.5 text-[var(--ink-secondary)] hover:text-[var(--accent-crimson)]"
+        >
+          0 kayıtlı
+        </a>
+        <a
+          href={withBase('/flashcards')}
+          id="home-stat-srs"
+          class="hidden rounded-[2px] border border-[var(--accent-crimson)]/35 bg-[var(--accent-crimson)]/10 px-2 py-0.5 font-semibold text-[var(--accent-crimson)] hover:underline"
+        >
+          Tekrar bekliyor
+        </a>
+        <a
+          href={withBase('/uye-paneli')}
+          class="font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+        >
+          Çalışma Masası →
+        </a>
+      </div>
     </div>
   </section>
 
@@ -611,4 +668,80 @@ const dailyTerm = GLOSSARY_TERMS[dayIndex];
       </article>
     </div>
   </section>
+
+  <script type="application/json" id="home-articles-meta" set:html={serializedHomeMeta} />
+  <script is:inline>
+    (function () {
+      var strip = document.getElementById('home-continue-strip');
+      var metaEl = document.getElementById('home-articles-meta');
+      if (!strip || !metaEl) return;
+      try {
+        var articles = JSON.parse(metaEl.textContent || '[]');
+        var articleMap = {};
+        articles.forEach(function (a) {
+          articleMap[a.id] = a;
+        });
+
+        var histRaw = localStorage.getItem('hunor-read-articles');
+        var hist = histRaw ? JSON.parse(histRaw) : [];
+        if (!Array.isArray(hist)) hist = [];
+
+        var bmRaw = localStorage.getItem('hunor-bookmarks');
+        var bookmarks = bmRaw ? JSON.parse(bmRaw) : [];
+        if (!Array.isArray(bookmarks)) bookmarks = [];
+
+        var srsRaw = localStorage.getItem('hunor-flashcards-srs');
+        var srsMap = srsRaw ? JSON.parse(srsRaw) : {};
+        var srsKeys = srsMap && typeof srsMap === 'object' ? Object.keys(srsMap) : [];
+        var nowMs = Date.now();
+        var dueCount = srsKeys.filter(function (k) {
+          return srsMap[k] && srsMap[k].nextReviewAt && Date.parse(srsMap[k].nextReviewAt) <= nowMs;
+        }).length;
+
+        if (hist.length === 0 && bookmarks.length === 0 && dueCount === 0) return;
+
+        var unfinished = hist.find(function (h) {
+          return h && !h.completed && articleMap[h.slug];
+        });
+        var fallbackItem = hist.find(function (h) {
+          return h && articleMap[h.slug];
+        });
+        var bmSlug = bookmarks.find(function (id) {
+          return Boolean(articleMap[id]);
+        });
+        var target = unfinished
+          ? articleMap[unfinished.slug]
+          : fallbackItem
+            ? articleMap[fallbackItem.slug]
+            : bmSlug
+              ? articleMap[bmSlug]
+              : articles[0];
+
+        if (!target) return;
+
+        var linkEl = document.getElementById('home-continue-link');
+        var subEl = document.getElementById('home-continue-meta');
+        var readEl = document.getElementById('home-stat-read');
+        var savedEl = document.getElementById('home-stat-saved');
+        var srsEl = document.getElementById('home-stat-srs');
+
+        if (linkEl) {
+          linkEl.setAttribute('href', target.url);
+          linkEl.textContent = target.title;
+        }
+        if (subEl) subEl.textContent = '· ' + target.category + ' · ' + target.readingTime;
+        if (readEl) {
+          var completedCnt = hist.filter(function (h) { return h && h.completed; }).length;
+          readEl.textContent = completedCnt + ' tamamlandı';
+        }
+        if (savedEl) savedEl.textContent = bookmarks.length + ' kayıtlı';
+        if (srsEl && dueCount > 0) {
+          srsEl.textContent = dueCount + ' kart tekrar bekliyor';
+          srsEl.classList.remove('hidden');
+        }
+
+        strip.classList.remove('hidden');
+      } catch (e) {}
+    })();
+  </script>
 </BaseLayout>

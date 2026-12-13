@@ -2228,6 +2228,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
         localStorage.removeItem(STORAGE_KEYS.READ_ARTICLES);
         localStorage.removeItem(STORAGE_KEYS.ARTICLE_NOTES);
         localStorage.removeItem(STORAGE_KEYS.FLASHCARDS_MASTERED);
+        localStorage.removeItem(STORAGE_KEYS.FLASHCARDS_SRS);
         localStorage.removeItem(STORAGE_KEYS.READER_PREFS);
         window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.BOOKMARKS_CHANGED));
         window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.MEMBER_CHANGED));
@@ -2278,6 +2279,7 @@ const categoriesPayload = CATEGORIES.map((c) => ({
           readArticles: getReadHistory(),
           notes: getNotes(),
           flashcardsMastered: getFlashcardsMastered(),
+          flashcardsSrs: readJSON(STORAGE_KEYS.FLASHCARDS_SRS, {}),
           readerPrefs: readJSON(STORAGE_KEYS.READER_PREFS, {}),
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2333,6 +2335,9 @@ const categoriesPayload = CATEGORIES.map((c) => ({
                 STORAGE_KEYS.FLASHCARDS_MASTERED,
                 parsed.flashcardsMastered.filter((x: unknown): x is string => typeof x === 'string')
               );
+            }
+            if (parsed.flashcardsSrs && typeof parsed.flashcardsSrs === 'object' && !Array.isArray(parsed.flashcardsSrs)) {
+              writeJSON(STORAGE_KEYS.FLASHCARDS_SRS, parsed.flashcardsSrs);
             }
             if (parsed.readerPrefs && typeof parsed.readerPrefs === 'object') {
               writeJSON(STORAGE_KEYS.READER_PREFS, parsed.readerPrefs);

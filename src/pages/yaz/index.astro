@@ -15,15 +15,45 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
   <!-- Top Sticky Writer Bar (Medium-style) -->
   <div class="sticky top-16 z-30 border-b border-[var(--rule-hairline)] bg-[var(--surface-page)]/95 backdrop-blur-xs no-print">
     <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
         <span class="kicker">Yazar Stüdyosu</span>
         <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-        <span id="w-autosave-label" class="font-mono text-[11px] text-[var(--ink-muted)]">
+        <span
+          id="w-readiness-pill"
+          class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--ink-secondary)]"
+        >
+          0/5 Hazır
+        </span>
+        <span id="w-autosave-label" class="hidden font-mono text-[11px] text-[var(--ink-muted)] sm:inline">
           Taslak tarayıcınızda otomatik saklanır
         </span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="w-drafts-toggle"
+          aria-expanded="false"
+          class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          Taslaklarım (1)
+        </button>
+
+        <label class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]">
+          MDX İçe Aktar
+          <input type="file" id="w-import-file" accept=".md,.mdx,.txt" class="hidden" />
+        </label>
+
+        <button
+          type="button"
+          id="w-zen-toggle"
+          aria-pressed="false"
+          title="Dikkat dağıtmayan tam ekran yazma modu (ESC ile çıkılır)"
+          class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+        >
+          Zen Modu
+        </button>
+
         <div class="inline-flex rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] p-0.5 font-mono text-[11px]">
           <button
             type="button"
@@ -50,6 +80,25 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
         >
           Yayın Kuruluna Gönder →
         </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Multi-Draft Manager Drawer -->
+    <div id="w-drafts-panel" class="hidden border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)]/75">
+      <div class="mx-auto max-w-4xl px-4 py-3 sm:px-6">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+            Tarayıcıdaki Çalışma Taslakları
+          </p>
+          <button
+            type="button"
+            id="w-new-draft-btn"
+            class="cursor-pointer rounded-[2px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          >
+            + Yeni Taslak
+          </button>
+        </div>
+        <div id="w-drafts-list" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
       </div>
     </div>
   </div>
@@ -156,6 +205,8 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
             <button type="button" data-w-fmt="list" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">• Liste</button>
             <button type="button" data-w-fmt="callout" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Bilgi Kutusu</button>
             <button type="button" data-w-fmt="math" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Formül</button>
+            <button type="button" data-w-fmt="link" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Bağlantı</button>
+            <button type="button" data-w-fmt="figure" class="cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]">Şekil</button>
           </div>
 
           <select
@@ -392,6 +443,24 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
 
     (function () {
       const DRAFT_KEY = 'hunor-writer-studio-draft';
+      const DRAFTS_V2_KEY = 'hunor-writer-drafts-v2';
+
+      interface WriterDraft {
+        id: string;
+        title: string;
+        subtitle: string;
+        body: string;
+        authorName: string;
+        authorEmail: string;
+        category: string;
+        type: string;
+        campus: string;
+        summary: string;
+        tags: string;
+        refs: string;
+        coverPath: string;
+        updatedAt: string;
+      }
 
       const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
       const titleEl = $<HTMLTextAreaElement>('w-title');
@@ -407,40 +476,196 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
       const refsEl = $<HTMLTextAreaElement>('w-references');
       const coverPreview = $<HTMLImageElement>('w-cover-preview');
       const autosaveLabel = $('w-autosave-label');
+      const readinessPill = $('w-readiness-pill');
       const dialog = $<HTMLDialogElement>('w-submit-dialog');
+      const draftsToggle = $('w-drafts-toggle');
+      const draftsPanel = $('w-drafts-panel');
+      const draftsListEl = $('w-drafts-list');
+      const newDraftBtn = $('w-new-draft-btn');
+      const zenToggle = $('w-zen-toggle');
+      const importFileInput = $<HTMLInputElement>('w-import-file');
 
       if (!titleEl || !bodyEl) return;
 
-      // Prefill author info from signed-in member session if available
+      const toast = (msg: string) => {
+        const w = window as unknown as { hunorToast?: (m: string) => void };
+        if (w.hunorToast) w.hunorToast(msg);
+      };
+
+      function createEmptyDraft(): WriterDraft {
+        let defName = '';
+        let defEmail = '';
+        let defCampus = 'Ortak';
+        try {
+          const profRaw = localStorage.getItem('hunor-member-profile');
+          if (profRaw) {
+            const prof = JSON.parse(profRaw);
+            if (prof.name) defName = prof.name;
+            if (prof.email) defEmail = prof.email;
+            if (prof.campus === 'Beytepe' || prof.campus === 'Sıhhiye') defCampus = prof.campus;
+          }
+        } catch {}
+        return {
+          id: `draft-${Date.now()}`,
+          title: '',
+          subtitle: '',
+          body: '',
+          authorName: defName,
+          authorEmail: defEmail,
+          category: categoryEl?.options[0]?.value || 'Bilişsel Nörobilim',
+          type: typeEl?.options[0]?.value || 'Popüler Bilim Yazısı',
+          campus: defCampus,
+          summary: '',
+          tags: '',
+          refs: '',
+          coverPath: coverPreview?.dataset.selectedPath || '/images/articles/hipokampal-bellek-kapak.png',
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      let draftsStore: { activeId: string; items: WriterDraft[] } = { activeId: '', items: [] };
       try {
-        const profRaw = localStorage.getItem('hunor-member-profile');
-        if (profRaw) {
-          const prof = JSON.parse(profRaw);
-          if (prof.name && authorNameEl && !authorNameEl.value) authorNameEl.value = prof.name;
-          if (prof.email && authorEmailEl && !authorEmailEl.value) authorEmailEl.value = prof.email;
-          if (prof.campus && campusEl && (prof.campus === 'Beytepe' || prof.campus === 'Sıhhiye')) {
-            campusEl.value = prof.campus;
+        const rawV2 = localStorage.getItem(DRAFTS_V2_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            draftsStore = parsed;
           }
         }
-      } catch {}
-
-      // Restore local draft
-      try {
-        const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-        if (saved && typeof saved === 'object') {
-          if (saved.title) titleEl.value = saved.title;
-          if (saved.subtitle && subtitleEl) subtitleEl.value = saved.subtitle;
-          if (saved.body) bodyEl.value = saved.body;
-          if (saved.authorName && authorNameEl) authorNameEl.value = saved.authorName;
-          if (saved.authorEmail && authorEmailEl) authorEmailEl.value = saved.authorEmail;
-          if (saved.category && categoryEl) categoryEl.value = saved.category;
-          if (saved.type && typeEl) typeEl.value = saved.type;
-          if (saved.campus && campusEl) campusEl.value = saved.campus;
-          if (saved.summary && summaryEl) summaryEl.value = saved.summary;
-          if (saved.tags && tagsEl) tagsEl.value = saved.tags;
-          if (saved.refs && refsEl) refsEl.value = saved.refs;
+        if (draftsStore.items.length === 0) {
+          const legacyRaw = localStorage.getItem(DRAFT_KEY);
+          const base = createEmptyDraft();
+          if (legacyRaw) {
+            const leg = JSON.parse(legacyRaw);
+            if (leg && typeof leg === 'object') {
+              base.title = leg.title || '';
+              base.subtitle = leg.subtitle || '';
+              base.body = leg.body || '';
+              base.authorName = leg.authorName || base.authorName;
+              base.authorEmail = leg.authorEmail || base.authorEmail;
+              base.category = leg.category || base.category;
+              base.type = leg.type || base.type;
+              base.campus = leg.campus || base.campus;
+              base.summary = leg.summary || '';
+              base.tags = leg.tags || '';
+              base.refs = leg.refs || '';
+            }
+          }
+          draftsStore = { activeId: base.id, items: [base] };
         }
-      } catch {}
+      } catch {
+        const fallback = createEmptyDraft();
+        draftsStore = { activeId: fallback.id, items: [fallback] };
+      }
+
+      function applyCoverSelection(path: string) {
+        if (!coverPreview || !path) return;
+        const prefix = (coverPreview.dataset.basePrefix || '/').replace(/\/$/, '');
+        coverPreview.src = `${prefix}${path}`;
+        coverPreview.dataset.selectedPath = path;
+        document.querySelectorAll('.w-cover-option').forEach((b) => {
+          const match = (b as HTMLElement).dataset.pickCover === path;
+          b.classList.toggle('border-[var(--accent-crimson)]', match);
+          b.classList.toggle('ring-1', match);
+          b.classList.toggle('ring-[var(--accent-crimson)]', match);
+          b.classList.toggle('border-[var(--rule-hairline)]', !match);
+        });
+      }
+
+      function loadDraftIntoForm(draft: WriterDraft) {
+        if (titleEl) titleEl.value = draft.title || '';
+        if (subtitleEl) subtitleEl.value = draft.subtitle || '';
+        if (bodyEl) bodyEl.value = draft.body || '';
+        if (authorNameEl) authorNameEl.value = draft.authorName || '';
+        if (authorEmailEl) authorEmailEl.value = draft.authorEmail || '';
+        if (categoryEl && draft.category) categoryEl.value = draft.category;
+        if (typeEl && draft.type) typeEl.value = draft.type;
+        if (campusEl && draft.campus) campusEl.value = draft.campus;
+        if (summaryEl) summaryEl.value = draft.summary || '';
+        if (tagsEl) tagsEl.value = draft.tags || '';
+        if (refsEl) refsEl.value = draft.refs || '';
+        if (draft.coverPath) applyCoverSelection(draft.coverPath);
+      }
+
+      function snapshotFormToActiveDraft() {
+        const active = draftsStore.items.find((d) => d.id === draftsStore.activeId) ?? draftsStore.items[0];
+        if (!active) return;
+        active.title = titleEl?.value || '';
+        active.subtitle = subtitleEl?.value || '';
+        active.body = bodyEl?.value || '';
+        active.authorName = authorNameEl?.value || '';
+        active.authorEmail = authorEmailEl?.value || '';
+        active.category = categoryEl?.value || '';
+        active.type = typeEl?.value || '';
+        active.campus = campusEl?.value || '';
+        active.summary = summaryEl?.value || '';
+        active.tags = tagsEl?.value || '';
+        active.refs = refsEl?.value || '';
+        active.coverPath = coverPreview?.dataset.selectedPath || active.coverPath;
+        active.updatedAt = new Date().toISOString();
+      }
+
+      function renderDraftsList() {
+        if (draftsToggle) {
+          draftsToggle.textContent = `Taslaklarım (${draftsStore.items.length})`;
+        }
+        if (!draftsListEl) return;
+        draftsListEl.replaceChildren();
+        draftsStore.items.forEach((d) => {
+          const isActive = d.id === draftsStore.activeId;
+          const card = document.createElement('div');
+          card.className = `flex items-center justify-between gap-2 rounded-[3px] border px-3 py-2 text-xs ${
+            isActive
+              ? 'border-[var(--accent-crimson)] bg-[var(--surface-elevated)]'
+              : 'border-[var(--rule-hairline)] bg-[var(--surface-page)]'
+          }`;
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'min-w-0 flex-1 cursor-pointer text-left';
+          const titleLine = document.createElement('p');
+          titleLine.className = 'truncate font-serif font-bold text-[var(--ink-primary)]';
+          titleLine.textContent = d.title.trim() || 'Başlıksız Taslak';
+          const words = d.body.trim() ? d.body.trim().split(/\s+/).filter(Boolean).length : 0;
+          const subLine = document.createElement('p');
+          subLine.className = 'font-mono text-[10px] text-[var(--ink-muted)]';
+          subLine.textContent = `${words} kelime · ${new Date(d.updatedAt).toLocaleDateString('tr-TR')}`;
+          infoBtn.appendChild(titleLine);
+          infoBtn.appendChild(subLine);
+          infoBtn.addEventListener('click', () => {
+            snapshotFormToActiveDraft();
+            draftsStore.activeId = d.id;
+            loadDraftIntoForm(d);
+            updateCountsAndAutosave();
+          });
+          card.appendChild(infoBtn);
+
+          if (draftsStore.items.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.setAttribute('aria-label', 'Taslağı sil');
+            delBtn.className = 'cursor-pointer rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] hover:bg-[var(--accent-crimson)]/10 hover:text-[var(--accent-crimson)]';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', () => {
+              draftsStore.items = draftsStore.items.filter((x) => x.id !== d.id);
+              if (draftsStore.activeId === d.id) {
+                draftsStore.activeId = draftsStore.items[0].id;
+                loadDraftIntoForm(draftsStore.items[0]);
+              }
+              updateCountsAndAutosave();
+            });
+            card.appendChild(delBtn);
+          }
+
+          draftsListEl.appendChild(card);
+        });
+      }
+
+      const initialActive = draftsStore.items.find((d) => d.id === draftsStore.activeId) ?? draftsStore.items[0];
+      if (initialActive) {
+        draftsStore.activeId = initialActive.id;
+        loadDraftIntoForm(initialActive);
+      }
 
       function updateCountsAndAutosave() {
         const text = (bodyEl?.value || '').trim();
@@ -451,7 +676,27 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
         if (wEl) wEl.textContent = `${words} kelime`;
         if (rEl) rEl.textContent = `${mins} dk okuma`;
 
+        // Readiness score (5 checks)
+        const readyChecks = [
+          (titleEl?.value.trim().length || 0) >= 5,
+          words >= 120,
+          (authorNameEl?.value.trim().length || 0) >= 2,
+          (summaryEl?.value.trim().length || 0) >= 20,
+          (tagsEl?.value.trim().length || 0) > 0 || (refsEl?.value.trim().length || 0) > 0,
+        ].filter(Boolean).length;
+        if (readinessPill) {
+          readinessPill.textContent = `${readyChecks}/5 Hazır`;
+          readinessPill.className =
+            readyChecks === 5
+              ? 'rounded-[2px] border border-emerald-700/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-emerald-800 dark:border-emerald-400/40 dark:text-emerald-300'
+              : 'rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--ink-secondary)]';
+        }
+
+        snapshotFormToActiveDraft();
+        renderDraftsList();
+
         try {
+          localStorage.setItem(DRAFTS_V2_KEY, JSON.stringify(draftsStore));
           localStorage.setItem(
             DRAFT_KEY,
             JSON.stringify({
@@ -479,6 +724,89 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
         (el) => el?.addEventListener('input', updateCountsAndAutosave)
       );
       updateCountsAndAutosave();
+
+      draftsToggle?.addEventListener('click', () => {
+        if (!draftsPanel || !draftsToggle) return;
+        const willShow = draftsPanel.classList.contains('hidden');
+        draftsPanel.classList.toggle('hidden', !willShow);
+        draftsToggle.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+      });
+
+      newDraftBtn?.addEventListener('click', () => {
+        snapshotFormToActiveDraft();
+        const fresh = createEmptyDraft();
+        draftsStore.items.unshift(fresh);
+        draftsStore.activeId = fresh.id;
+        loadDraftIntoForm(fresh);
+        updateCountsAndAutosave();
+        toast('Yeni boş taslak oluşturuldu.');
+      });
+
+      function setZenMode(on: boolean) {
+        document.documentElement.classList.toggle('writer-zen', on);
+        if (zenToggle) {
+          zenToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+          zenToggle.textContent = on ? 'Zen Modu: Açık' : 'Zen Modu';
+          zenToggle.classList.toggle('!bg-[var(--ink-primary)]', on);
+          zenToggle.classList.toggle('!text-[var(--surface-page)]', on);
+        }
+      }
+      zenToggle?.addEventListener('click', () => {
+        setZenMode(!document.documentElement.classList.contains('writer-zen'));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.documentElement.classList.contains('writer-zen')) {
+          setZenMode(false);
+        }
+      });
+
+      // Import existing .md / .mdx file
+      importFileInput?.addEventListener('change', (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || '').replace(/\r\n/g, '\n');
+          let bodyText = raw;
+          const fmMatch = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(raw);
+          if (fmMatch) {
+            const yaml = fmMatch[1];
+            bodyText = fmMatch[2].trim();
+            const unq = (v: string) => v.trim().replace(/^["']|["']$/g, '');
+            const getScalar = (key: string) => {
+              const m = new RegExp(`^${key}:\\s*(.+)$`, 'm').exec(yaml);
+              return m ? unq(m[1]) : '';
+            };
+            const t = getScalar('title');
+            const sub = getScalar('subtitle');
+            const cat = getScalar('category');
+            const camp = getScalar('campus');
+            const tp = getScalar('articleType');
+            const sum = getScalar('summary');
+            const cov = getScalar('coverImage');
+            if (t && titleEl) titleEl.value = t;
+            if (sub && subtitleEl) subtitleEl.value = sub;
+            if (cat && categoryEl) categoryEl.value = cat;
+            if (camp && campusEl) campusEl.value = camp;
+            if (tp && typeEl) typeEl.value = tp;
+            if (sum && summaryEl) summaryEl.value = sum;
+            if (cov && cov.startsWith('/')) applyCoverSelection(cov);
+            const tagsM = /^tags:\s*\[([^\]]*)\]/m.exec(yaml);
+            if (tagsM && tagsEl) {
+              tagsEl.value = tagsM[1]
+                .split(',')
+                .map((x) => unq(x))
+                .filter(Boolean)
+                .join(', ');
+            }
+          }
+          if (bodyEl) bodyEl.value = bodyText;
+          updateCountsAndAutosave();
+          toast(`${file.name} içe aktarıldı.`);
+          importFileInput.value = '';
+        };
+        reader.readAsText(file, 'utf8');
+      });
 
       // Cover Gallery & Upload
       const gallery = $('w-cover-gallery');
@@ -543,6 +871,8 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
           else if (fmt === 'list') wrapSelection('\n- ', '\n', 'Madde metni');
           else if (fmt === 'callout') wrapSelection('\n\n<Callout type="info" title="Bilgi Notu">\n', '\n</Callout>\n\n', 'Okuyucular için kısa açıklama...');
           else if (fmt === 'math') wrapSelection('\n\n$$\n', '\n$$\n\n', 'V_m = -70\\text{ mV}');
+          else if (fmt === 'link') wrapSelection('[', '](https://doi.org/...)', 'kaynak bağlantısı');
+          else if (fmt === 'figure') wrapSelection('\n\n<Figure\n  src="/images/articles/kortikal-katmanlar-diyagram.png"\n  alt="', '"\n  caption="Şekil 1. Açıklama metni."\n/>\n\n', 'Görsel açıklaması');
         });
       });
 
@@ -599,23 +929,53 @@ const featuredCovers = AVAILABLE_COVER_IMAGES.slice(0, 12);
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
+      function formatInlineMarkdown(raw: string): string {
+        return escapeHtml(raw)
+          .replace(/`([^`]+)`/g, '<code class="rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-[0.85em]">$1</code>')
+          .replace(/\$([^$\n]+)\$/g, '<span class="rounded-[2px] bg-[var(--surface-subtle)] px-1 font-mono text-[0.9em] text-[var(--accent-navy)]">$1</span>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="underline text-[var(--accent-crimson)]">$1</a>');
+      }
+
       function renderMarkdownPreview(md: string): string {
-        return md
+        let work = md.replace(
+          /<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/gi,
+          (_m, attrs: string, inner: string) => {
+            const titleM = /title\s*=\s*["']([^"']*)["']/i.exec(attrs);
+            const cTitle = titleM ? escapeHtml(titleM[1]) : 'Bilgi Notu';
+            const bodyHtml = formatInlineMarkdown(inner.trim()).replace(/\n/g, '<br />');
+            return `\n\n@@CALLOUT_START@@<div class="rounded-[3px] border border-[var(--rule-hairline)] border-l-[3px] border-l-[var(--accent-crimson)] bg-[var(--surface-subtle)]/70 p-4"><p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent-crimson)]">${cTitle}</p><div class="mt-1.5 text-sm leading-relaxed">${bodyHtml}</div></div>@@CALLOUT_END@@\n\n`;
+          }
+        );
+
+        return work
           .split(/\n{2,}/)
           .map((block) => {
             const b = block.trim();
             if (!b) return '';
-            if (b.startsWith('### ')) return `<h3 class="font-serif text-xl font-bold text-[var(--ink-primary)]">${escapeHtml(b.slice(4))}</h3>`;
-            if (b.startsWith('## ')) return `<h2 class="font-serif text-2xl font-bold text-[var(--ink-primary)] border-b border-[var(--rule-hairline)] pb-1.5">${escapeHtml(b.slice(3))}</h2>`;
-            if (b.startsWith('> ')) return `<blockquote class="border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-4 py-2.5 italic">${escapeHtml(b.slice(2))}</blockquote>`;
+            if (b.startsWith('@@CALLOUT_START@@') && b.endsWith('@@CALLOUT_END@@')) {
+              return b.slice('@@CALLOUT_START@@'.length, -'@@CALLOUT_END@@'.length);
+            }
+            if (b === '---' || b === '***') {
+              return '<hr class="my-6 border-t border-[var(--rule-hairline)]" />';
+            }
+            if (b.startsWith('$$') && b.endsWith('$$')) {
+              const expr = escapeHtml(b.slice(2, -2).trim());
+              return `<div class="katex-display overflow-x-auto rounded-[2px] border-y border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-3 text-center font-mono text-sm text-[var(--ink-primary)]">${expr}</div>`;
+            }
+            if (b.startsWith('### ')) return `<h3 class="font-serif text-xl font-bold text-[var(--ink-primary)]">${formatInlineMarkdown(b.slice(4))}</h3>`;
+            if (b.startsWith('## ')) return `<h2 class="font-serif text-2xl font-bold text-[var(--ink-primary)] border-b border-[var(--rule-hairline)] pb-1.5">${formatInlineMarkdown(b.slice(3))}</h2>`;
+            if (b.startsWith('> ')) return `<blockquote class="border-l-2 border-[var(--accent-crimson)] bg-[var(--surface-subtle)] px-4 py-2.5 italic">${formatInlineMarkdown(b.slice(2))}</blockquote>`;
             if (b.startsWith('- ')) {
-              const items = b.split('\n').map((l) => `<li>${escapeHtml(l.replace(/^-\s*/, ''))}</li>`).join('');
+              const items = b.split('\n').map((l) => `<li>${formatInlineMarkdown(l.replace(/^-\s*/, ''))}</li>`).join('');
               return `<ul class="list-disc pl-5 space-y-1">${items}</ul>`;
             }
-            const formatted = escapeHtml(b)
-              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-              .replace(/\*(.+?)\*/g, '<em>$1</em>');
-            return `<p>${formatted}</p>`;
+            if (/^\d+\.\s+/.test(b)) {
+              const items = b.split('\n').map((l) => `<li>${formatInlineMarkdown(l.replace(/^\d+\.\s+/, ''))}</li>`).join('');
+              return `<ol class="list-decimal pl-5 space-y-1">${items}</ol>`;
+            }
+            return `<p>${formatInlineMarkdown(b)}</p>`;
           })
           .join('');
       }

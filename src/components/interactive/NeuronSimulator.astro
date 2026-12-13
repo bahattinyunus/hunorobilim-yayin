@@ -105,11 +105,35 @@ import { withBase } from '../../utils/url';
           >
             Sıfırla
           </button>
+          <button
+            type="button"
+            id="hh-audio-btn"
+            aria-pressed="false"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] cursor-pointer"
+          >
+            Ses Monitörü: Kapalı
+          </button>
         </div>
 
-        <p class="font-mono text-[10px] text-[var(--ink-muted)]">
-          RK4 Adım: dt = 0.025 ms · Üst: Vm(t) · Alt: m, h, n kapı olasılıkları
-        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="hh-csv-btn"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+          >
+            ↓ CSV
+          </button>
+          <button
+            type="button"
+            id="hh-png-btn"
+            class="rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+          >
+            ↓ PNG
+          </button>
+          <p class="hidden font-mono text-[10px] text-[var(--ink-muted)] xl:block">
+            RK4 dt = 0.025 ms · Vm &amp; m,h,n
+          </p>
+        </div>
       </div>
     </div>
 
@@ -302,6 +326,33 @@ import { withBase } from '../../utils/url';
           </div>
         </div>
       </div>
+
+      <!-- EEG Action & Export Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule-hairline)] bg-[var(--surface-subtle)] px-4 py-3">
+        <button
+          type="button"
+          id="eeg-artifact-btn"
+          class="cursor-pointer rounded-[3px] border border-[var(--accent-crimson)]/45 bg-[var(--surface-elevated)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)]/10"
+        >
+          Göz Kırpma Artefaktı
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="eeg-csv-btn"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+          >
+            ↓ CSV
+          </button>
+          <button
+            type="button"
+            id="eeg-png-btn"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
+          >
+            ↓ PNG
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Right 4 Cols: Band Sliders & Sleep Presets -->
@@ -435,6 +486,70 @@ import { withBase } from '../../utils/url';
     const pulseBtn = document.getElementById('hh-pulse-btn');
     const pauseBtn = document.getElementById('hh-pause-btn');
     const resetBtn = document.getElementById('hh-reset-btn');
+    const audioBtn = document.getElementById('hh-audio-btn');
+    const hhCsvBtn = document.getElementById('hh-csv-btn');
+    const hhPngBtn = document.getElementById('hh-png-btn');
+
+    let audioEnabled = false;
+    let audioCtx: AudioContext | null = null;
+    let lastSpikeSoundMs = -100;
+
+    function notifyLab(msg: string) {
+      const w = window as unknown as { hunorToast?: (m: string) => void };
+      if (w.hunorToast) w.hunorToast(msg);
+    }
+
+    function downloadLabFile(content: string, filename: string, mime: string) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notifyLab(`${filename} indirildi.`);
+    }
+
+    function exportCanvasPng(canvas: HTMLCanvasElement | null, filename: string) {
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      notifyLab(`${filename} kaydedildi.`);
+    }
+
+    function playSpikeClick() {
+      if (!audioEnabled) return;
+      const nowPerf = performance.now();
+      if (nowPerf - lastSpikeSoundMs < 24) return;
+      lastSpikeSoundMs = nowPerf;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1200, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.008);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.009);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.01);
+      } catch {}
+    }
 
     const MAX_SAMPLES = 700;
     const DT = 0.025; // ms
@@ -555,6 +670,7 @@ import { withBase } from '../../utils/url';
       if (prevV <= 0 && V > 0 && !risingAboveZero) {
         risingAboveZero = true;
         spikeTimes.push(simTimeMs);
+        playSpikeClick();
       } else if (V < -20) {
         risingAboveZero = false;
       }
@@ -620,6 +736,28 @@ import { withBase } from '../../utils/url';
     });
     resetBtn?.addEventListener('click', () => {
       resetHH();
+    });
+    audioBtn?.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      audioBtn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+      audioBtn.textContent = audioEnabled ? 'Ses Monitörü: Açık' : 'Ses Monitörü: Kapalı';
+      audioBtn.classList.toggle('!border-[var(--accent-crimson)]', audioEnabled);
+      audioBtn.classList.toggle('!text-[var(--accent-crimson)]', audioEnabled);
+      if (audioEnabled) {
+        playSpikeClick();
+        notifyLab('Elektrofizyoloji ses monitörü etkinleştirildi.');
+      }
+    });
+    hhCsvBtn?.addEventListener('click', () => {
+      const lines = ['sample_index,time_ms,Vm_mV,m,h,n'];
+      for (let i = 0; i < traceV.length; i += 1) {
+        const tMs = (i * DT * 12).toFixed(3);
+        lines.push(`${i},${tMs},${traceV[i].toFixed(4)},${traceM[i].toFixed(5)},${traceH[i].toFixed(5)},${traceN[i].toFixed(5)}`);
+      }
+      downloadLabFile(lines.join('\n'), 'hunor-hodgkin-huxley.csv', 'text/csv;charset=utf-8');
+    });
+    hhPngBtn?.addEventListener('click', () => {
+      exportCanvasPng(hhCanvas, 'hunor-hodgkin-huxley.png');
     });
 
     root.querySelectorAll<HTMLButtonElement>('[data-hh-preset]').forEach((btn) => {
@@ -791,10 +929,36 @@ import { withBase } from '../../utils/url';
     const spindleToggle = document.getElementById('eeg-spindle-toggle') as HTMLInputElement | null;
     const eegStateLabel = document.getElementById('eeg-state-label');
     const eegNote = document.getElementById('eeg-clinical-note');
+    const eegArtifactBtn = document.getElementById('eeg-artifact-btn');
+    const eegCsvBtn = document.getElementById('eeg-csv-btn');
+    const eegPngBtn = document.getElementById('eeg-png-btn');
 
     const eegWeights = { delta: 15, theta: 20, alpha: 75, beta: 25, gamma: 10 };
     const eegSamples = new Array(500).fill(0);
     let eegT = 0;
+    let blinkTimer = 0;
+
+    eegArtifactBtn?.addEventListener('click', () => {
+      blinkTimer = 1.0;
+      notifyLab('Frontal EOG göz kırpma artefaktı eklendi (+140 µV).');
+    });
+
+    eegCsvBtn?.addEventListener('click', () => {
+      const sum = Math.max(1, eegWeights.delta + eegWeights.theta + eegWeights.alpha + eegWeights.beta + eegWeights.gamma);
+      const pct = (b: keyof typeof eegWeights) => ((eegWeights[b] / sum) * 100).toFixed(1);
+      const lines = [
+        `# EEG Band Powers (%): Delta=${pct('delta')}, Theta=${pct('theta')}, Alpha=${pct('alpha')}, Beta=${pct('beta')}, Gamma=${pct('gamma')}`,
+        'sample_index,time_s,amplitude_norm',
+      ];
+      for (let i = 0; i < eegSamples.length; i += 1) {
+        lines.push(`${i},${(i * 0.008).toFixed(3)},${eegSamples[i].toFixed(5)}`);
+      }
+      downloadLabFile(lines.join('\n'), 'hunor-eeg-trace.csv', 'text/csv;charset=utf-8');
+    });
+
+    eegPngBtn?.addEventListener('click', () => {
+      exportCanvasPng(eegCanvas, 'hunor-eeg-signal.png');
+    });
 
     function updateEEGBars() {
       const sum = Math.max(1, eegWeights.delta + eegWeights.theta + eegWeights.alpha + eegWeights.beta + eegWeights.gamma);
@@ -881,7 +1045,14 @@ import { withBase } from '../../utils/url';
         }
       }
 
-      const val = d + th + al + be + ga + spindle;
+      let artifact = 0;
+      if (blinkTimer > 0) {
+        const phase = 1 - blinkTimer;
+        artifact = 1.45 * Math.sin(Math.PI * phase) * Math.exp(-phase * 1.4);
+        blinkTimer = Math.max(0, blinkTimer - 0.028);
+      }
+
+      const val = d + th + al + be + ga + spindle + artifact;
       eegSamples.push(val);
       if (eegSamples.length > 500) eegSamples.shift();
     }

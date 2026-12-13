@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
   BOOKMARKS: 'hunor-bookmarks',
   READER_PREFS: 'hunor-reader-prefs',
   FLASHCARDS_MASTERED: 'hunor-flashcards-mastered',
+  FLASHCARDS_SRS: 'hunor-flashcards-srs',
+  RECENT_SEARCHES: 'hunor-recent-searches',
 
   // Member Panel & Auth keys
   MEMBER_PROFILE: 'hunor-member-profile',
@@ -27,7 +29,16 @@ export const STORAGE_KEYS = {
 export const CUSTOM_EVENTS = {
   BOOKMARKS_CHANGED: 'hunor:bookmarks-changed',
   MEMBER_CHANGED: 'hunor:member-changed',
+  READING_CHANGED: 'hunor:reading-changed',
 } as const;
+
+export interface FlashcardSRSRecord {
+  intervalDays: number;
+  easeFactor: number;
+  repetitions: number;
+  nextReviewAt: string;
+  lastRatedAt: string;
+}
 
 export interface MemberProfile {
   name: string;

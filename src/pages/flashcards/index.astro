@@ -155,6 +155,16 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              id="due-only-btn"
+              aria-pressed="false"
+              class="cursor-pointer inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            >
+              <span>Tekrar Zamanı Gelenler</span>
+              <span id="due-count-pill" class="tabular-nums text-[10px]">({FLASHCARDS.length})</span>
+            </button>
+
+            <button
+              type="button"
               id="shuffle-btn"
               class="cursor-pointer inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)]"
             >
@@ -197,8 +207,29 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         </div>
       </div>
 
+      <!-- Celebration State when Due-Only filter has 0 cards due -->
+      <div
+        id="flashcard-due-empty"
+        class="hidden rounded-[4px] border border-dashed border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-6 py-12 text-center"
+      >
+        <p class="kicker">SM-2 ARALIKLI TEKRAR</p>
+        <h3 class="mt-2 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+          Bugün için tüm kartları tamamladınız
+        </h3>
+        <p class="mx-auto mt-2 max-w-md text-sm text-[var(--ink-secondary)]">
+          Bu destede tekrar zamanı gelmiş kart kalmadı. Tüm kartları serbestçe gözden geçirmek için filtreyi kapatabilirsiniz.
+        </p>
+        <button
+          type="button"
+          id="due-empty-show-all-btn"
+          class="mt-5 cursor-pointer rounded-[3px] bg-[var(--ink-primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--surface-page)] transition-colors hover:bg-[var(--accent-crimson)] hover:text-white"
+        >
+          Tüm Kartları Göster
+        </button>
+      </div>
+
       <!-- Tactile Archival Index-Card Flip Surface -->
-      <div class="flashcard-stage">
+      <div id="flashcard-stage-wrap" class="flashcard-stage">
         <div
           id="flashcard-inner"
           role="button"
@@ -225,12 +256,20 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
                 </span>
               </div>
 
-              <span
-                id="front-mastered-badge"
-                class="hidden items-center gap-1 rounded-[2px] border border-emerald-700/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/40 dark:text-emerald-300"
-              >
-                ✓ Öğrenildi
-              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                  id="front-srs-badge"
+                  class="inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-muted)]"
+                >
+                  Yeni
+                </span>
+                <span
+                  id="front-mastered-badge"
+                  class="hidden items-center gap-1 rounded-[2px] border border-emerald-700/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/40 dark:text-emerald-300"
+                >
+                  ✓ Öğrenildi
+                </span>
+              </div>
             </div>
 
             <div class="my-auto py-8 text-center">
@@ -349,33 +388,93 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
           </button>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            id="repeat-btn"
-            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-primary)] sm:flex-initial"
+            id="rate-hard-btn"
+            title="Zor — bugün tekrar et (1)"
+            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] border border-[var(--accent-crimson)]/40 bg-[var(--surface-elevated)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--accent-crimson)] transition-colors hover:bg-[var(--accent-crimson)]/10 sm:flex-initial"
           >
-            Tekrar Et ↻
+            1 · Zor (Bugün)
           </button>
           <button
             type="button"
-            id="master-btn"
-            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:flex-initial"
+            id="rate-good-btn"
+            title="İyi — aralıklı tekrar planla (2)"
+            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-elevated)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] sm:flex-initial"
           >
-            Biliyorum ✓
+            2 · İyi (+3g)
+          </button>
+          <button
+            type="button"
+            id="rate-easy-btn"
+            title="Kolay — uzun aralıkla planla (3)"
+            class="cursor-pointer inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] bg-emerald-700 px-4 py-2.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:flex-initial"
+          >
+            3 · Kolay (+7g) ✓
           </button>
         </div>
       </div>
+
+      <!-- Quiz Summary Panel (shown when all myth/fact statements are answered) -->
+      <section
+        id="quiz-summary-panel"
+        aria-labelledby="quiz-summary-heading"
+        class="mt-8 hidden rounded-[4px] border-2 border-[var(--rule-strong)] bg-[var(--surface-elevated)] p-6 sm:p-8"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--rule-hairline)] pb-4">
+          <div>
+            <p class="kicker">Nöromit Sınav Özeti</p>
+            <h2 id="quiz-summary-heading" class="mt-1 font-serif text-2xl font-bold text-[var(--ink-primary)]">
+              Değerlendirme Sonucunuz
+            </h2>
+            <p id="quiz-summary-tier" class="mt-1 text-sm text-[var(--ink-secondary)]"></p>
+          </div>
+          <div class="text-right">
+            <p id="quiz-summary-score" class="font-mono text-3xl font-bold tabular-nums text-[var(--accent-crimson)]">
+              0 / 0
+            </p>
+            <p id="quiz-summary-pct" class="font-mono text-xs text-[var(--ink-muted)]">%0 doğruluk</p>
+          </div>
+        </div>
+
+        <div id="quiz-missed-wrap" class="mt-4 hidden">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Gözden Geçirilmesi Önerilen İfadeler
+          </p>
+          <ul id="quiz-missed-list" class="mt-2 space-y-2 text-xs leading-relaxed"></ul>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2.5 pt-2">
+          <button
+            type="button"
+            id="quiz-retry-missed-btn"
+            class="hidden cursor-pointer rounded-[3px] bg-[var(--accent-crimson-fill)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+          >
+            Yanlışları Tekrarla
+          </button>
+          <button
+            type="button"
+            id="quiz-copy-score-btn"
+            class="cursor-pointer rounded-[3px] border border-[var(--rule-strong)] bg-[var(--surface-page)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+          >
+            Skoru Kopyala
+          </button>
+        </div>
+      </section>
 
       <!-- Keyboard Shortcuts Footer -->
       <p class="mt-6 text-center font-mono text-[11px] text-[var(--ink-muted)]">
         Klavye kısayolları:
         <kbd class="mx-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">Space</kbd>
-        kartı çevirir,
+        çevirir,
         <kbd class="mx-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">←</kbd>
-        ve
         <kbd class="mx-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">→</kbd>
-        kartlar arasında geçiş yapar. İlerlemeniz tarayıcınızda saklanır.
+        gezinir,
+        <kbd class="mx-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">1</kbd>
+        <kbd class="mx-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">2</kbd>
+        <kbd class="mx-1 rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">3</kbd>
+        SM-2 ile puanlar. İlerlemeniz tarayıcınızda saklanır.
       </p>
     </div>
   </section>
@@ -446,8 +545,17 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
       description: string;
     }
 
+    interface SRSRecord {
+      intervalDays: number;
+      easeFactor: number;
+      repetitions: number;
+      nextReviewAt: string;
+      lastRatedAt: string;
+    }
+
     (function () {
       const STORAGE_KEY = 'hunor-flashcards-mastered';
+      const SRS_STORAGE_KEY = 'hunor-flashcards-srs';
       const cardsEl = document.getElementById('flashcards-payload');
       const decksEl = document.getElementById('flashdecks-payload');
       if (!cardsEl || !decksEl) return;
@@ -468,11 +576,18 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
       const positionBarEl = document.getElementById('position-progress-bar') as HTMLElement | null;
       const masteryBarEl = document.getElementById('mastery-progress-bar') as HTMLElement | null;
 
+      const dueOnlyBtn = document.getElementById('due-only-btn') as HTMLButtonElement | null;
+      const dueCountPillEl = document.getElementById('due-count-pill');
+      const dueEmptyEl = document.getElementById('flashcard-due-empty');
+      const dueEmptyShowAllBtn = document.getElementById('due-empty-show-all-btn');
+      const stageWrapEl = document.getElementById('flashcard-stage-wrap');
+
       const flashcardInner = document.getElementById('flashcard-inner');
       const frontCategoryEl = document.getElementById('front-category');
       const frontCampusEl = document.getElementById('front-campus');
       const frontCampusDotEl = document.getElementById('front-campus-dot');
       const frontCampusTextEl = document.getElementById('front-campus-text');
+      const frontSrsBadgeEl = document.getElementById('front-srs-badge');
       const frontMasteredBadgeEl = document.getElementById('front-mastered-badge');
       const frontTextEl = document.getElementById('front-text');
 
@@ -489,12 +604,23 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
       const nextBtn = document.getElementById('next-btn') as HTMLButtonElement | null;
       const flipBtn = document.getElementById('flip-btn') as HTMLButtonElement | null;
       const shuffleBtn = document.getElementById('shuffle-btn') as HTMLButtonElement | null;
-      const repeatBtn = document.getElementById('repeat-btn') as HTMLButtonElement | null;
-      const masterBtn = document.getElementById('master-btn') as HTMLButtonElement | null;
+      const rateHardBtn = document.getElementById('rate-hard-btn') as HTMLButtonElement | null;
+      const rateGoodBtn = document.getElementById('rate-good-btn') as HTMLButtonElement | null;
+      const rateEasyBtn = document.getElementById('rate-easy-btn') as HTMLButtonElement | null;
       const resetProgressBtn = document.getElementById('reset-progress-btn') as HTMLButtonElement | null;
+
+      const quizSummaryPanelEl = document.getElementById('quiz-summary-panel');
+      const quizSummaryTierEl = document.getElementById('quiz-summary-tier');
+      const quizSummaryScoreEl = document.getElementById('quiz-summary-score');
+      const quizSummaryPctEl = document.getElementById('quiz-summary-pct');
+      const quizMissedWrapEl = document.getElementById('quiz-missed-wrap');
+      const quizMissedListEl = document.getElementById('quiz-missed-list');
+      const quizRetryMissedBtn = document.getElementById('quiz-retry-missed-btn');
+      const quizCopyScoreBtn = document.getElementById('quiz-copy-score-btn');
 
       let activeDeckId = 'all';
       let mode: 'study' | 'quiz' = 'study';
+      let dueOnly = false;
       let currentCards: ClientCard[] = [...allCards];
       let currentIndex = 0;
       let isFlipped = false;
@@ -520,7 +646,81 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         }
       }
 
+      function loadSRS(): Record<string, SRSRecord> {
+        try {
+          const raw = localStorage.getItem(SRS_STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveSRS(map: Record<string, SRSRecord>) {
+        try {
+          localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(map));
+        } catch {
+          // Ignore storage quota / private mode issues
+        }
+      }
+
       const masteredIds = loadMastered();
+      let srsMap = loadSRS();
+
+      function isCardDue(cardId: string): boolean {
+        const rec = srsMap[cardId];
+        if (!rec || !rec.nextReviewAt) return true;
+        return Date.parse(rec.nextReviewAt) <= Date.now();
+      }
+
+      function formatSrsBadge(cardId: string): { text: string; isDue: boolean } {
+        const rec = srsMap[cardId];
+        if (!rec) return { text: 'Yeni', isDue: true };
+        const diffMs = Date.parse(rec.nextReviewAt) - Date.now();
+        if (diffMs <= 0) return { text: 'Tekrar Zamanı', isDue: true };
+        const days = Math.max(1, Math.ceil(diffMs / 86400000));
+        return { text: `Sonraki: ${days}g`, isDue: false };
+      }
+
+      function rateCard(cardId: string, rating: 'hard' | 'good' | 'easy') {
+        const prev = srsMap[cardId] ?? {
+          intervalDays: 0,
+          easeFactor: 2.5,
+          repetitions: 0,
+          nextReviewAt: new Date().toISOString(),
+          lastRatedAt: new Date().toISOString(),
+        };
+
+        let { intervalDays, easeFactor, repetitions } = prev;
+        if (rating === 'hard') {
+          repetitions = 0;
+          intervalDays = 0;
+          easeFactor = Math.max(1.3, easeFactor - 0.2);
+          masteredIds.delete(cardId);
+        } else if (rating === 'good') {
+          repetitions += 1;
+          intervalDays = repetitions === 1 ? 3 : Math.max(3, Math.round(intervalDays * easeFactor));
+          easeFactor = Math.max(1.3, easeFactor);
+          if (intervalDays >= 3) masteredIds.add(cardId);
+        } else {
+          repetitions += 1;
+          intervalDays = repetitions <= 1 ? 7 : Math.max(7, Math.round(intervalDays * easeFactor * 1.3));
+          easeFactor = Math.min(2.8, easeFactor + 0.15);
+          masteredIds.add(cardId);
+        }
+
+        const nextReviewAt = new Date(Date.now() + intervalDays * 86400000).toISOString();
+        srsMap[cardId] = {
+          intervalDays,
+          easeFactor: Number(easeFactor.toFixed(2)),
+          repetitions,
+          nextReviewAt,
+          lastRatedAt: new Date().toISOString(),
+        };
+        saveSRS(srsMap);
+        saveMastered(masteredIds);
+      }
 
       function updateModeButtons() {
         const isQuiz = mode === 'quiz';
@@ -565,13 +765,39 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         }
       }
 
-      function rebuildDeck(shuffle = false) {
+      function getBaseDeckCards(): ClientCard[] {
         if (mode === 'quiz') {
-          currentCards = allCards.filter((c) => c.isMyth !== null);
-        } else if (activeDeckId === 'all') {
-          currentCards = [...allCards];
+          return allCards.filter((c) => c.isMyth !== null);
+        }
+        if (activeDeckId === 'all') {
+          return [...allCards];
+        }
+        return allCards.filter((c) => c.deck === activeDeckId);
+      }
+
+      function syncDueToggleUI(baseCards: ClientCard[]) {
+        const dueCount = baseCards.filter((c) => isCardDue(c.id)).length;
+        if (dueCountPillEl) {
+          dueCountPillEl.textContent = `(${dueCount} bekliyor)`;
+        }
+        if (dueOnlyBtn) {
+          dueOnlyBtn.setAttribute('aria-pressed', dueOnly ? 'true' : 'false');
+          dueOnlyBtn.classList.toggle('!bg-[var(--accent-crimson-fill)]', dueOnly);
+          dueOnlyBtn.classList.toggle('!border-[var(--accent-crimson-fill)]', dueOnly);
+          dueOnlyBtn.classList.toggle('!text-white', dueOnly);
+        }
+      }
+
+      function rebuildDeck(shuffle = false, customFilter?: (c: ClientCard) => boolean) {
+        const base = getBaseDeckCards();
+        syncDueToggleUI(base);
+
+        if (customFilter) {
+          currentCards = base.filter(customFilter);
+        } else if (dueOnly && mode === 'study') {
+          currentCards = base.filter((c) => isCardDue(c.id));
         } else {
-          currentCards = allCards.filter((c) => c.deck === activeDeckId);
+          currentCards = base;
         }
 
         if (shuffle) {
@@ -603,9 +829,87 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
           if (entry.correct) correctCount++;
         });
         quizScoreBadgeEl.textContent = `Sınav Skoru: ${correctCount} / ${totalAnswered}`;
+        renderQuizSummary();
+      }
+
+      function renderQuizSummary() {
+        if (!quizSummaryPanelEl) return;
+        const quizPool = allCards.filter((c) => c.isMyth !== null);
+        const showSummary =
+          (mode === 'quiz' || activeDeckId === 'noromitler') &&
+          quizPool.length > 0 &&
+          quizAnswered.size >= currentCards.length &&
+          currentCards.length > 0;
+
+        quizSummaryPanelEl.classList.toggle('hidden', !showSummary);
+        if (!showSummary) return;
+
+        let correctCount = 0;
+        const missedCards: ClientCard[] = [];
+        currentCards.forEach((card) => {
+          const ans = quizAnswered.get(card.id);
+          if (ans?.correct) {
+            correctCount += 1;
+          } else if (ans) {
+            missedCards.push(card);
+          }
+        });
+
+        const total = currentCards.length;
+        const pct = Math.round((correctCount / total) * 100);
+        if (quizSummaryScoreEl) quizSummaryScoreEl.textContent = `${correctCount} / ${total}`;
+        if (quizSummaryPctEl) quizSummaryPctEl.textContent = `%${pct} doğruluk`;
+        if (quizSummaryTierEl) {
+          quizSummaryTierEl.textContent =
+            pct >= 90
+              ? 'Üstün Nöro-Okuryazarlık: Nöromitleri bilimsel kanıtlardan kusursuz biçimde ayırdınız.'
+              : pct >= 70
+                ? 'Güçlü Temel: Çoğu nöromiti başarıyla tespit ettiniz; kaçırdığınız noktaları gözden geçirebilirsiniz.'
+                : 'Keşif Aşaması: Yanlış yanıtlanan ifadelerin mekanizmasını tekrar inceleyerek puanınızı yükseltebilirsiniz.';
+        }
+
+        if (quizMissedWrapEl && quizMissedListEl) {
+          if (missedCards.length > 0) {
+            quizMissedWrapEl.classList.remove('hidden');
+            quizMissedListEl.replaceChildren();
+            missedCards.forEach((mc) => {
+              const li = document.createElement('li');
+              li.className = 'rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] p-3';
+              const qEl = document.createElement('p');
+              qEl.className = 'font-serif font-semibold text-[var(--ink-primary)]';
+              qEl.textContent = mc.front;
+              const aEl = document.createElement('p');
+              aEl.className = 'mt-1 text-[var(--ink-secondary)]';
+              aEl.textContent = mc.back;
+              li.appendChild(qEl);
+              li.appendChild(aEl);
+              quizMissedListEl.appendChild(li);
+            });
+          } else {
+            quizMissedWrapEl.classList.add('hidden');
+          }
+        }
+
+        if (quizRetryMissedBtn) {
+          quizRetryMissedBtn.classList.toggle('hidden', missedCards.length === 0);
+        }
       }
 
       function renderCard() {
+        const baseCards = getBaseDeckCards();
+        syncDueToggleUI(baseCards);
+
+        const isEmpty = currentCards.length === 0;
+        if (dueEmptyEl) dueEmptyEl.classList.toggle('hidden', !isEmpty);
+        if (stageWrapEl) stageWrapEl.classList.toggle('hidden', isEmpty);
+
+        if (isEmpty) {
+          if (cardCounterEl) cardCounterEl.textContent = '0 / 0';
+          if (positionBarEl) positionBarEl.style.width = '0%';
+          return;
+        }
+
+        if (currentIndex >= currentCards.length) currentIndex = 0;
         const card = currentCards[currentIndex];
         if (!card) return;
 
@@ -634,6 +938,14 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
           frontCampusDotEl.className = `h-1.5 w-1.5 rounded-full ${card.campusDotClass}`;
         }
         if (frontCampusTextEl) frontCampusTextEl.textContent = card.campusTag;
+
+        if (frontSrsBadgeEl) {
+          const srsInfo = formatSrsBadge(card.id);
+          frontSrsBadgeEl.textContent = srsInfo.text;
+          frontSrsBadgeEl.className = srsInfo.isDue
+            ? 'inline-flex items-center rounded-[2px] border border-[var(--accent-crimson)]/35 bg-[var(--accent-crimson)]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-crimson)]'
+            : 'inline-flex items-center rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-page)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-muted)]';
+        }
 
         if (frontMasteredBadgeEl) {
           frontMasteredBadgeEl.classList.toggle('hidden', !isMastered);
@@ -698,6 +1010,20 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         renderCard();
       }
 
+      function handleSrsRating(rating: 'hard' | 'good' | 'easy') {
+        const card = currentCards[currentIndex];
+        if (!card) return;
+        rateCard(card.id, rating);
+        if (dueOnly && mode === 'study' && rating !== 'hard') {
+          currentCards = currentCards.filter((c) => c.id !== card.id);
+          if (currentIndex >= currentCards.length) currentIndex = 0;
+          setFlipped(false);
+          renderCard();
+        } else {
+          goNext();
+        }
+      }
+
       function answerQuiz(guessMyth: boolean, event: MouseEvent) {
         event.stopPropagation();
         const card = currentCards[currentIndex];
@@ -706,8 +1032,9 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         const correct = card.isMyth === guessMyth;
         quizAnswered.set(card.id, { guessMyth, correct });
         if (correct) {
-          masteredIds.add(card.id);
-          saveMastered(masteredIds);
+          rateCard(card.id, 'good');
+        } else {
+          rateCard(card.id, 'hard');
         }
         renderCard();
         setFlipped(true);
@@ -737,8 +1064,23 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
       modeQuizBtn?.addEventListener('click', () => {
         mode = 'quiz';
         activeDeckId = 'noromitler';
+        dueOnly = false;
         updateModeButtons();
         updateDeckPills();
+        rebuildDeck(false);
+      });
+
+      dueOnlyBtn?.addEventListener('click', () => {
+        if (mode === 'quiz') {
+          mode = 'study';
+          updateModeButtons();
+        }
+        dueOnly = !dueOnly;
+        rebuildDeck(false);
+      });
+
+      dueEmptyShowAllBtn?.addEventListener('click', () => {
+        dueOnly = false;
         rebuildDeck(false);
       });
 
@@ -747,6 +1089,32 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         if (target && target.closest('a, button')) return;
         setFlipped(!isFlipped);
       });
+
+      // Mobile touch swipe navigation
+      let touchStartX = 0;
+      let touchStartY = 0;
+      flashcardInner?.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      flashcardInner?.addEventListener(
+        'touchend',
+        (e) => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goNext();
+            else goPrev();
+          }
+        },
+        { passive: true }
+      );
 
       flashcardInner?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -768,36 +1136,51 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
 
       shuffleBtn?.addEventListener('click', () => rebuildDeck(true));
 
-      masterBtn?.addEventListener('click', () => {
-        const card = currentCards[currentIndex];
-        if (!card) return;
-        masteredIds.add(card.id);
-        saveMastered(masteredIds);
-        goNext();
+      rateHardBtn?.addEventListener('click', () => handleSrsRating('hard'));
+      rateGoodBtn?.addEventListener('click', () => handleSrsRating('good'));
+      rateEasyBtn?.addEventListener('click', () => handleSrsRating('easy'));
+
+      quizRetryMissedBtn?.addEventListener('click', () => {
+        const missedSet = new Set<string>();
+        quizAnswered.forEach((v, k) => {
+          if (!v.correct) missedSet.add(k);
+        });
+        if (missedSet.size === 0) return;
+        missedSet.forEach((id) => quizAnswered.delete(id));
+        rebuildDeck(false, (c) => missedSet.has(c.id));
       });
 
-      repeatBtn?.addEventListener('click', () => {
-        const card = currentCards[currentIndex];
-        if (!card) return;
-        masteredIds.delete(card.id);
-        saveMastered(masteredIds);
-        goNext();
+      quizCopyScoreBtn?.addEventListener('click', async () => {
+        let correctCount = 0;
+        quizAnswered.forEach((entry) => {
+          if (entry.correct) correctCount++;
+        });
+        const total = currentCards.length || quizAnswered.size;
+        const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        const msg = `HÜNÖR Yayın Nöromit Sınavı Sonucum: ${correctCount}/${total} (%${pct}) — sen de dene!`;
+        try {
+          await navigator.clipboard.writeText(msg);
+          const w = window as unknown as { hunorToast?: (m: string) => void };
+          if (w.hunorToast) w.hunorToast('Sınav skorunuz panoya kopyalandı.');
+        } catch {}
       });
 
       resetProgressBtn?.addEventListener('click', () => {
         masteredIds.clear();
+        srsMap = {};
         quizAnswered.clear();
+        dueOnly = false;
         saveMastered(masteredIds);
+        saveSRS(srsMap);
         setFlipped(false);
-        renderCard();
+        rebuildDeck(false);
       });
 
-      // Global Keyboard Shortcuts (Space, ArrowLeft, ArrowRight)
+      // Global Keyboard Shortcuts (Space, ArrowLeft, ArrowRight, 1/2/3)
       document.addEventListener('keydown', (e) => {
         const activeTag = document.activeElement?.tagName?.toLowerCase();
         if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
-        // Ignore if search modal or another dialog is open
-        if (document.querySelector('[role="dialog"]:not([hidden])')) return;
+        if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) return;
 
         if (e.code === 'Space') {
           e.preventDefault();
@@ -808,6 +1191,15 @@ const serializedDecks = JSON.stringify(FLASHCARD_DECKS).replace(/</g, '\\u003c')
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
           goNext();
+        } else if (e.key === '1') {
+          e.preventDefault();
+          handleSrsRating('hard');
+        } else if (e.key === '2') {
+          e.preventDefault();
+          handleSrsRating('good');
+        } else if (e.key === '3') {
+          e.preventDefault();
+          handleSrsRating('easy');
         }
       });
 

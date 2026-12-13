@@ -83,10 +83,30 @@ const siteBasePath = withBase('/');
         3D Beyin
       </button>
       <button type="button" role="tab" aria-selected="false" data-search-type="radar" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
-        ICYMI &amp; Söyleşi
+        Radar &amp; Takvim
       </button>
       <button type="button" role="tab" aria-selected="false" data-search-type="yazar" class="search-type-tab rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] cursor-pointer">
         Yazar
+      </button>
+    </div>
+
+    <!-- Recent Searches Bar (shown when input is empty and history exists) -->
+    <div
+      id="search-recent-bar"
+      class="hidden flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-hairline)] bg-[var(--surface-page)] px-4 py-2"
+    >
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+          Son Aramalar:
+        </span>
+        <div id="search-recent-chips" class="flex flex-wrap items-center gap-1"></div>
+      </div>
+      <button
+        type="button"
+        id="search-recent-clear"
+        class="cursor-pointer font-mono text-[10px] text-[var(--ink-muted)] hover:text-[var(--accent-crimson)] hover:underline"
+      >
+        Temizle
       </button>
     </div>
 
@@ -131,7 +151,7 @@ const siteBasePath = withBase('/');
 
   interface SearchItem {
     id: string;
-    type: 'makale' | 'sozluk' | 'beyin' | 'icymi' | 'soylesi' | 'yazar';
+    type: 'makale' | 'sozluk' | 'beyin' | 'icymi' | 'soylesi' | 'yazar' | 'etkinlik';
     typeLabel: string;
     title: string;
     subtitle?: string;
@@ -158,6 +178,62 @@ const siteBasePath = withBase('/');
     const resultsContainer = resultsEl;
     const searchIndexUrl = modalEl.dataset.searchIndex || '/search-index.json';
     const basePath = modalEl.dataset.basePath || '/';
+    const RECENT_KEY = 'hunor-recent-searches';
+    const recentBar = document.getElementById('search-recent-bar');
+    const recentChipsEl = document.getElementById('search-recent-chips');
+    const recentClearBtn = document.getElementById('search-recent-clear');
+
+    function readRecentQueries(): string[] {
+      try {
+        const raw = localStorage.getItem(RECENT_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentQuery(q: string) {
+      const trimmed = q.trim();
+      if (trimmed.length < 2) return;
+      const next = [trimmed, ...readRecentQueries().filter((x) => x.toLocaleLowerCase('tr-TR') !== trimmed.toLocaleLowerCase('tr-TR'))].slice(0, 5);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {}
+    }
+
+    function renderRecentBar() {
+      if (!recentBar || !recentChipsEl) return;
+      const hasQuery = inputEl.value.trim().length > 0;
+      const recents = readRecentQueries();
+      if (hasQuery || recents.length === 0) {
+        recentBar.classList.add('hidden');
+        recentBar.classList.remove('flex');
+        return;
+      }
+      recentBar.classList.remove('hidden');
+      recentBar.classList.add('flex');
+      recentChipsEl.replaceChildren();
+      recents.forEach((q) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'cursor-pointer rounded-[2px] border border-[var(--rule-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]';
+        chip.textContent = q;
+        chip.addEventListener('click', () => {
+          inputEl.value = q;
+          runSearch();
+          inputEl.focus();
+        });
+        recentChipsEl.appendChild(chip);
+      });
+    }
+
+    recentClearBtn?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(RECENT_KEY);
+      } catch {}
+      renderRecentBar();
+    });
 
     let items: SearchItem[] = [];
     let fuse: Fuse<SearchItem> | null = null;
@@ -229,7 +305,7 @@ const siteBasePath = withBase('/');
 
     function matchesTypeFilter(item: SearchItem): boolean {
       if (activeType === 'all') return true;
-      if (activeType === 'radar') return item.type === 'icymi' || item.type === 'soylesi';
+      if (activeType === 'radar') return item.type === 'icymi' || item.type === 'soylesi' || item.type === 'etkinlik';
       return item.type === activeType;
     }
 
@@ -301,6 +377,7 @@ const siteBasePath = withBase('/');
         anchor.appendChild(summaryEl);
 
         anchor.addEventListener('click', () => {
+          saveRecentQuery(inputEl.value);
           closeModal();
         });
 
@@ -314,6 +391,7 @@ const siteBasePath = withBase('/');
     }
 
     function runSearch() {
+      renderRecentBar();
       if (!isLoaded) return;
       const query = inputEl.value.trim();
       if (!query) {
@@ -372,6 +450,7 @@ const siteBasePath = withBase('/');
       requestAnimationFrame(() => {
         inputEl.focus();
       });
+      renderRecentBar();
       ensureIndexLoaded();
     }
 
@@ -486,6 +565,7 @@ const siteBasePath = withBase('/');
       } else if (event.key === 'Enter') {
         if (activeIndex >= 0 && activeIndex < renderedItems.length) {
           event.preventDefault();
+          saveRecentQuery(inputEl.value);
           const selected = renderedItems[activeIndex];
           closeModal();
           window.location.href = buildTargetUrl(selected.url);
